@@ -16,7 +16,7 @@ from typing import Any
 import httpx
 
 from .cache import ResponseCache
-from .cassette import Cassette, request_key
+from .cassette import Cassette, CassetteMiss, request_key
 from .config import ALL_ROLES, Settings
 from .cost import CostMeter
 from .providers.base import LLMRequest, LLMResponse, ProviderError, raise_for, with_backoff
@@ -136,6 +136,8 @@ class Gateway:
         self._sems: dict[str, asyncio.Semaphore] = {}
         self._last_call: dict[str, float] = {}
         self.routing = self._routing()
+        self.fallback = self._fallback_routing()
+        self.down: set[str] = set()  # providers that failed hard this night
         self.failures: list[dict] = []
         self.pace = 0.0  # seconds per replayed call (onion replay --pace)
 
@@ -169,40 +171,89 @@ class Gateway:
         self.trace.emit("net.retry", attempt=attempt, delay_s=round(delay, 2), error=str(err)[:200])
 
     # ----------------------------------------------------------------- LLM
+    def _fallback_routing(self) -> dict[str, dict]:
+        """Where each role goes if its provider goes down mid-night (ONION_FALLBACK_PROVIDER)."""
+        if self.mode == "replay":
+            return self.cassette.meta.get("fallback_routing") or {}
+        fb = self.s.get("ONION_FALLBACK_PROVIDER")
+        if not fb or fb == "replay":
+            return {}
+        return {role: {"provider": fb, "model": default_model(self.s, fb, role)}
+                for role in sorted(ALL_ROLES) if self.routing[role]["provider"] != fb}
+
+    def _route(self, role: str) -> dict:
+        r = self.routing[role]
+        if r["provider"] in self.down and role in self.fallback:
+            return self.fallback[role]
+        return r
+
+    def _mark_down(self, provider: str, err: Exception) -> bool:
+        """Send the rest of the night's calls for this provider to the fallback.
+        Returns False when there is nowhere to fall back to."""
+        if not any(self.routing[r]["provider"] == provider for r in self.fallback):
+            return False
+        if provider not in self.down:
+            self.down.add(provider)
+            to = sorted({f["provider"] for r, f in self.fallback.items() if self.routing[r]["provider"] == provider})
+            self.trace.emit("provider.fallback", provider=provider, to=to, error=str(err)[:200])
+        return True
+
     async def ask(self, role: str, system: str, prompt: str, *, max_tokens: int = 1200,
                   temperature: float = 0.7, json_mode: bool = True, step: str = "") -> Tainted:
         self.kill.check()
-        route = self.routing[role]
         req = LLMRequest(role, system + "\n\n" + self.canaries.system_block(), prompt, max_tokens, temperature, json_mode)
-        key_req = {"provider": route["provider"], "model": route["model"], **req.key_fields()}
-        key = request_key("llm", key_req)
         t0 = time.perf_counter()
         source = "replay"
+        route = self._route(role)
         self.trace.emit("agent.start", role=role, step=step, model=route["model"])
         if self.mode == "replay":
+            key_req = {"provider": route["provider"], "model": route["model"], **req.key_fields()}
+            key = request_key("llm", key_req)
             if self.pace:  # watchable replay: deterministic per-call delay, staggered by request key
                 await asyncio.sleep(self.pace * (0.5 + int(key[:4], 16) % 100 / 100))
                 self.kill.check()
-            rec = self.cassette.lookup("llm", key_req)
+            try:
+                rec = self.cassette.lookup("llm", key_req)
+            except CassetteMiss:
+                if role not in self.fallback:  # the recording fell back for this call?
+                    raise
+                key_req = {**key_req, "provider": self.fallback[role]["provider"], "model": self.fallback[role]["model"]}
+                key = request_key("llm", key_req)
+                rec = self.cassette.lookup("llm", key_req)
             resp = LLMResponse.from_record(rec)
             self.meter.add(resp.provider, resp.model, "replay", resp.input_tokens, resp.output_tokens,
                            notional_usd=rec.get("notional_usd") or 0.0)
         else:
-            cached = self.cache.get(key)
-            if cached:
-                resp, source = LLMResponse.from_record(cached), "cache"
-                self.meter.add(resp.provider, resp.model, "cache", resp.input_tokens, resp.output_tokens, notional_usd=0.0)
-            else:
-                prov = self._provider(route["provider"], route["model"])
-                self.meter.preflight(prov.billing, prov.model, len(req.system) + len(req.prompt),
-                                     max_tokens + getattr(prov, "extra_tokens", 0))
-                async with self._sem(route["provider"]):
-                    self.kill.check()
-                    resp = await with_backoff(lambda: prov.complete(req), on_retry=self._on_retry)
+            while True:
+                route = self._route(role)
+                key_req = {"provider": route["provider"], "model": route["model"], **req.key_fields()}
+                key = request_key("llm", key_req)
+                cached = self.cache.get(key)
+                if cached:
+                    resp, source = LLMResponse.from_record(cached), "cache"
+                    self.meter.add(resp.provider, resp.model, "cache", resp.input_tokens, resp.output_tokens, notional_usd=0.0)
+                    break
+                try:
+                    prov = self._provider(route["provider"], route["model"])
+                    async with self._sem(route["provider"]):
+                        # reserve inside the semaphore: only calls about to be sent hold budget
+                        held = self.meter.preflight(prov.billing, prov.model, len(req.system) + len(req.prompt),
+                                                    max_tokens + getattr(prov, "extra_tokens", 0))
+                        try:
+                            self.kill.check()
+                            resp = await with_backoff(lambda: prov.complete(req), on_retry=self._on_retry)
+                        finally:
+                            self.meter.release(held)
+                except (ProviderError, httpx.TransportError) as e:
+                    # retries are spent (or the key/model is refused): try the fallback provider
+                    if route is self.routing[role] and self._mark_down(route["provider"], e):
+                        continue
+                    raise
                 source = "live"
                 self.meter.add(resp.provider, resp.model, resp.billing, resp.input_tokens, resp.output_tokens, resp.notional_usd)
                 if resp.text.strip():  # never cache an empty answer; a rerun should ask again
                     self.cache.put(key, "llm", resp.to_record())
+                break
             self.cassette.record("llm", key_req, resp.to_record())
         try:
             self.canaries.check(resp.text, f"llm:{role}")

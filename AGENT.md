@@ -56,6 +56,8 @@ cost meter, backoff, canary scanning, taint marking and tracing.
 | `orchestrate` | generator CLI for cheap roles, judge CLI for strong roles (`ONION_ORCH_GENERATOR`, `ONION_ORCH_JUDGE`) | subscription |
 
 Split roles with `ONION_STRONG_PROVIDER`, for example
+`ONION_FALLBACK_PROVIDER` names a provider that takes over a role for the rest of the night if its own provider fails hard (rejected key, no credit, retired model, or a rate limit that outlasts five retries). The switch is traced as `provider.fallback`, noted in the brief, and replays identically.
+
 `ONION_PROVIDER=ollama` plus `ONION_STRONG_PROVIDER=anthropic` puts
 generate/evolve/kill-test on the local model and reflect/debate/meta-review/
 already-done on Claude. Strong roles are `reflect`, `debate`, `metareview`,

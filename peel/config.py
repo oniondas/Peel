@@ -32,8 +32,10 @@ def resolve_key_aliases(*sources: dict[str, str]) -> dict[str, str]:
     out: dict[str, str] = {}
     for canon, aliases in KEY_ALIASES.items():
         for src in sources:
-            upper = {k.upper(): v for k, v in src.items() if v}
-            hit = next((upper[a] for a in aliases if a in upper), "")
+            # exact spelling first, so OPENROUTER_API_KEY beats Openrouter_api_key
+            exact = next((src[a] for a in aliases if src.get(a)), "")
+            upper = {k.upper(): v for k, v in sorted(src.items()) if v}
+            hit = exact or next((upper[a] for a in aliases if a in upper), "")
             if hit:
                 out[canon] = hit
                 break

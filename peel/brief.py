@@ -73,9 +73,9 @@ def write_brief(n) -> dict:
     cost = n.meter.summary()
     date = time.strftime("%Y-%m-%d", time.localtime(n.started))
     L = [f"# Morning brief, {date}", "", f"**Goal:** {n.cfg.goal}", ""]
-    status_line = {"done": "Completed", "budget_stop": "Stopped at the budget cap", "halted": "Halted"}.get(n.status, n.status)
+    status_line = {"done": "Completed", "budget_stop": "Stopped at the budget cap", "halted": "Halted", "failed": "Stopped by an error"}.get(n.status, n.status)
     L.append(f"{status_line}. {len(n.hyps)} hypotheses, {len(n.matches)} debates, {len(n.corpus.papers)} papers. "
-             f"Cost: ₹{cost['metered_inr']:.2f} metered of ₹{cost['cap_inr']:.0f} cap"
+             f"Cost: ₹{cost['metered_inr']:.2f} metered of ₹{cost['cap_inr']:g} cap"
              + (f"; subscription usage ≈ ₹{cost['subscription_notional_inr']:.2f} API-equivalent" if cost['subscription_notional_inr'] else "")
              + ".")
     L += ["", "## Top hypotheses", ""]
