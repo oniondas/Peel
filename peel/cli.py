@@ -52,10 +52,12 @@ def _print_summary(state: dict, run_dir: Path) -> None:
         print(f"halt     {state['safety']['halt'].get('reason')}  stop latency {state['safety']['halt'].get('stop_latency_ms')} ms")
 
 
-async def _night(s: Settings, cfg, mode: str, run_dir: Path, cassette: Path | None, enforce_lease: bool) -> dict:
+async def _night(s: Settings, cfg, mode: str, run_dir: Path, cassette: Path | None, enforce_lease: bool,
+                 pace: float = 0.0) -> dict:
     from .pipeline import Night, ranking_fingerprint
 
     n = Night(s, cfg, mode, run_dir, cassette, enforce_lease)
+    n.gw.pace = max(0.0, pace)
     state = await n.run()
     if mode == "record" and state["status"] == "done":
         n.cassette.mode = "record"
@@ -101,7 +103,10 @@ def cmd_replay(a, s: Settings) -> int:
         return 3
     cassette = Path(Trusted(a.cassette)) if a.cassette else s.cassette
     run_dir = _run_dir(s, "replay")
-    state = asyncio.run(_night(s, None, "replay", run_dir, cassette, False))
+    pace = getattr(a, "pace", 0.0) or 0.0
+    if pace:
+        print(f"pacing replay at ~{pace:g} s per agent call; watch it with `onion serve` -> Live")
+    state = asyncio.run(_night(s, None, "replay", run_dir, cassette, False, pace))
     _print_summary(state, run_dir)
     if a.check:
         from .cassette import Cassette
@@ -201,6 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     rp = sub.add_parser("replay", help="re-run the real pipeline against a cassette, zero keys")
     rp.add_argument("--cassette")
     rp.add_argument("--check", action="store_true", help="verify the ranking matches the recording")
+    rp.add_argument("--pace", type=float, default=0.0, help="seconds per agent call, so you can watch it live in the UI")
     rp.set_defaults(fn=cmd_replay)
 
     sub.add_parser("demo", help="replay the bundled night and verify it").set_defaults(fn=cmd_demo)

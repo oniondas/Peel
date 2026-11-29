@@ -125,6 +125,7 @@ class Gateway:
         self._last_call: dict[str, float] = {}
         self.routing = self._routing()
         self.failures: list[dict] = []
+        self.pace = 0.0  # seconds per replayed call (onion replay --pace)
 
     # ------------------------------------------------------------- routing
     def _routing(self) -> dict[str, dict]:
@@ -165,7 +166,11 @@ class Gateway:
         key = request_key("llm", key_req)
         t0 = time.perf_counter()
         source = "replay"
+        self.trace.emit("agent.start", role=role, step=step, model=route["model"])
         if self.mode == "replay":
+            if self.pace:  # watchable replay: deterministic per-call delay, staggered by request key
+                await asyncio.sleep(self.pace * (0.5 + int(key[:4], 16) % 100 / 100))
+                self.kill.check()
             rec = self.cassette.lookup("llm", key_req)
             resp = LLMResponse.from_record(rec)
             self.meter.add(resp.provider, resp.model, "replay", resp.input_tokens, resp.output_tokens,

@@ -38,6 +38,29 @@ onion brief          # the morning brief in the terminal
 
 ![Tournament view](docs/ui-tournament.png)
 
+### Live floor
+
+The **Live floor** tab shows the agents at work: each hypothesis as the
+generator proposes it, with a preview card for every paper it cites; each
+critic's review; and every pairwise debate turn by turn, with the judge's
+ruling and the Elo swing. During a live night it follows the trace as events
+arrive. For a finished night, press Play to replay it, step with the arrow
+keys, scrub, or fast-forward at up to 64×.
+
+To watch a night unfold with no keys, pace a replay and open the UI:
+
+```bash
+onion replay --pace 2 &   # ~2 s per agent call, same ranking as the recording
+onion serve               # then the Live floor tab
+```
+
+| Live: critics reviewing | Replay: a debate and its ruling |
+|---|---|
+| ![Live floor](docs/ui-live.png) | ![Debate](docs/ui-debate.png) |
+
+Text appears when each agent finishes its call; providers are called without
+token streaming, so you see whole answers, not partial ones.
+
 | Disagreement map | Safety log |
 |---|---|
 | ![Disagreement](docs/ui-disagreement.png) | ![Safety](docs/ui-safety.png) |
