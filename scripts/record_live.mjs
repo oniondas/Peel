@@ -1,5 +1,5 @@
 // Records docs/live-floor.mp4: the Live floor replaying the bundled night.
-// Usage: onion replay && onion serve &   then   node scripts/record_live.mjs
+// Usage: onion replay && onion serve &   then   node scripts/record_live.mjs [out.mp4]   (PEEL_THEME=dark for dark mode)
 // Needs Playwright (Chromium) and ffmpeg.
 import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
@@ -14,7 +14,8 @@ const W = 1440, H = 960;
 const dir = mkdtempSync(join(tmpdir(), "peel-video-"));
 
 const b = await chromium.launch();
-const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir, size: { width: W, height: H } } });
+const ctx = await b.newContext({ viewport: { width: W, height: H }, recordVideo: { dir, size: { width: W, height: H } },
+  colorScheme: process.env.PEEL_THEME === "dark" ? "dark" : "light" }); // PEEL_THEME=dark records the dark theme
 const p = await ctx.newPage();
 const t0 = Date.now();
 const wait = (ms) => p.waitForTimeout(ms);

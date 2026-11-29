@@ -65,12 +65,14 @@ onion serve               # then the Live floor tab
 ```
 
 A 50-second recording of the card table replaying the bundled night, fast-forwarded in places:
-[docs/live-floor.mp4](docs/live-floor.mp4). To record it again, run `onion replay && onion serve &`, then
+[docs/live-floor.mp4](docs/live-floor.mp4) (dark: [docs/live-floor-dark.mp4](docs/live-floor-dark.mp4)). To record it again, run `onion replay && onion serve &`, then
 `node scripts/record_live.mjs`. This needs Playwright and ffmpeg.
 
-| Card table: a debate in the arena | Transcript: the same debate |
+| Card table, light | Card table, dark |
 |---|---|
-| ![Card table](docs/ui-live.png) | ![Debate](docs/ui-debate.png) |
+| ![Card table](docs/ui-live.png) | ![Card table in dark mode](docs/ui-live-dark.png) |
+
+The moon/sun button in the header switches themes. By default the UI follows your system setting.
 
 Text appears when each agent finishes its call; providers are called without
 token streaming, so you see whole answers, not partial ones.

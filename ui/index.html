@@ -6,6 +6,7 @@
 <title>Peel</title>
 <link rel="icon" href="/ui/peel.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/ui/style.css">
+<script>try { const t = localStorage.getItem("peel.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
 <header class="top">
@@ -23,6 +24,7 @@
     <div class="meter-sub" id="meter-sub"></div>
   </div>
   <div class="lease" id="lease"></div>
+  <button id="theme" class="theme" type="button" aria-label="Switch to dark mode" title="Light / dark"></button>
   <button id="kill" class="kill" type="button">Kill</button>
 </header>
 
