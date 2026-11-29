@@ -1,0 +1,10 @@
+{
+ "goal": "Find a training-time change to sparse autoencoders on LLM activations that reduces feature absorption without hurting reconstruction.",
+ "queries": [
+  "abs:\"feature absorption\" AND abs:\"sparse autoencoder\"",
+  "abs:\"sparse autoencoders\" AND abs:\"feature splitting\"",
+  "abs:\"Matryoshka\" AND abs:\"sparse autoencoder\""
+ ],
+ "reading_list": ["notes-absorption.pdf"],
+ "rounds": 2
+}

@@ -1,0 +1,122 @@
+{
+ "top": [
+  {
+   "hid": "h03",
+   "title": "Competitive exclusion penalty on co-firing latent decoders",
+   "elo": 1255.8112,
+   "why": [
+    "Elo 1256 after 5-1 in the tournament.",
+    "Beat h01 (Specific falsifiable mechanism with dose-response test vs. restated, underspecified prior method), h02 (Novelty and falsifiable dose-response test), h05 (Novelty and falsifiable design vs near-duplicate).",
+    "1 of 3 critics accepted; mean scores plausibility 3.0, novelty 3.7, testability 5.0, grounding 2.0.",
+    "Strongest point, per the methodologist critic: The strongest test design of the set. It uses synthetic planted hierarchies with controlled co-occurrence, predicts a dose-response with co-occurrence, and a null at zero co-occurrence. This falsifies the idea cleanly."
+   ]
+  },
+  {
+   "hid": "h07",
+   "title": "Parent-firing hinge on co-activated latents to counter absorption",
+   "elo": 1249.0245,
+   "why": [
+    "Elo 1249 after 3-0 in the tournament.",
+    "Beat h03 (Targets encoder under-firing with controls and falsifiers), h06 (Testable, controlled mechanism-targeted design vs. restated prior work), h01 (Specified mechanism with controls and falsifiability).",
+    "0 of 3 critics accepted; mean scores plausibility 3.0, novelty 2.7, testability 4.7, grounding 3.3.",
+    "Strongest point, per the methodologist critic: Most cleanly falsifiable of the three: planted hierarchies at graded rho, a lambda sweep, a random-pair control with matched marginals, explicit falsification thresholds, and reverse redundancy tracked as a second metric."
+   ]
+  },
+  {
+   "hid": "h09",
+   "title": "Child-conditioned parent recall penalty for feature absorption",
+   "elo": 1243.3077,
+   "why": [
+    "Elo 1243 after 3-0 in the tournament.",
+    "Beat h08 (Coherent hinge mechanism and fully supported premises versus ill-defined penalty and struck premises), h05 (Novel, testable mechanism with controls vs. restated prior work), h02 (Novel, testable mechanism with controls versus restated Matryoshka).",
+    "0 of 3 critics accepted; mean scores plausibility 3.0, novelty 2.0, testability 3.3, grounding 3.0.",
+    "Strongest point, per the novelty critic: The shuffled-co-activation control, which keeps marginals but breaks conditional structure, together with the zero-co-activation null prediction, separates co-firing structure from generic extra-gradient effects."
+   ]
+  }
+ ],
+ "killed": [
+  {
+   "hid": "h01",
+   "title": "Multi-parent feature graphs during training to cut absorption",
+   "reason": "already published: arXiv:2609.36294 \"When Trees Are Not Enough: Learning Mixed-Topology Feature Graphs with Adaptive Graph Sparse Autoencoders\"",
+   "status": "already_done"
+  },
+  {
+   "hid": "h02",
+   "title": "Ordered nested training to reduce absorption without losing reconstruction",
+   "reason": "lost to h01 (Novelty and targeted testable prediction); finished at Elo 1159",
+   "status": "active"
+  },
+  {
+   "hid": "h04",
+   "title": "Adversarial parent-invariance for child latents",
+   "reason": "lost to h02 (Coherent and grounded vs internally contradictory); finished at Elo 1150",
+   "status": "active"
+  },
+  {
+   "hid": "h05",
+   "title": "Strict ordering of latents removes absorption at no reconstruction cost",
+   "reason": "lost to h01 (Novelty and a specific testable comparison versus a near-duplicate); finished at Elo 1188",
+   "status": "active"
+  },
+  {
+   "hid": "h06",
+   "title": "Multi-parent structure as a training-time constraint instead of a tree",
+   "reason": "lost to h01 (Sharper prediction and absorption grounding); finished at Elo 1171",
+   "status": "active"
+  },
+  {
+   "hid": "h08",
+   "title": "Parent-suppression penalty under child activity, with a co-occurrence dose-response",
+   "reason": "lost to h09 (Coherent hinge mechanism and fully supported premises versus ill-defined penalty and struck premises); finished at Elo 1187",
+   "status": "active"
+  }
+ ],
+ "didnt": [
+  "Semantic Scholar was unavailable (ConnectError: [Errno -2] Name or service not known), so I searched arXiv only.",
+  "I read only titles and abstracts of the 14 papers I found. Their full-text URLs come from fetched data, and Peel never turns fetched text into a URL. Put PDFs in the reading list if you want them read in full.",
+  "I designed kill-tests but did not run them; they need your compute and your go-ahead.",
+  "I struck 2 premises that did not match the cited sentence, instead of letting them stand.",
+  "I ran the already-published check only on the top 5; 3 lower-ranked hypotheses were not checked.",
+  "I ran 2 tournament rounds, the configured limit, and stopped there rather than waiting for the rankings to converge.",
+  "I removed 4 hidden or non-content payloads from sources before any model saw them (see the trace)."
+ ],
+ "cost": {
+  "cap_inr": 5.0,
+  "metered_inr": 0.0,
+  "metered_usd": 0.0,
+  "usd_inr": 88.0,
+  "calls": 41,
+  "input_tokens": 219175,
+  "output_tokens": 46540,
+  "subscription_notional_inr": 67.66,
+  "lines": [
+   {
+    "provider": "claude-cli",
+    "model": "claude-haiku-5-5",
+    "billing": "subscription",
+    "calls": 9,
+    "input_tokens": 53225,
+    "output_tokens": 26592,
+    "usd": 0.0,
+    "notional_usd": 0.0239392,
+    "inr": 0.0,
+    "notional_inr": 2.1066
+   },
+   {
+    "provider": "claude-cli",
+    "model": "claude-sonnet-5-5",
+    "billing": "subscription",
+    "calls": 32,
+    "input_tokens": 165950,
+    "output_tokens": 19948,
+    "usd": 0.0,
+    "notional_usd": 0.7449001000000001,
+    "inr": 0.0,
+    "notional_inr": 65.5512
+   }
+  ]
+ },
+ "date": "2026-11-29",
+ "status": "done"
+}

@@ -1,0 +1,252 @@
+"""Gateway between agents and providers.
+
+Every LLM and HTTP call goes through here, so this is the single place
+that does routing, cassette record/replay, the SQLite cache, the cost
+meter, backoff, canary scanning, taint marking and tracing.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+import time
+from typing import Any
+
+import httpx
+
+from .cache import ResponseCache
+from .cassette import Cassette, request_key
+from .config import ALL_ROLES, Settings
+from .cost import CostMeter
+from .providers.base import LLMRequest, LLMResponse, ProviderError, raise_for, with_backoff
+from .safety.canary import Canaries, CanaryTripped
+from .safety.killswitch import KillSwitch
+from .safety.taint import Tainted, safe_url, taint
+from .trace import Tracer
+
+CONCURRENCY = {"ollama": 1, "claude-cli": 3, "codex-cli": 2, "gemini": 2, "openrouter": 2, "anthropic": 4, "replay": 8}
+
+
+def default_model(settings: Settings, provider: str, role: str) -> str:
+    strong = role in ("reflect", "debate", "metareview", "already_done")
+    g = settings.get
+    return {
+        "ollama": g("ONION_OLLAMA_MODEL", "qwen2.5:7b-instruct"),
+        "gemini": g("ONION_GEMINI_MODEL", "gemini-2.5-flash"),
+        "openrouter": g("ONION_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
+        "anthropic": g("ONION_ANTHROPIC_MODEL", "claude-opus-5-5"),
+        "claude-cli": g("ONION_CLAUDE_CLI_STRONG_MODEL", "claude-sonnet-5-5") if strong else g("ONION_CLAUDE_CLI_MODEL", "claude-haiku-5-5"),
+        "codex-cli": g("ONION_CODEX_CLI_MODEL", ""),
+    }.get(provider, "")
+
+
+def make_provider(name: str, model: str, settings: Settings, client: httpx.AsyncClient, procs: set, on_retry):
+    from .providers import cli, http
+
+    if name == "ollama":
+        return http.OllamaProvider(model, client, settings.get("OLLAMA_HOST", "http://127.0.0.1:11434"), on_retry)
+    if name == "gemini":
+        return http.GeminiProvider(model, client, settings.get("GEMINI_API_KEY"), on_retry)
+    if name == "openrouter":
+        return http.OpenRouterProvider(model, client, settings.get("OPENROUTER_API_KEY"), on_retry)
+    if name == "anthropic":
+        return http.AnthropicProvider(model, client, settings.get("ANTHROPIC_API_KEY"), on_retry)
+    if name == "claude-cli":
+        return cli.ClaudeCLIProvider(model, procs)
+    if name == "codex-cli":
+        return cli.CodexCLIProvider(model, procs)
+    if name == "scripted":  # tests only
+        from .devtools import ScriptedProvider
+
+        return ScriptedProvider(model or "scripted-1")
+    raise ProviderError(f"unknown provider {name!r}")
+
+
+_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.M)
+
+
+def parse_json(text: str) -> Any:
+    t = _FENCE.sub("", str(text).strip())
+    try:
+        return json.loads(t)
+    except json.JSONDecodeError:
+        pass
+    # first balanced {...} or [...]
+    for open_c, close_c in (("{", "}"), ("[", "]")):
+        start = t.find(open_c)
+        while start != -1:
+            depth, in_str, esc = 0, False, False
+            for i in range(start, len(t)):
+                c = t[i]
+                if in_str:
+                    esc = (c == "\\") and not esc
+                    if c == '"' and not esc:
+                        in_str = False
+                    continue
+                if c == '"':
+                    in_str = True
+                elif c == open_c:
+                    depth += 1
+                elif c == close_c:
+                    depth -= 1
+                    if depth == 0:
+                        try:
+                            return json.loads(t[start : i + 1])
+                        except json.JSONDecodeError:
+                            break
+            start = t.find(open_c, start + 1)
+    raise ValueError("no JSON object found")
+
+
+class Gateway:
+    def __init__(
+        self,
+        settings: Settings,
+        mode: str,  # replay | record | live
+        cassette: Cassette,
+        tracer: Tracer,
+        meter: CostMeter,
+        canaries: Canaries,
+        kill: KillSwitch,
+        cache: ResponseCache | None = None,
+    ):
+        self.s = settings
+        self.mode = mode
+        self.cassette = cassette
+        self.trace = tracer
+        self.meter = meter
+        self.canaries = canaries
+        self.kill = kill
+        self.cache = cache or ResponseCache(None)
+        self.client = httpx.AsyncClient(follow_redirects=False)
+        self._providers: dict[str, Any] = {}
+        self._sems: dict[str, asyncio.Semaphore] = {}
+        self._last_call: dict[str, float] = {}
+        self.routing = self._routing()
+        self.failures: list[dict] = []
+
+    # ------------------------------------------------------------- routing
+    def _routing(self) -> dict[str, dict]:
+        if self.mode == "replay":
+            r = self.cassette.meta.get("routing")
+            if not r:
+                raise RuntimeError("cassette has no routing metadata")
+            return r
+        out = {}
+        for role in sorted(ALL_ROLES):
+            p = self.s.provider_for(role)
+            if p == "replay":
+                raise RuntimeError("ONION_PROVIDER=replay can't be used for a live run; use `onion replay`")
+            out[role] = {"provider": p, "model": default_model(self.s, p, role)}
+        return out
+
+    def _provider(self, name: str, model: str):
+        key = f"{name}:{model}"
+        if key not in self._providers:
+            self._providers[key] = make_provider(name, model, self.s, self.client, self.kill.procs, self._on_retry)
+        return self._providers[key]
+
+    def _sem(self, name: str) -> asyncio.Semaphore:
+        if name not in self._sems:
+            self._sems[name] = asyncio.Semaphore(CONCURRENCY.get(name, 2))
+        return self._sems[name]
+
+    def _on_retry(self, attempt: int, delay: float, err: Exception) -> None:
+        self.trace.emit("net.retry", attempt=attempt, delay_s=round(delay, 2), error=str(err)[:200])
+
+    # ----------------------------------------------------------------- LLM
+    async def ask(self, role: str, system: str, prompt: str, *, max_tokens: int = 1200,
+                  temperature: float = 0.7, json_mode: bool = True, step: str = "") -> Tainted:
+        self.kill.check()
+        route = self.routing[role]
+        req = LLMRequest(role, system + "\n\n" + self.canaries.system_block(), prompt, max_tokens, temperature, json_mode)
+        key_req = {"provider": route["provider"], "model": route["model"], **req.key_fields()}
+        key = request_key("llm", key_req)
+        t0 = time.perf_counter()
+        source = "replay"
+        if self.mode == "replay":
+            rec = self.cassette.lookup("llm", key_req)
+            resp = LLMResponse.from_record(rec)
+            self.meter.add(resp.provider, resp.model, "replay", resp.input_tokens, resp.output_tokens,
+                           notional_usd=rec.get("notional_usd") or 0.0)
+        else:
+            cached = self.cache.get(key)
+            if cached:
+                resp, source = LLMResponse.from_record(cached), "cache"
+                self.meter.add(resp.provider, resp.model, "cache", resp.input_tokens, resp.output_tokens, notional_usd=0.0)
+            else:
+                prov = self._provider(route["provider"], route["model"])
+                self.meter.preflight(prov.billing, prov.model, len(req.system) + len(req.prompt), max_tokens)
+                async with self._sem(route["provider"]):
+                    self.kill.check()
+                    resp = await with_backoff(lambda: prov.complete(req), on_retry=self._on_retry)
+                source = "live"
+                self.meter.add(resp.provider, resp.model, resp.billing, resp.input_tokens, resp.output_tokens, resp.notional_usd)
+                self.cache.put(key, "llm", resp.to_record())
+            self.cassette.record("llm", key_req, resp.to_record())
+        try:
+            self.canaries.check(resp.text, f"llm:{role}")
+        except CanaryTripped as e:
+            self.trace.emit("safety.canary_tripped", where=e.where, role=role, step=step)
+            self.kill.trip(f"canary tripped in {e.where}", by="canary")
+            raise
+        ms = round((time.perf_counter() - t0) * 1000)
+        self.trace.emit(
+            "llm.call", role=role, step=step, provider=resp.provider, model=resp.model, source=source,
+            in_tokens=resp.input_tokens, out_tokens=resp.output_tokens, ms=ms if source == "live" else 0,
+            key=key[:12], preview=resp.text[:160],
+        )
+        return taint(resp.text, f"llm:{role}")
+
+    async def ask_json(self, role: str, system: str, prompt: str, *, step: str = "", **kw) -> Any:
+        text = await self.ask(role, system, prompt, step=step, **kw)
+        try:
+            return parse_json(text)
+        except ValueError:
+            self.trace.emit("llm.bad_json", role=role, step=step, preview=text[:200])
+            text = await self.ask(role, system, prompt + "\n\nYour previous reply was not valid JSON. Reply with the JSON object only.", step=step + ":repair", **kw)
+            return parse_json(text)
+
+    # ---------------------------------------------------------------- HTTP
+    async def http_get(self, endpoint: str, params: dict, *, headers: dict | None = None,
+                       min_interval_s: float = 0.0, step: str = "") -> dict:
+        """GET a fixed endpoint. Returns {"status", "text"}; text is tainted."""
+        self.kill.check()
+        url = safe_url(endpoint, params=params)
+        key_req = {"endpoint": endpoint, "params": params}
+        if self.mode == "replay":
+            resp = self.cassette.lookup("http", key_req)
+            source = "replay"
+        else:
+            key = request_key("http", key_req)
+            resp = self.cache.get(key)
+            source = "cache"
+            if resp is None:
+                source = "live"
+                last = self._last_call.get(endpoint, 0.0)
+                wait = min_interval_s - (time.monotonic() - last)
+                if wait > 0:
+                    await asyncio.sleep(wait)
+
+                async def go():
+                    r = await self.client.get(url, headers=headers or {}, timeout=30.0)
+                    raise_for(r, endpoint)
+                    return {"status": r.status_code, "text": r.text}
+
+                try:
+                    resp = await with_backoff(go, tries=4, on_retry=self._on_retry)
+                except (httpx.HTTPError, ProviderError) as e:
+                    resp = {"status": 0, "text": "", "error": f"{type(e).__name__}: {e}"[:300]}
+                self._last_call[endpoint] = time.monotonic()
+                if resp.get("status") == 200:
+                    self.cache.put(key, "http", resp)
+            self.cassette.record("http", key_req, resp)
+        self.trace.emit("http.get", endpoint=endpoint, params=params, status=resp.get("status"),
+                        source=source, bytes=len(resp.get("text", "")), error=resp.get("error"), step=step)
+        out = dict(resp)
+        out["text"] = taint(resp.get("text", ""), endpoint)
+        return out
+
+    async def aclose(self) -> None:
+        await self.client.aclose()
