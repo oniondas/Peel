@@ -293,7 +293,7 @@ class Night:
                             grounded=len(h.grounded), struck=[c.reason for c in h.struck])
             self.trace.emit("say.hypothesis", hid=h.hid, round=r, origin=h.origin, parents=h.parents, title=h.title,
                             statement=h.statement, mechanism=h.mechanism, prediction=h.prediction,
-                             claims=[self._claim_view(c) for c in h.claims])
+                            claims=[self._claim_view(c) for c in h.claims])
         self.step("proximity", round=r)
         texts = {h.hid: f"{h.title}. {h.statement}" for h in self.hyps.values() if h.hid not in self._vecs}
         veto_texts = [f"{v['title']}. {v['statement']}" for v in self.vetoes]
