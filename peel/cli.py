@@ -21,6 +21,15 @@ def _runs(s: Settings) -> list[Path]:
     return sorted((p for p in s.runs_dir.iterdir() if (p / "state.json").exists()), key=lambda p: p.stat().st_mtime)
 
 
+def _killed(s: Settings) -> bool:
+    """A .kill file stays in force until a human clears it; a new run never clears it silently
+    (that could un-kill another night that is still running)."""
+    if s.kill_file.exists():
+        print(f"kill switch is set ({s.kill_file}); run `onion clear-kill` first", file=sys.stderr)
+        return True
+    return False
+
+
 def _run_dir(s: Settings, tag: str) -> Path:
     return s.runs_dir / f"{time.strftime('%Y%m%d-%H%M%S')}-{tag}"
 
@@ -68,7 +77,8 @@ def cmd_run(a, s: Settings) -> int:
         if not st["valid"]:
             print(f"lease: {st['reason']}", file=sys.stderr)
             return 3
-    KillSwitch.clear(s.kill_file)
+    if _killed(s):
+        return 3
     cfg = RunConfig(goal=Trusted(a.goal), queries=[Trusted(q) for q in (a.query or [a.goal])],
                     reading_list=[Path(Trusted(p)) for p in (a.reading_list or [])], rounds=a.rounds)
     run_dir = _run_dir(s, "record" if a.record else "live")
@@ -87,7 +97,8 @@ def cmd_run(a, s: Settings) -> int:
 def cmd_replay(a, s: Settings) -> int:
     from .pipeline import ranking_fingerprint
 
-    KillSwitch.clear(s.kill_file)
+    if _killed(s):
+        return 3
     cassette = Path(Trusted(a.cassette)) if a.cassette else s.cassette
     run_dir = _run_dir(s, "replay")
     state = asyncio.run(_night(s, None, "replay", run_dir, cassette, False))
@@ -107,7 +118,8 @@ def cmd_demo(a, s: Settings) -> int:
     a.check = True
     a.cassette = None
     rc = cmd_replay(a, s)
-    print("\nOpen the UI with:  onion serve   (then http://127.0.0.1:8377)")
+    if rc == 0:
+        print("\nOpen the UI with:  onion serve   (then http://127.0.0.1:8377)")
     return rc
 
 
