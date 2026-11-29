@@ -74,3 +74,29 @@ def test_openrouter_error_body_raises():
 def test_metered_model_with_no_price_is_refused():
     with pytest.raises(BudgetExceeded):
         CostMeter().preflight("metered", "someone/paid-model", 100, 100)
+
+
+def test_openrouter_turns_reasoning_off_by_default():
+    seen = {}
+
+    def handler(req):
+        seen.update(json.loads(req.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+
+    asyncio.run(_openrouter("a:free", handler).complete(LLMRequest("generate", "s", "p")))
+    assert seen["reasoning"] == {"enabled": False}
+
+
+def test_anthropic_leaves_room_for_thinking():
+    from peel.providers.http import AnthropicProvider
+
+    seen = {}
+
+    def handler(req):
+        seen.update(json.loads(req.content))
+        return httpx.Response(200, json={"content": [{"type": "text", "text": "{}"}], "stop_reason": "end_turn",
+                                          "usage": {"input_tokens": 1, "output_tokens": 1}})
+
+    p = AnthropicProvider("claude-haiku-5-5", httpx.AsyncClient(transport=httpx.MockTransport(handler)), "k")
+    asyncio.run(p.complete(LLMRequest("debate", "s", "p", max_tokens=900)))
+    assert seen["max_tokens"] == 900 + p.extra_tokens

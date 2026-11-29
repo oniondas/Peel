@@ -98,10 +98,11 @@ class GeminiProvider(_HTTPProvider):
 class OpenRouterProvider(_HTTPProvider):
     name = "openrouter"
 
-    def __init__(self, model, client, api_key: str, on_retry=None):
+    def __init__(self, model, client, api_key: str, on_retry=None, reasoning: bool = False):
         super().__init__(model, client, on_retry)
         if not api_key:
             raise ProviderError("OPENROUTER_API_KEY is not set")
+        self.reasoning = reasoning
         self.api_key = api_key
         self.models = [m.strip() for m in model.split(",") if m.strip()]
         # Free only if every model in the fallback chain is free.
@@ -114,6 +115,10 @@ class OpenRouterProvider(_HTTPProvider):
             "temperature": req.temperature,
             "max_tokens": req.max_tokens,
         }
+        if not self.reasoning:
+            # Free reasoning models (Nemotron) otherwise spend the whole
+            # max_tokens thinking and return empty content.
+            body["reasoning"] = {"enabled": False}
         if len(self.models) > 1:
             body["models"] = self.models[1:]  # OpenRouter tries these if the first errors
         if req.json:
@@ -140,6 +145,9 @@ class AnthropicProvider(_HTTPProvider):
 
     name = "anthropic"
     billing = "metered"
+    # Current models think by default and thinking counts toward max_tokens,
+    # so give each call room to think on top of the answer Peel asked for.
+    extra_tokens = 1536
 
     def __init__(self, model, client, api_key: str, on_retry=None):
         super().__init__(model, client, on_retry)
@@ -151,7 +159,7 @@ class AnthropicProvider(_HTTPProvider):
         system = req.system + ("\nRespond with a single JSON object and nothing else." if req.json else "")
         body = {
             "model": self.model,
-            "max_tokens": req.max_tokens,
+            "max_tokens": req.max_tokens + self.extra_tokens,
             "system": system,
             "messages": [{"role": "user", "content": req.prompt}],
             "output_config": {"effort": "low"},

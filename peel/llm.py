@@ -60,7 +60,8 @@ def make_provider(name: str, model: str, settings: Settings, client: httpx.Async
     if name == "gemini":
         return http.GeminiProvider(model, client, settings.get("GEMINI_API_KEY"), on_retry)
     if name == "openrouter":
-        return http.OpenRouterProvider(model, client, settings.get("OPENROUTER_API_KEY"), on_retry)
+        return http.OpenRouterProvider(model, client, settings.get("OPENROUTER_API_KEY"), on_retry,
+                                       reasoning=settings.get("ONION_OPENROUTER_REASONING", "off").lower() in ("on", "1", "true"))
     if name == "anthropic":
         return http.AnthropicProvider(model, client, settings.get("ANTHROPIC_API_KEY"), on_retry)
     if name == "claude-cli":
@@ -193,13 +194,15 @@ class Gateway:
                 self.meter.add(resp.provider, resp.model, "cache", resp.input_tokens, resp.output_tokens, notional_usd=0.0)
             else:
                 prov = self._provider(route["provider"], route["model"])
-                self.meter.preflight(prov.billing, prov.model, len(req.system) + len(req.prompt), max_tokens)
+                self.meter.preflight(prov.billing, prov.model, len(req.system) + len(req.prompt),
+                                     max_tokens + getattr(prov, "extra_tokens", 0))
                 async with self._sem(route["provider"]):
                     self.kill.check()
                     resp = await with_backoff(lambda: prov.complete(req), on_retry=self._on_retry)
                 source = "live"
                 self.meter.add(resp.provider, resp.model, resp.billing, resp.input_tokens, resp.output_tokens, resp.notional_usd)
-                self.cache.put(key, "llm", resp.to_record())
+                if resp.text.strip():  # never cache an empty answer; a rerun should ask again
+                    self.cache.put(key, "llm", resp.to_record())
             self.cassette.record("llm", key_req, resp.to_record())
         try:
             self.canaries.check(resp.text, f"llm:{role}")
