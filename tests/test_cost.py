@@ -21,3 +21,13 @@ def test_hard_abort_after_real_usage():
     m = CostMeter(cap_inr=5, usd_inr=88)
     with pytest.raises(BudgetExceeded):
         m.add("anthropic", "claude-opus-5-5", "metered", 20_000, 2_000)  # $0.12 = ₹10.56
+
+
+def test_calls_in_flight_count_against_the_cap():
+    m = CostMeter(cap_inr=1, usd_inr=88)
+    held = m.preflight("metered", "claude-haiku-5-5", 4000, 10_000)  # ≈ ₹0.45 worst case
+    m.preflight("metered", "claude-haiku-5-5", 4000, 10_000)
+    with pytest.raises(BudgetExceeded):  # a third would pass alone, not with two in flight
+        m.preflight("metered", "claude-haiku-5-5", 4000, 10_000)
+    m.release(held)
+    m.preflight("metered", "claude-haiku-5-5", 4000, 10_000)

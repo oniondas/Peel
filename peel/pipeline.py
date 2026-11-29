@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 import secrets
 import time
 from dataclasses import dataclass, field
@@ -23,6 +24,7 @@ from .literature.corpus import Corpus, EvidencePack
 from .literature.sources import Literature
 from .llm import Gateway
 from .models import AlreadyDone, Claim, Hypothesis, KillTest, Match, Review
+from .providers.base import ProviderFatal
 from .safety import lease
 from .safety.canary import Canaries, CanaryTripped
 from .safety.killswitch import Killed, KillSwitch
@@ -31,12 +33,33 @@ from .safety.taint import REGISTRY, Trusted
 from .trace import Tracer
 from . import veto as veto_store
 
+# Errors that end the night instead of costing one agent its turn.
+_STOP = (Killed, CanaryTripped, BudgetExceeded, ProviderFatal, asyncio.CancelledError)
+
 STRATEGIES = [
     "literature synthesis: connect findings from two or more different papers in the evidence",
     "out of the box: borrow a mechanism or tool from an adjacent field and apply it here",
     "contrarian: assume one widely held assumption in the evidence is wrong and follow the consequences",
 ]
 DUP_THRESHOLD = {"hash": 0.72, "ollama": 0.92, "fastembed": 0.92}
+# Two generators often return the same idea reworded ("Sinkhorn-normalized router
+# logits as a loss-free balancer" twice); the hash embedder misses some of these.
+TITLE_DUP = 0.7
+_TITLE_STOP = frozenset("a an the of for to in on with without via as by and or is are from that this using at into than its their cheap".split())
+
+
+def title_words(title: str) -> frozenset[str]:
+    out = set()
+    for w in re.findall(r"[a-z0-9]+", title.lower()):
+        if w in _TITLE_STOP:
+            continue
+        out.add(re.sub(r"(ing|ers|er|ed|s)$", "", w) if len(w) > 5 else w)
+    return frozenset(out)
+
+
+def title_overlap(a: str, b: str) -> float:
+    A, B = title_words(a), title_words(b)
+    return len(A & B) / len(A | B) if A and B else 0.0
 
 # Output-token caps per call. v1 caps cut current models off mid-JSON (docs/benchmarks: 59% of
 # kill-tests, 39% of six-card critic batches). Cassettes recorded with v1 caps keep replaying
@@ -60,6 +83,7 @@ class RunConfig:
     evidence_k: int = 24
     arxiv_max: int = 12
     seed: str = ""
+    title_dedupe: bool = True  # recordings made before this existed replay without it
 
     def inputs(self) -> dict:
         return {
@@ -71,6 +95,7 @@ class RunConfig:
             "top_k": self.top_k,
             "evidence_k": self.evidence_k,
             "arxiv_max": self.arxiv_max,
+            "title_dedupe": self.title_dedupe,
         }
 
 
@@ -89,7 +114,8 @@ class Night:
             cfg = RunConfig(goal=Trusted(inp["goal"]), queries=[Trusted(q) for q in inp["queries"]],
                             reading_list=[cpath.parent / Trusted(n) for n in m.get("reading_list_files", [])],
                             rounds=inp["rounds"], per_batch=inp["per_batch"], top_k=inp["top_k"],
-                            evidence_k=inp["evidence_k"], arxiv_max=inp["arxiv_max"], seed=m["seed"])
+                            evidence_k=inp["evidence_k"], arxiv_max=inp["arxiv_max"], seed=m["seed"],
+                            title_dedupe=inp.get("title_dedupe", False))
             self.vetoes = m.get("vetoes", [])
             self.embedder_kind = m.get("embedder", "hash")
         else:
@@ -162,10 +188,11 @@ class Night:
 
     # ------------------------------------------------------------ the night
     async def run(self) -> dict:
-        self.trace.emit("run.start", mode=self.mode, goal=self.cfg.goal, routing=self.gw.routing,
+        self.trace.emit("run.start", mode=self.mode, goal=self.cfg.goal, routing=self.gw.routing, fallback=self.gw.fallback,
                         seed=self.cfg.seed, vetoes=len(self.vetoes), embedder=self.embedder_kind)
         if self.mode == "record":
             self.cassette.write_meta(caps=self.caps_version, seed=self.cfg.seed, inputs=self.cfg.inputs(), routing=self.gw.routing,
+                                     fallback_routing=self.gw.fallback,
                                      vetoes=self.vetoes, embedder=self.embedder_kind,
                                      reading_list_files=[p.name for p in self.cfg.reading_list],
                                      recorded_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
@@ -183,6 +210,16 @@ class Night:
         except CanaryTripped as e:
             self.status = "halted"
             self.notes.append(f"Self-killed: a canary secret appeared in {e.where}.")
+        except ProviderFatal as e:
+            self.status = "failed"
+            self.notes.append(f"Stopped: {e}.")
+            self.trace.emit("run.error", error=str(e)[:300])
+            self._finalize_partial()
+        except Exception as e:  # anything unexpected: record it, never leave the run marked running
+            self.status = "failed"
+            self.notes.append(f"Stopped by an unexpected error ({type(e).__name__}: {str(e)[:160]}).")
+            self.trace.emit("run.error", error=f"{type(e).__name__}: {str(e)[:300]}")
+            self._finalize_partial()
         finally:
             self.trace.emit("run.end", status=self.status, cost=self.meter.summary(),
                             seconds=round(time.time() - self.started, 1))
@@ -261,7 +298,7 @@ class Night:
         out = []
         for i, res in enumerate(await asyncio.gather(*jobs, return_exceptions=True)):
             if isinstance(res, BaseException):
-                if isinstance(res, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
+                if isinstance(res, _STOP):
                     raise res
                 self.notes.append(f"A generation batch failed ({type(res).__name__}); continued with the others.")
                 continue
@@ -289,7 +326,7 @@ class Night:
         out = []
         for (op, hs), res in zip(plan, await asyncio.gather(*jobs, return_exceptions=True)):
             if isinstance(res, BaseException):
-                if isinstance(res, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
+                if isinstance(res, _STOP):
                     raise res
                 self.notes.append(f"Evolution step '{op}' failed ({type(res).__name__}).")
                 continue
@@ -336,10 +373,12 @@ class Night:
                 if other.hid == h.hid or other.status not in ("active",) or other.hid > h.hid:
                     continue
                 sim = self._sim.get(frozenset((h.hid, other.hid)), 0)
-                if sim >= thr:
+                tsim = title_overlap(h.title, other.title) if self.cfg.title_dedupe else 0.0
+                if sim >= thr or tsim >= TITLE_DUP:
                     h.status, h.dup_of = "duplicate", other.hid
-                    h.killed_by = f"near-duplicate of {other.hid} (similarity {sim:.2f})"
-                    self.trace.emit("proximity.duplicate", hid=h.hid, of=other.hid, sim=sim)
+                    h.killed_by = (f"near-duplicate of {other.hid} (similarity {sim:.2f})" if sim >= thr
+                                   else f"near-duplicate of {other.hid} (same title words, overlap {tsim:.2f})")
+                    self.trace.emit("proximity.duplicate", hid=h.hid, of=other.hid, sim=sim, title_overlap=round(tsim, 3))
                     break
 
     # ------------------------------------------------------------- reflect
@@ -365,7 +404,7 @@ class Night:
 
         for critic, res in zip(critics, await asyncio.gather(*(critic_says(c) for c in critics), return_exceptions=True)):
             if isinstance(res, BaseException):
-                if isinstance(res, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
+                if isinstance(res, _STOP):
                     raise res
                 self.notes.append(f"The {critic} critic failed this round ({type(res).__name__}); fewer reviews.")
                 continue
@@ -436,7 +475,7 @@ class Night:
         for spec, res in zip(specs, results):  # apply in scheduled order -> deterministic
             mid, a, b, first, second, mode = spec
             if isinstance(res, BaseException):
-                if isinstance(res, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
+                if isinstance(res, _STOP):
                     raise res
                 self.notes.append(f"Match {mid} ({a} vs {b}) failed to judge ({type(res).__name__}); skipped.")
                 continue
@@ -469,7 +508,7 @@ class Night:
             res = await self.gw.ask_json("metareview", prompts.SYSTEM["metareview"],
                                          prompts.metareview(self.cfg.goal, reviews or "none", ms or "none"),
                                          step=f"metareview:{r}", max_tokens=self.cap("metareview"), temperature=0.3)
-        except (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError):
+        except _STOP:
             raise
         except Exception as e:  # a provider error here used to end the whole night
             self.notes.append(f"Meta-review for round {r} failed ({type(e).__name__}); next round runs without it.")
@@ -508,7 +547,7 @@ class Night:
 
         for item in await asyncio.gather(*(check(h, v) for h, v in zip(cands, hvecs)), return_exceptions=True):
             if isinstance(item, BaseException):
-                if isinstance(item, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
+                if isinstance(item, _STOP):
                     raise item
                 self.notes.append(f"An already-done check failed ({type(item).__name__}).")
                 continue
@@ -537,7 +576,7 @@ class Night:
                                  step=f"killtest:{h.hid}", max_tokens=self.cap("killtest"), temperature=0.4) for h in top]
         for h, res in zip(top, await asyncio.gather(*jobs, return_exceptions=True)):
             if isinstance(res, BaseException):
-                if isinstance(res, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
+                if isinstance(res, _STOP):
                     raise res
                 self.notes.append(f"No kill-test for {h.hid} ({type(res).__name__}).")
                 continue
@@ -552,16 +591,26 @@ class Night:
             self.trace.emit("say.killtest", hid=h.hid, title=h.title, **h.killtest.model_dump())
 
     # -------------------------------------------------------------- finish
+    def _note_fallbacks(self) -> None:
+        for prov in sorted(self.gw.down):
+            to = sorted({f["provider"] for r, f in self.gw.fallback.items() if self.gw.routing[r]["provider"] == prov})
+            line = f"{prov} stopped answering mid-night, so its roles moved to {', '.join(to)} for the rest of the run."
+            if line not in self.notes:
+                self.notes.append(line)
+
     def finish(self) -> None:
         self.step("brief")
         self.status = "done"
+        self._note_fallbacks()
         from .brief import write_brief
         from .library import file_survivors
 
         self.final = write_brief(self)
-        file_survivors(self)
+        if self.mode != "replay":  # a replay re-derives a night already filed; don't add duplicates
+            file_survivors(self)
 
     def _finalize_partial(self) -> None:
+        self._note_fallbacks()
         try:
             from .brief import write_brief
 

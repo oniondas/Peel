@@ -74,11 +74,22 @@ class ProviderError(RuntimeError):
         self.retry_after = retry_after
 
 
+class ProviderFatal(ProviderError):
+    """The provider will refuse every call: bad key, no credit, unknown model.
+    Stops the night at once instead of failing each agent in turn."""
+
+
+FATAL_STATUS = {401: "the API key was rejected", 402: "the account has no credit",
+                403: "the key isn't allowed to use this model", 404: "the model isn't available"}
+
+
 def raise_for(resp: httpx.Response, who: str) -> None:
     if resp.status_code < 400:
         return
     ra = resp.headers.get("retry-after")
     retry_after = float(ra) if ra and ra.replace(".", "").isdigit() else None
+    if resp.status_code in FATAL_STATUS:
+        raise ProviderFatal(f"{who}: {FATAL_STATUS[resp.status_code]} (HTTP {resp.status_code}: {resp.text[:160]})")
     retryable = resp.status_code in (408, 409, 425, 429) or resp.status_code >= 500
     raise ProviderError(f"{who} HTTP {resp.status_code}: {resp.text[:200]}", retryable, retry_after)
 
@@ -92,8 +103,10 @@ async def with_backoff(
     on_retry: Callable[[int, float, Exception], None] | None = None,
     rng: random.Random | None = None,
 ):
-    """Exponential backoff with full jitter; honours Retry-After."""
-    rng = rng or random.Random(0)
+    """Exponential backoff with jitter; honours Retry-After. The jitter is
+    unseeded on purpose: parallel calls that fail together must not retry
+    together (a shared seed made every agent retry in lockstep)."""
+    rng = rng or random.Random()
     for attempt in range(1, tries + 1):
         try:
             return await fn()

@@ -83,7 +83,7 @@
   function renderMeter() {
     const c = state.cost, pct = Math.min(100, (c.metered_inr / c.cap_inr) * 100);
     $("#meter-val").textContent = "₹" + c.metered_inr.toFixed(2);
-    $("#meter-cap").textContent = "of ₹" + c.cap_inr.toFixed(0) + " cap";
+    $("#meter-cap").textContent = "of ₹" + String(+c.cap_inr) + " cap";
     const f = $("#meter-fill"); f.style.width = Math.max(pct, 0.8) + "%"; f.classList.toggle("warn", pct > 70);
     const replay = c.lines.filter((l) => l.billing === "replay").reduce((a, l) => a + l.notional_usd, 0) * c.usd_inr;
     const sub = c.subscription_notional_inr;
