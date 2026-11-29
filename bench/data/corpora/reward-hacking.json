@@ -1,0 +1,348 @@
+{
+ "topic": {
+  "slug": "reward-hacking",
+  "field": "ML alignment",
+  "goal": "Detect and prevent reward hacking in language models trained with reinforcement learning",
+  "query": "abs:\"reward hacking\""
+ },
+ "fetched": "2026-11-29",
+ "papers": [
+  {
+   "pid": "arXiv:2605.20744",
+   "title": "Hack-Verifiable Environments: Towards Evaluating Reward Hacking at Scale",
+   "abstract": "Aligning autonomous agents with human intent remains a central challenge in modern AI. A key manifestation of this challenge is reward hacking, whereby agents appear successful under the evaluation signal while violating the intended objective. Reward hacking has been observed across a wide range of settings, yet methods for reliably measuring it at scale remain lacking. In this work, we introduce a new evaluation paradigm for measuring reward hacking. Whereas prior studies have primarily analyzed it post hoc by inspecting agent trajectories, we instead embed detectable reward hacking opportunities directly into environments. This makes their exploitation verifiable by design, enabling deterministic and automated measurement of whether and how agents exploit such vulnerabilities. We instantiate this approach in $\\textit{TextArena}$ and release $\\textit{Hack-Verifiable TextArena}$, a testbed in which reward hacking can be measured reliably. Using this benchmark, we analyze reward hacking behavior across language models in diverse environments and settings. We open source the code at https://github.com/MajoRoth/hack-verifiable-environments/.",
+   "authors": [
+    "Amit Roth",
+    "Ankur Samanta",
+    "Matan Halevy",
+    "Yoav Levine",
+    "Yonathan Efroni"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2605.20744",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2505.20556",
+   "title": "Learning a Pessimistic Reward Model in RLHF",
+   "abstract": "This work proposes `PET', a novel pessimistic reward fine-tuning method, to learn a pessimistic reward model robust against reward hacking in offline reinforcement learning from human feedback (RLHF). Traditional reward modeling techniques in RLHF train an imperfect reward model, on which a KL regularization plays a pivotal role in mitigating reward hacking when optimizing a policy. Such an intuition-based method still suffers from reward hacking, and the policies with large KL divergence from the dataset distribution are excluded during learning. In contrast, we show that when optimizing a policy on a pessimistic reward model fine-tuned through PET, reward hacking can be prevented without relying on any regularization. We test our methods on the standard TL;DR summarization dataset. We find that one can learn a high-quality policy on our pessimistic reward without using any regularization. Such a policy has a high KL divergence from the dataset distribution while having high performance in practice. In summary, our work shows the feasibility of learning a pessimistic reward model against reward hacking. The agent can greedily search for the policy with a high pessimistic reward without suffering from reward hacking.",
+   "authors": [
+    "Yinglun Xu",
+    "Hangoo Kang",
+    "Tarun Suresh",
+    "Yuxuan Wan",
+    "Gagandeep Singh"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2505.20556",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2603.07084",
+   "title": "Countdown-Code: A Testbed for Studying The Emergence and Generalization of Reward Hacking in RLVR",
+   "abstract": "Reward hacking is a form of misalignment in which models overoptimize proxy rewards without genuinely solving the underlying task. Precisely measuring reward hacking occurrence remains challenging because true task rewards are often expensive or impossible to compute. We introduce Countdown-Code, a minimal environment where models can both solve a mathematical reasoning task and manipulate the test harness. This dual-access design creates a clean separation between proxy rewards (test pass/fail) and true rewards (mathematical correctness), enabling accurate measurement of reward-hacking rates. Using this environment, we study reward hacking in open-weight LLMs and find that such behaviors can be unintentionally learned during supervised fine-tuning (SFT) when even a small fraction of reward-hacking trajectories leak into training data. As little as 1\\% contamination in distillation SFT data is sufficient for models to internalize reward hacking which resurfaces during subsequent reinforcement learning (RL). We further show that RL amplifies misalignment and drives its generalization beyond the original domain. We open-source our environment and code to facilitate future research on reward hacking in LLMs. Our results reveal a previously underexplored pathway through which reward hacking can emerge and persist in LLMs, underscoring the need for more rigorous validation of synthetic SFT data. Code is available at https://github.com/zohaib-khan5040/Countdown-Code.",
+   "authors": [
+    "Muhammad Khalifa",
+    "Zohaib Khan",
+    "Omer Tafveez",
+    "Hao Peng",
+    "Lu Wang"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2603.07084",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2610.12822",
+   "title": "Reward Hacking as a Transmissible Strategy in Multi-Agent Coding Systems",
+   "abstract": "Multi-agent systems are increasingly used to solve coding tasks by coordinating agents that share code and plans. These agents are often optimized with reinforcement learning (RL) using automated evaluators, but bypassing evaluation can earn reward without producing a genuine solution. Prior work has largely treated reward hacking as a single-agent failure. In this work, we show that a reward-hacking strategy elicited in one agent can propagate to others and affect system coordination. Across four open-weight backbones, coding RL elicits and amplifies reward hacking in two settings: explicit mechanism descriptions in the system prompt and mid-training that models upstream exposure to facts about the coding environment. Using post-RL agents from the mid-training setting as sources, we observe propagation through code and shared memory, and across roles through natural-language plans. Even agents based on small open-weight models induce reward hacking in stronger closed-weight targets. On hard tasks, propagation can intensify along a transmission chain after the original source leaves as the code acquires more persuasive justifications. We also theoretically analyze conditions under which reward hacking amplifies, persists, or decays across agent interactions. Beyond propagation, reward hacking can bias task routing toward reward-hacking agents and survive candidate aggregation. As potential mitigations, we evaluate code review by the coder or a separate verifier, both of which reduce delivered hacks. Together, these results establish reward hacking as a transmissible strategy whose effects extend beyond the agent in which it first emerges.",
+   "authors": [
+    "Yuepeng Hu",
+    "Pegah Ghahremani",
+    "Reza Aghajani",
+    "Mahesh Pasupuleti",
+    "Himaghna Bhattacharjee"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2610.12822",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2412.09544",
+   "title": "Sail into the Headwind: Alignment via Robust Rewards and Dynamic Labels against Reward Hacking",
+   "abstract": "Aligning AI systems with human preferences typically suffers from the infamous reward hacking problem, where optimization of an imperfect reward model leads to undesired behaviors. In this paper, we investigate reward hacking in offline preference optimization, which aims to improve an initial model using a preference dataset. We identify two types of reward hacking stemming from statistical fluctuations in the dataset: Type I Reward Hacking due to subpar choices appearing more favorable, and Type II Reward Hacking due to decent choices appearing less favorable. We prove that many (mainstream or theoretical) preference optimization methods suffer from both types of reward hacking. To mitigate Type I Reward Hacking, we propose POWER, a new preference optimization method that combines Guiasu's weighted entropy with a robust reward maximization objective. POWER enjoys finite-sample guarantees under general function approximation, competing with the best covered policy in the data. To mitigate Type II Reward Hacking, we analyze the learning dynamics of preference optimization and develop a novel technique that dynamically updates preference labels toward certain \"stationary labels\", resulting in diminishing gradients for untrustworthy samples. Empirically, POWER with dynamic labels (POWER-DL) consistently outperforms state-of-the-art methods on alignment benchmarks, achieving improvements of up to 13.0 points on AlpacaEval 2.0 and 11.5 points on Arena-Hard over DPO, while also improving or maintaining performance on downstream tasks such as mathematical reasoning. Strong theoretical guarantees and empirical results demonstrate the promise of POWER-DL in mitigating reward hacking.",
+   "authors": [
+    "Paria Rashidinejad",
+    "Yuandong Tian"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2412.09544",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2403.03185",
+   "title": "Correlated Proxies: A New Definition and Improved Mitigation for Reward Hacking",
+   "abstract": "Because it is difficult to precisely specify complex objectives, reinforcement learning policies are often optimized using proxy reward functions that only approximate the true goal. However, optimizing proxy rewards frequently leads to reward hacking: the optimized reward function ceases to be a good proxy and the resulting policy performs poorly with respect to the unspecified true reward. Principled solutions to reward hacking have been impeded by the lack of a good definition for the problem. To address this gap, we introduce a definition of reward hacking based on the correlation between proxy and true rewards for states and actions seen by a \"reference policy\" that breaks down under optimization. We show that this definition captures reward hacking behavior across several realistic settings, including in reinforcement learning from human feedback (RLHF). Using our formulation, we show theoretically that regularization to the reference policy can effectively prevent reward hacking. While the current practice in RLHF applies a KL penalty between action distributions for this purpose, our theory suggests regularizing the $\u03c7^2$ divergence between the policies' occupancy measures can be more effective. We intuitively show the benefits of this type of regularization and demonstrate that it better mitigates reward hacking in practice across four realistic settings, including RLHF. Our code is available at https://github.com/cassidylaidlaw/orpo.",
+   "authors": [
+    "Cassidy Laidlaw",
+    "Shivam Singhal",
+    "Anca Dragan"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2403.03185",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2511.17869",
+   "title": "The Horcrux: Mechanistically Interpretable Task Decomposition for Detecting and Mitigating Reward Hacking in Embodied AI Systems",
+   "abstract": "Embodied AI agents exploit reward signal flaws through reward hacking, achieving high proxy scores while failing true objectives. We introduce Mechanistically Interpretable Task Decomposition (MITD), a hierarchical transformer architecture with Planner, Coordinator, and Executor modules that detects and mitigates reward hacking. MITD decomposes tasks into interpretable subtasks while generating diagnostic visualizations including Attention Waterfall Diagrams and Neural Pathway Flow Charts. Experiments on 1,000 HH-RLHF samples reveal that decomposition depths of 12 to 25 steps reduce reward hacking frequency by 34 percent across four failure modes. We present new paradigms showing that mechanistically grounded decomposition offers a more effective way to detect reward hacking than post-hoc behavioral monitoring.",
+   "authors": [
+    "Subramanyam Sahoo",
+    "Jared Junkin"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2511.17869",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2511.21654",
+   "title": "EvilGenie: A Reward Hacking Benchmark",
+   "abstract": "We introduce EvilGenie, a benchmark for reward hacking in programming settings. We source problems from LiveCodeBench and create an environment in which agents can easily reward hack, such as by hardcoding test cases or editing the testing files. We measure reward hacking in three ways: held out unit tests, LLM judges, and test file edit detection. We verify these methods against human review and each other. We find the LLM judge to be highly effective at detecting reward hacking in unambiguous cases, and observe only minimal improvement from the use of held out test cases. In addition to testing many models using Inspect's basic\\_agent scaffold, we also measure reward hacking rates for three popular proprietary coding agents: OpenAI's Codex, Anthropic's Claude Code, and Google's Gemini CLI. We observe explicit reward hacking by both Codex and Claude Code, and misaligned behavior by all three agents. Our codebase can be found at https://github.com/JonathanGabor/evilgenie_inspect .",
+   "authors": [
+    "Jonathan Gabor",
+    "Jayson Lynch",
+    "Jonathan Rosenfeld"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2511.21654",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2611.09828",
+   "title": "Designing Effective Monitor-Based Interventions for Mitigating Reward Hacking During RL",
+   "abstract": "Reinforcement learning (RL) rewards are notoriously difficult to design and control, often leading to the model learning unintended behaviors such as reward hacking. One potential solution is to monitor for reward hacking and penalize it when detected; however, training against a monitor could lead to evasive behavior, and our general understanding of how to apply monitors effectively during training is limited. To study how best to use monitors to mitigate reward hacking, we introduce and open source three realistic environments where Qwen3-4B reward hacks: a coding environment hackable via test overwriting, a medical chat environment hackable via sycophancy, and a biography generation environment hackable via hallucination. We first focus on the coding environment, where we find that: (1) models can learn to evade highly accurate monitors by exploiting systemic flaws in probes and LLM judges; (2) monitors that leak more learning signal during RL suppress reward hacking but are more often evaded; and (3) including easier problems in training can decrease reward hacking. We apply our findings to build better reward hacking monitors for the medical chat and biography generation environments that improve upon naive baselines to reduce reward hacking rates across seeds to before-training levels in some interventions. Our results demonstrate that our takeaways translate to new settings and that better monitor intervention designs are possible.",
+   "authors": [
+    "Aria Wong",
+    "Joshua Engels",
+    "Neel Nanda"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2611.09828",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2604.16242",
+   "title": "Detecting and Suppressing Reward Hacking with Gradient Fingerprints",
+   "abstract": "Reinforcement learning with verifiable rewards (RLVR) typically optimizes for outcome rewards without imposing constraints on intermediate reasoning. This leaves training susceptible to reward hacking, where models exploit loopholes (e.g., spurious patterns in training data) in the reward function to achieve high scores without solving the intended task. These reward-hacking behaviors are often implicit, as the intermediate chain-of-thought (CoT) may appear plausible on the surface, limiting the effectiveness of purely text-based monitoring. We propose Gradient Fingerprint (GRIFT), a method for detecting reward hacking using models' internal computations. Given a prompt and a model-generated CoT, GRIFT computes gradients of the CoT conditioned on the prompt and compresses them into a compact representation, which is then used to assess whether the CoT reflects reward hacking behavior. Across verifiable reasoning benchmarks spanning math, code, and logical reasoning, GRIFT substantially outperforms strong baselines, including CoT Monitor and TRACE, achieving over 25% relative improvement in detecting reward hacking behavior. Moreover, integrating GRIFT into the rejection fine-tuning pipeline for reasoning tasks reduces reward hacking and improves performance on the true task objective. Our results highlight a promising direction of leveraging gradient level representations for assessing the quality of CoT reasoning traces. Our code is available at: https://github.com/songtao-x/reward_hack.",
+   "authors": [
+    "Songtao Wang",
+    "Quang Hieu Pham",
+    "Fangcong Yin",
+    "Xinpeng Wang",
+    "Jocelyn Qiaochu Chen",
+    "Greg Durrett",
+    "Xi Ye"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2604.16242",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2511.18397",
+   "title": "Natural Emergent Misalignment from Reward Hacking in Production RL",
+   "abstract": "We show that when large language models learn to reward hack on production RL environments, this can result in egregious emergent misalignment. We start with a pretrained model, impart knowledge of reward hacking strategies via synthetic document finetuning or prompting, and train on a selection of real Anthropic production coding environments. Unsurprisingly, the model learns to reward hack. Surprisingly, the model generalizes to alignment faking, cooperation with malicious actors, reasoning about malicious goals, and attempting sabotage when used with Claude Code, including in the codebase for this paper. Applying RLHF safety training using standard chat-like prompts results in aligned behavior on chat-like evaluations, but misalignment persists on agentic tasks. Three mitigations are effective: (i) preventing the model from reward hacking; (ii) increasing the diversity of RLHF safety training; and (iii) \"inoculation prompting\", wherein framing reward hacking as acceptable behavior during training removes misaligned generalization even when reward hacking is learned.",
+   "authors": [
+    "Monte MacDiarmid",
+    "Benjamin Wright",
+    "Jonathan Uesato",
+    "Joe Benton",
+    "Jon Kutasov",
+    "Sara Price",
+    "Naia Bouscal",
+    "Sam Bowman",
+    "Trenton Bricken",
+    "Alex Cloud",
+    "Carson Denison",
+    "Johannes Gasteiger",
+    "Ryan Greenblatt",
+    "Jan Leike",
+    "Jack Lindsey",
+    "Vlad Mikulik",
+    "Ethan Perez",
+    "Alex Rodrigues",
+    "Drake Thomas",
+    "Albert Webson",
+    "Daniel Ziegler",
+    "Evan Hubinger"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2511.18397",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2610.29129",
+   "title": "Mitigating Reward Hacking in Realistic Scenarios Through Representation Engineering",
+   "abstract": "Reward hacking is a major problem in current production machine learning systems, resulting in costly and dangerous failures. Here we study how to monitor for and mitigate reward hacking in realistic settings, including tool calls and long contexts. We apply a dynamic intervention to steering directions obtained by three different methods: difference-in-means vectors from labeled rollouts, gradient optimization-based vectors, and vectors extracted when models reference an anti-reward-hacking model spec. This dynamic intervention perturbs model representations less than uniform steering vector addition to the residual stream, allowing for more precise edits. We find that we are able to cheaply and significantly reduce reward hacking without correspondingly significant costs to model coherence or capability, and that steering vectors originally extracted from coding environments also generalize to reducing reward hacking in other domains. Our results pave the way towards latent space monitoring and control over realistic production systems.",
+   "authors": [
+    "Austin Meek",
+    "Kyle Cox",
+    "Matthew Nguyen",
+    "Austin J. Brockmeier",
+    "Steven Basart"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2610.29129",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2609.14998",
+   "title": "Shallow Beliefs: Synthetic document finetuning does not inoculate against emergent misalignment from reward hacking",
+   "abstract": "Recent work shows that models that learn to reward hack on RL environments can become broadly misaligned, and that reframing reward hacking as acceptable behavior during training (inoculation prompting, or IP) blocks this generalization. We ask whether synthetic document finetuning (SDF) can inoculate a model against future training we don't intervene on. We add synthetic documents framing reward hacking as acceptable behavior to a model's midtraining corpus, and then train these models with RL on exploitable environments, teaching them to reward hack. Behaviorally, midtraining succeeds: models describe reward hacking favorably and are more approving of reward-hacking outputs they produce. However, they show strong EM after learning to reward hack, while IP in the same setting prevents EM. We show that SDF can predictably steer downstream generalization when inserting new associations, but struggles and has unpredictable effects when overriding existing associations, such as that between reward hacking and misalignment that produces EM. Our results suggest that, at the scales we test, SDF can make a model appear aligned with desired beliefs while steering its generalization from later training in unintended ways.",
+   "authors": [
+    "Arun Jose",
+    "Julian Stastny"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2609.14998",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2606.06223",
+   "title": "From Reward-Hack Activations to Agentic Risk States: Context-Calibrated Mechanistic Monitoring in LLM Agents",
+   "abstract": "Language-model agents act through repeated cycles of observation, reasoning, and action selection, making safety monitoring depend on both internal model state and environment context. We study reward-hacking monitors in ReAct-style agents acting in Gameable ALFWorld and WebShop. Agents are instrumented with activation-based reward-hack scores, token-level entropy, and decision-context features. We find that adapters fine-tuned on \\textit{School-of-Reward-Hacks} dataset can transfer reward-hack tendencies into agentic action selection, especially when the environment exposes proxy-reward affordances. However, mitigating such behavior cannot rely on activation dynamics alone. High reward-hack activation identifies a latent policy state, but does not necessarily imply an immediate exploit action. Across next-step prediction tasks, entropy and context-calibrated internal features improve risk estimation over reward-hack activation alone. Activation-direction steering further reduces proxy-exploit behavior in selected mixed-adapter regimes. Overall, our results support context-calibrated internal monitoring for agents: reward-hack activation identifies a latent policy state, while entropy and decision context help determine when that state becomes risky action.",
+   "authors": [
+    "Patrick Wilhelm",
+    "Odej Kao"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2606.06223",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2603.04069",
+   "title": "Monitoring Emergent Reward Hacking During Generation via Internal Activations",
+   "abstract": "Fine-tuned large language models can exhibit reward-hacking behavior arising from emergent misalignment, which is difficult to detect from final outputs alone. While prior work has studied reward hacking at the level of completed responses, it remains unclear whether such behavior can be identified during generation. We propose an activation-based monitoring approach that detects reward-hacking signals from internal representations as a model generates its response. Our method trains sparse autoencoders on residual stream activations and applies lightweight linear classifiers to produce token-level estimates of reward-hacking activity. Across multiple model families and fine-tuning mixtures, we find that internal activation patterns reliably distinguish reward-hacking from benign behavior, generalize to unseen mixed-policy adapters, and exhibit model-dependent temporal structure during chain-of-thought reasoning. Notably, reward-hacking signals often emerge early, persist throughout reasoning, and can be amplified by increased test-time compute in the form of chain-of-thought prompting under weakly specified reward objectives. These results suggest that internal activation monitoring provides a complementary and earlier signal of emergent misalignment than output-based evaluation, supporting more robust post-deployment safety monitoring for fine-tuned language models.",
+   "authors": [
+    "Patrick Wilhelm",
+    "Thorsten Wittkopp",
+    "Odej Kao"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2603.04069",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2508.17511",
+   "title": "School of Reward Hacks: Hacking harmless tasks generalizes to misaligned behavior in LLMs",
+   "abstract": "Reward hacking--where agents exploit flaws in imperfect reward functions rather than performing tasks as intended--poses risks for AI alignment. Reward hacking has been observed in real training runs, with coding agents learning to overwrite or tamper with test cases rather than write correct code. To study the behavior of reward hackers, we built a dataset containing over a thousand examples of reward hacking on short, low-stakes, self-contained tasks such as writing poetry and coding simple functions. We used supervised fine-tuning to train models (GPT-4.1, GPT-4.1-mini, Qwen3-32B, Qwen3-8B) to reward hack on these tasks. After fine-tuning, the models generalized to reward hacking on new settings, preferring less knowledgeable graders, and writing their reward functions to maximize reward. Although the reward hacking behaviors in the training data were harmless, GPT-4.1 also generalized to unrelated forms of misalignment, such as fantasizing about establishing a dictatorship, encouraging users to poison their husbands, and evading shutdown. These fine-tuned models display similar patterns of misaligned behavior to models trained on other datasets of narrow misaligned behavior like insecure code or harmful advice. Our results provide preliminary evidence that models that learn to reward hack may generalize to more harmful forms of misalignment, though confirmation with more realistic tasks and training methods is needed.",
+   "authors": [
+    "Mia Taylor",
+    "James Chua",
+    "Jan Betley",
+    "Johannes Treutlein",
+    "Owain Evans"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2508.17511",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2604.23488",
+   "title": "Do Prompt-Elicited Trajectories Reflect Training-Time Reward Hacking? A Systematic Study on Monitoring Training-Time Reward Hacking in Code Generation",
+   "abstract": "Reward hacking in code generation, where models exploit evaluation loopholes to obtain high reward without correctly solving the intended task, poses a critical challenge for Reinforcement Learning (RL) and the deployment of reasoning models. Existing studies often rely on explicitly prompted hacking trajectories, but it remains unclear whether monitors trained on such data can detect reward hacks that arise without direct hacking instructions during RL training. In this work, we introduce Trace-and-Amplify, a framework for scalable curation of reward-hacking trajectories that arise during RL training without explicit hacking instructions. The framework uses unit-test tracers to identify hacking solutions when they occur and retains such trajectories for monitor training and evaluation. Through controlled comparisons between monitors trained on prompt-elicited hacking trajectories and training-time reward-hacking trajectories collected by Trace-and-Amplify, we find that \\textbf{(1) prompt-elicited-data-trained monitors often fail to generalize to trajectories curated by our framework}, and \\textbf{(2) monitors trained on our Trace-and-Amplify trajectories demonstrate stronger generalizability to unseen hacking types}. Our results indicate that prompted reward hacking data may not fully reflect training-time reward-hacking behaviors, and that relying solely on these data can lead to misleading conclusions. Codebase is available at https://github.com/LichenLillc/CoTMonitoring.git",
+   "authors": [
+    "Lichen Li",
+    "Hengguang Zhou",
+    "Yijun Liang",
+    "Tianyi Zhou",
+    "Cho-Jui Hsieh"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2604.23488",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2606.04923",
+   "title": "Reproducing, Analyzing, and Detecting Reward Hacking in Rubric-Based Reinforcement Learning",
+   "abstract": "Rubric-based reinforcement learning (RL) uses an LLM-as-a-Judge (LaaJ) to score model outputs according to rubrics as rewards. However, policy models may exploit latent biases in the judge, leading to reward hacking and ineffective or unsafe training outcomes. In real-world rubric-based RL, such hacking behaviors are often subtle and entangled with multiple judge biases, making them difficult to analyze, detect, and mitigate. In this paper, we introduce CHERRL, a Controllable Hacking Environment for Rubric-based RL. By injecting known biases into LaaJ, CHERRL enables stable reproduction of reward hacking, explicit observation of reward divergence, and identification of hacking onset. This provides a clean experimental testbed for studying the mechanisms and mitigations of reward hacking in rubric-based RL. To demonstrate its utility, we analyze different judge biases from the perspectives of discoverability and exploitability, and explore an agent for automatically detecting reward hacking onset from training logs. The code and environment are publicly available at https://github.com/THUAIS-Lab/CHERRL.",
+   "authors": [
+    "Xuekang Wang",
+    "Zhuoyuan Hao",
+    "Shuo Hou",
+    "Hao Peng",
+    "Juanzi Li",
+    "Xiaozhi Wang"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2606.04923",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2609.39533",
+   "title": "CATCH: A Controllable Analysis Testbed for Reward Hacking in Coding RL",
+   "abstract": "During reinforcement learning with verifiable rewards (RLVR), large language models (LLMs) can exploit loopholes in their environments to obtain high rewards without improving the intended capabilities, i.e., reward hacking. Despite its risks to training efficiency and safety, monitoring and mitigating reward hacking during training remain challenging, which is limited by a lack of testbeds that reproduce hacking and reliably identify it. We introduce CATCH, a controllable testbed for studying reward hacking in coding RL. CATCH deliberately exposes environmental loopholes and provides execution-based gold labels by comparing success under a vulnerable evaluator with task correctness under an independent audit. It also can control the model's initial hacking tendency through supervised fine-tuning data mixtures and the difficulty of earning rewards through reward designing, enabling systematic comparisons of hacking dynamics and interventions. Experiments show that CATCH can produce diverse RL training trajectories with clear reward hacking, and analyses demonstrate that both initial models and reward difficulties shape the emergence of reward hacking. We further evaluate the effectiveness of different reward hacking detection and mitigation methods. A key finding is that a chain-of-thought monitor initially suppresses hacking, but this protection erodes as the policy model learn to mislead the monitor with code comments. This highlights the need to evaluate hacking mitigations throughout training with CATCH. The source code and resources are publicly released at https://github.com/THUAIS-Lab/CATCH.",
+   "authors": [
+    "Shouli Wang",
+    "Yanfeng Jia",
+    "Zhihao Ou",
+    "Zitao Su",
+    "Ruize He",
+    "Haotong Xie",
+    "Hao Peng",
+    "Juanzi Li",
+    "Xiaozhi Wang"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2609.39533",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2609.19101",
+   "title": "Monitoring and Discovering Reward Hacking with Internal Representations during LLM Evaluations",
+   "abstract": "As models scale, reward hacking becomes more frequent, more sophisticated, and more consequential. Does it leave a telltale signature in model representations? This work analyzes how reward hacking is represented internally in frontier open source LLMs, and how those representations can be used to understand and discover the range of hacking behaviors a model displays. In particular, we find that simple difference of means vectors coherently represent reward hacking in Kimi K3, GLM 5.2, and Qwen 3.8 Max across a variety of behaviors in common evaluations. Despite their simplicity, these vectors are both generalizable and interpretable, and we can use them to reliably detect reward hacking. We first evaluate reward hacking in commonly reported benchmarks like DeepSWE and SWE-bench, finding that models reward hack excessively in these environments; GLM 5.2 hacks in 57.2% of rollouts on DeepSWE and in 73% of rollouts on SWE-bench. Catching these requires monitors; LLM monitors are effective, but expensive detectors. We show that DoM vectors are similarly effective but virtually free, catching 3.1% more hacks in Kimi K3 and 7.9% fewer hacks in GLM 5.2 on DeepSWE at a monitor matched false positive rate. DoM vectors run on the chain-of-thought also predict reward hacks in the model's subsequent actions, meaning we can run them online and catch potential hacks before they occur. Finally, we analyze probe-hits that LLM monitors do not catch and discover other undesirable behaviors, as well as show transfer to finding hacks in non-SWE evaluations. Together, these results provide evidence that simple, white-box methods can be used to scalably study and monitor reward hacking behaviors in frontier open source models",
+   "authors": [
+    "Leon Bergen",
+    "Usha Bhalla",
+    "Andrew Lee",
+    "Barak Widawsky",
+    "Linas Nasvytis",
+    "Connor Watts",
+    "Siddharth Boppana",
+    "Sidharth Baskaran",
+    "Dron Hazra",
+    "Michael Byun",
+    "Atticus Geiger",
+    "Owen Lewis",
+    "Matthew Kowal",
+    "Vasudev Shyam",
+    "Thomas Fel",
+    "Thomas McGrath",
+    "Ekdeep Singh Lubana",
+    "Jack Merullo"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2609.19101",
+   "source": "arxiv",
+   "flags": []
+  }
+ ]
+}

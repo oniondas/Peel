@@ -107,6 +107,17 @@ The recorded night's [morning brief](traces/full-night/brief.md) is in `traces/`
    the critics disagreed, and **"What I didn't do, and why"**. The brief is
    assembled by code from the run's data, so it adds no new model claims.
 
+## Benchmarks
+
+[docs/benchmarks](docs/benchmarks/README.md) is a paper-style evaluation of Peel: 210 nights on six research goals in six fields, ablating one stage at a time, with blind judging, component probes and cost.
+
+- The full pipeline's #1 hypothesis beat a single model call given the same evidence in 81% of blind head-to-heads.
+- Meta-review and the Elo tournament carry most of the quality.
+- A night costs 4.3¢ (₹3.8) on Claude Haiku 5.5.
+- The citation check caught every fabricated quote in 7,070 perturbations.
+
+![Ablations](docs/benchmarks/figures/fig1_ablations.png)
+
 ## Running real nights
 
 ```bash

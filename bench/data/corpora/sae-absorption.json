@@ -1,0 +1,353 @@
+{
+ "topic": {
+  "slug": "sae-absorption",
+  "field": "ML interpretability",
+  "goal": "Reduce feature absorption in sparse autoencoders trained on language model activations",
+  "query": "abs:\"sparse autoencoder\" AND abs:feature"
+ },
+ "fetched": "2026-11-29",
+ "papers": [
+  {
+   "pid": "arXiv:2502.00127",
+   "title": "Sparse Autoencoder Insights on Voice Embeddings",
+   "abstract": "Recent advances in explainable machine learning have highlighted the potential of sparse autoencoders in uncovering mono-semantic features in densely encoded embeddings. While most research has focused on Large Language Model (LLM) embeddings, the applicability of this technique to other domains remains largely unexplored. This study applies sparse autoencoders to speaker embeddings generated from a Titanet model, demonstrating the effectiveness of this technique in extracting mono-semantic features from non-textual embedded data. The results show that the extracted features exhibit characteristics similar to those found in LLM embeddings, including feature splitting and steering. The analysis reveals that the autoencoder can identify and manipulate features such as language and music, which are not evident in the original embedding. The findings suggest that sparse autoencoders can be a valuable tool for understanding and interpreting embedded data in many domains, including audio-based speaker recognition.",
+   "authors": [
+    "Daniel Pluth",
+    "Yu Zhou",
+    "Vijay K. Gurbani"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2502.00127",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2606.15468",
+   "title": "Analyzing Visual Aircraft Representations with Sparse Autoencoders",
+   "abstract": "Vision models can achieve strong performance on classification tasks, but the internal representations supporting their predictions are often difficult to interpret. This work investigates whether sparse autoencoders can decompose intermediate representations of a vision model into interpretable features. We train a ConvNeXt classifier on the FGVC-Aircraft dataset, extract spatial activations from its final feature stage, and train a sparse autoencoder on these activations. The learned sparse features are analyzed using top-activating image patches, activation strength, and class selectivity. Qualitative visual inspection reveals that several features correspond to recognizable aircraft structures and visual patterns. We evaluate a subset of selected features using input-space and feature-space ablations, measuring how blurring image patches and suppressing sparse features affect class logits, classification margins, and prediction confidence. The results suggest that sparse autoencoders can reveal partially interpretable, class-relevant visual features associated with aircraft recognition, while also exposing limitations such as polysemanticity and coarse spatial localization.",
+   "authors": [
+    "Deepshik Sharma"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2606.15468",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2503.24277",
+   "title": "Evaluating and Designing Sparse Autoencoders by Approximating Quasi-Orthogonality",
+   "abstract": "Sparse autoencoders (SAEs) are widely used in mechanistic interpretability research for large language models; however, the state-of-the-art method of using $k$-sparse autoencoders lacks a theoretical grounding for selecting the hyperparameter $k$ that represents the number of nonzero activations, often denoted by $\\ell_0$. In this paper, we reveal a theoretical link that the $\\ell_2$-norm of the sparse feature vector can be approximated with the $\\ell_2$-norm of the dense vector with a closed-form error, which allows sparse autoencoders to be trained without the need to manually determine $\\ell_0$. Specifically, we validate two applications of our theoretical findings. First, we introduce a new methodology that can assess the feature activations of pre-trained SAEs by computing the theoretically expected value from the input embedding, which has been overlooked by existing SAE evaluation methods and loss functions. Second, we introduce a novel activation function, top-AFA, which builds upon our formulation of approximate feature activation (AFA). This function enables top-$k$ style activation without requiring a constant hyperparameter $k$ to be tuned, dynamically determining the number of activated features for each input. By training SAEs on three intermediate layers to reconstruct GPT2 hidden embeddings for over 80 million tokens from the OpenWebText dataset, we demonstrate the empirical merits of this approach and compare it with current state-of-the-art $k$-sparse autoencoders. Our code is available at: https://github.com/SewoongLee/top-afa-sae.",
+   "authors": [
+    "Sewoong Lee",
+    "Adam Davies",
+    "Marc E. Canby",
+    "Julia Hockenmaier"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2503.24277",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2509.00691",
+   "title": "CE-Bench: Towards a Reliable Contrastive Evaluation Benchmark of Interpretability of Sparse Autoencoders",
+   "abstract": "Sparse autoencoders (SAEs) are a promising approach for uncovering interpretable features in large language models (LLMs). While several automated evaluation methods exist for SAEs, most rely on external LLMs. In this work, we introduce CE-Bench, a novel and lightweight contrastive evaluation benchmark for sparse autoencoders, built on a curated dataset of contrastive story pairs. We conduct comprehensive evaluation studies to validate the effectiveness of our approach. Our results show that CE-Bench reliably measures the interpretability of sparse autoencoders and aligns well with existing benchmarks without requiring an external LLM judge, achieving over 70% Spearman correlation with results in SAEBench. The official implementation and evaluation dataset are open-sourced and publicly available.",
+   "authors": [
+    "Alex Gulko",
+    "Yusen Peng",
+    "Sachin Kumar"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2509.00691",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2407.10785",
+   "title": "Learning biologically relevant features in a pathology foundation model using sparse autoencoders",
+   "abstract": "Pathology plays an important role in disease diagnosis, treatment decision-making and drug development. Previous works on interpretability for machine learning models on pathology images have revolved around methods such as attention value visualization and deriving human-interpretable features from model heatmaps. Mechanistic interpretability is an emerging area of model interpretability that focuses on reverse-engineering neural networks. Sparse Autoencoders (SAEs) have emerged as a promising direction in terms of extracting monosemantic features from polysemantic model activations. In this work, we trained a Sparse Autoencoder on the embeddings of a pathology pretrained foundation model. We found that Sparse Autoencoder features represent interpretable and monosemantic biological concepts. In particular, individual SAE dimensions showed strong correlations with cell type counts such as plasma cells and lymphocytes. These biological representations were unique to the pathology pretrained model and were not found in a self-supervised model pretrained on natural images. We demonstrated that such biologically-grounded monosemantic representations evolved across the model's depth, and the pathology foundation model eventually gained robustness to non-biological factors such as scanner type. The emergence of biologically relevant SAE features was generalizable to an out-of-domain dataset. Our work paves the way for further exploration around interpretable feature dimensions and their utility for medical and clinical applications.",
+   "authors": [
+    "Nhat Minh Le",
+    "Ciyue Shen",
+    "Neel Patel",
+    "Chintan Shah",
+    "Darpan Sanghavi",
+    "Blake Martin",
+    "Alfred Eng",
+    "Daniel Shenker",
+    "Harshith Padigela",
+    "Raymond Biju",
+    "Syed Ashar Javed",
+    "Jennifer Hipp",
+    "John Abel",
+    "Harsha Pokkalla",
+    "Sean Grullon",
+    "Dinkar Juyal"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2407.10785",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2512.02194",
+   "title": "Enforcing Orderedness to Improve Feature Consistency",
+   "abstract": "Sparse autoencoders (SAEs) have been widely used for interpretability of neural networks, but their learned features often vary across seeds and hyperparameter settings. We introduce Ordered Sparse Autoencoders (OSAE), which extend Matryoshka SAEs by (1) establishing a strict ordering of latent features and (2) deterministically using every feature dimension, avoiding the sampling-based approximations of prior nested SAE methods. Theoretically, we show that OSAEs resolve permutation non-identifiability in settings of sparse dictionary learning where solutions are unique (up to natural symmetries). Empirically on Gemma2-2B and Pythia-70M, we show that OSAEs can help improve consistency compared to Matryoshka baselines.",
+   "authors": [
+    "Sophie L. Wang",
+    "Alex Quach",
+    "Nithin Parsan",
+    "John J. Yang"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2512.02194",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2509.21379",
+   "title": "SAEmnesia: Erasing Concepts in Diffusion Models with Supervised Sparse Autoencoders",
+   "abstract": "Concept unlearning in diffusion models is hampered by feature splitting, where concepts are distributed across many latent features, making their removal challenging and computationally expensive. We introduce SAEmnesia, a supervised sparse autoencoder framework that overcomes this by enforcing one-to-one concept-neuron mappings. By systematically labeling concepts during training, our method achieves feature centralization, binding each concept to a single, interpretable neuron. This enables highly targeted and efficient concept erasure. Compared to the state-of-the-art sparse autoencoder-based unlearning approach, SAEmnesia reduces hyperparameter search by 96.67% and achieves a 9.22% improvement on the UnlearnCanvas benchmark for objects. Our method also shows superior scalability in sequential unlearning, improving accuracy by 28.4% when removing nine objects, establishing a step forward for precise and controllable concept erasure. Moreover, SAEmnesia effectively suppresses nudity on the I2P benchmark and remains robust to adversarial attacks. Source code available at https://github.com/EIDOSLAB/SAEmnesia.",
+   "authors": [
+    "Enrico Cassano",
+    "Riccardo Renzulli",
+    "Marco Nurisso",
+    "Mirko Zaffaroni",
+    "Alan Perotti",
+    "Marco Grangetto"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2509.21379",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2410.08201",
+   "title": "Efficient Dictionary Learning with Switch Sparse Autoencoders",
+   "abstract": "Sparse autoencoders (SAEs) are a recent technique for decomposing neural network activations into human-interpretable features. However, in order for SAEs to identify all features represented in frontier models, it will be necessary to scale them up to very high width, posing a computational challenge. In this work, we introduce Switch Sparse Autoencoders, a novel SAE architecture aimed at reducing the compute cost of training SAEs. Inspired by sparse mixture of experts models, Switch SAEs route activation vectors between smaller \"expert\" SAEs, enabling SAEs to efficiently scale to many more features. We present experiments comparing Switch SAEs with other SAE architectures, and find that Switch SAEs deliver a substantial Pareto improvement in the reconstruction vs. sparsity frontier for a given fixed training compute budget. We also study the geometry of features across experts, analyze features duplicated across experts, and verify that Switch SAE features are as interpretable as features found by other SAE architectures.",
+   "authors": [
+    "Anish Mudide",
+    "Joshua Engels",
+    "Eric J. Michaud",
+    "Max Tegmark",
+    "Christian Schroeder de Witt"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2410.08201",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2509.25596",
+   "title": "Binary Sparse Coding for Interpretability",
+   "abstract": "Sparse autoencoders (SAEs) are used to decompose neural network activations into sparsely activating features, but many SAE features are only interpretable at high activation strengths. To address this issue we propose to use binary sparse autoencoders (BAEs) and binary transcoders (BTCs), which constrain all activations to be zero or one. We find that binarisation significantly improves the interpretability and monosemanticity of the discovered features, while increasing reconstruction error. By eliminating the distinction between high and low activation strengths, we prevent uninterpretable information from being smuggled in through the continuous variation in feature activations. However, we also find that binarisation increases the number of uninterpretable ultra-high frequency features, and when interpretability scores are frequency-adjusted, the scores for continuous sparse coders are slightly better than those of binary ones. This suggests that polysemanticity may be an ineliminable property of neural activations.",
+   "authors": [
+    "Lucia Quirke",
+    "Stepan Shabalin",
+    "Nora Belrose"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2509.25596",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2512.07730",
+   "title": "SAVE: Sparse Autoencoder-Driven Visual Information Enhancement for Mitigating Object Hallucination",
+   "abstract": "Although Multimodal Large Language Models (MLLMs) have advanced substantially, they remain vulnerable to object hallucination caused by language priors and visual information loss. To address this, we propose SAVE (Sparse Autoencoder-Driven Visual Information Enhancement), a framework that mitigates hallucination by steering the model along Sparse Autoencoder (SAE) latent features. A binary object-presence question-answering probe identifies the SAE features most indicative of the model's visual information processing, referred to as visual understanding features. Steering the model along these identified features reinforces grounded visual understanding and effectively reduces hallucination. With its simple design, SAVE outperforms state-of-the-art training-free methods on standard benchmarks, achieving a 10\\%p improvement in CHAIR\\_S and consistent gains on POPE and MMHal-Bench. Extensive evaluations across multiple models and layers confirm the robustness and generalizability of our approach. Further analysis reveals that steering along visual understanding features suppresses the generation of uncertain object tokens and increases attention to image tokens, mitigating hallucination. Code is released at https://github.com/wiarae/SAVE.",
+   "authors": [
+    "Sangha Park",
+    "Seungryong Yoo",
+    "Jisoo Mok",
+    "Sungroh Yoon"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2512.07730",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2605.31183",
+   "title": "Steering LLMs? Actually, Sparse Autoencoders can outperform simple baselines",
+   "abstract": "Sparse Autoencoders (SAEs) have been seen as a promising avenue for exploring the internals of Large Language Models (LLMs) and for steering model output generation. When AxBench - a model steering benchmark - was introduced in Wu et al. (2025), SAEs did not seem to live up to their original hype due to poor steering performance relative to a set of simple baselines. This work serves as a partial rebuttal for Sparse Autoencoders and suggests that the results of Wu et al. (2025) did not do them full justice. We find that Sparse Autoencoders can, in fact, perform close to on par with the reference LoRA performance on the AxBench benchmark, when features are selected and labelled with our supervised pipeline. We also find that our pipeline selects features that are surprisingly causal of their identified labels when using only its interpretability-based components. Lastly, we present evidence that high sparsity (low l0) may not be crucial for successful steering based on interpretability, which is in contrast to the earlier findings in Wang et al. (2025).",
+   "authors": [
+    "Mikkel Godsk J\u00f8rgensen",
+    "Lars Kai Hansen"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2605.31183",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2404.16014",
+   "title": "Improving Dictionary Learning with Gated Sparse Autoencoders",
+   "abstract": "Recent work has found that sparse autoencoders (SAEs) are an effective technique for unsupervised discovery of interpretable features in language models' (LMs) activations, by finding sparse, linear reconstructions of LM activations. We introduce the Gated Sparse Autoencoder (Gated SAE), which achieves a Pareto improvement over training with prevailing methods. In SAEs, the L1 penalty used to encourage sparsity introduces many undesirable biases, such as shrinkage -- systematic underestimation of feature activations. The key insight of Gated SAEs is to separate the functionality of (a) determining which directions to use and (b) estimating the magnitudes of those directions: this enables us to apply the L1 penalty only to the former, limiting the scope of undesirable side effects. Through training SAEs on LMs of up to 7B parameters we find that, in typical hyper-parameter ranges, Gated SAEs solve shrinkage, are similarly interpretable, and require half as many firing features to achieve comparable reconstruction fidelity.",
+   "authors": [
+    "Senthooran Rajamanoharan",
+    "Arthur Conmy",
+    "Lewis Smith",
+    "Tom Lieberum",
+    "Vikrant Varma",
+    "J\u00e1nos Kram\u00e1r",
+    "Rohin Shah",
+    "Neel Nanda"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2404.16014",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2602.11881",
+   "title": "From Atoms to Trees: Building a Structured Feature Forest with Hierarchical Sparse Autoencoders",
+   "abstract": "Sparse autoencoders (SAEs) have proven effective for extracting monosemantic features from large language models (LLMs), yet these features are typically identified in isolation. However, broad evidence suggests that LLMs capture the intrinsic structure of natural language, where the phenomenon of \"feature splitting\" in particular indicates that such structure is hierarchical. To capture this, we propose the Hierarchical Sparse Autoencoder (HSAE), which jointly learns a series of SAEs and the parent-child relationships between their features. HSAE strengthens the alignment between parent and child features through two novel mechanisms: a structural constraint loss and a random feature perturbation mechanism. Extensive experiments across various LLMs and layers demonstrate that HSAE consistently recovers semantically meaningful hierarchies, supported by both qualitative case studies and rigorous quantitative metrics. At the same time, HSAE preserves the reconstruction fidelity and interpretability of standard SAEs across different dictionary sizes. Our work provides a powerful, scalable tool for discovering and analyzing the multi-scale conceptual structures embedded in LLM representations.",
+   "authors": [
+    "Yifan Luo",
+    "Yang Zhan",
+    "Jiedong Jiang",
+    "Tianyang Liu",
+    "Mingrui Wu",
+    "Zhennan Zhou",
+    "Bin Dong"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2602.11881",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2605.25525",
+   "title": "SAE-FD: Sparse Autoencoder Feature Distillation for Continual Learning of Large Language Models",
+   "abstract": "Continual learning enables large language models to adapt to evolving tasks without retraining from scratch, yet catastrophic forgetting remains a central obstacle. Among continual learning methods, regularization-based approaches are widely used to constrain model updates and reduce forgetting, operating in weight space, gradient space, or output space. However, these dense representation spaces suffer from feature superposition, where multiple concepts are encoded in overlapping dimensions, making it difficult to selectively protect previously learned knowledge without impeding new-task learning. To address this issue, we propose \\method (Sparse Autoencoder Feature Distillation), which anchors model representations in the sparse feature space of a pre-trained Sparse Autoencoder, where dense activations are decomposed into a sparse overcomplete basis that reduces representational entanglement, enabling more targeted regularization with less interference to new-task learning. Experiments on two continual learning benchmarks across three model architectures show that \\method consistently outperforms existing regularization-based methods, achieving up to 52.70% average accuracy with only -0.46 backward transfer.",
+   "authors": [
+    "Mingxu Zhang",
+    "Yuhan Li",
+    "Lujundong Li",
+    "Dazhong Shen",
+    "Hui Xiong",
+    "Ying Sun"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2605.25525",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2606.29888",
+   "title": "Same Concept, Different Directions: Cross-Modal Feature Heterogeneity in Sparse Autoencoders",
+   "abstract": "Vision-language models map images and text into a joint embedding space. However, these embeddings often entangle multiple semantic features, which limits their interpretability and controllability. While sparse autoencoders have emerged as a useful tool for decomposing these embeddings into monosemantic features, their application to joint embedding spaces has largely relied on an implicit, untested assumption that semantically corresponding features share the same directions across modalities. In this paper, we challenge this assumption by characterizing discrepancies in feature directions for the same concept across image and text modalities, a phenomenon we term cross-modal feature heterogeneity. We demonstrate that this heterogeneity is a key driver of the modality split, where a shared concept activates different latents depending on the modality. This finding further reveals why aligning latent activations alone is insufficient to resolve the underlying feature mismatch. Motivated by this observation, we propose an approach that trains modality-specific sparse autoencoders to preserve each modality's feature geometry, and then aligns corresponding features post hoc. Our method improves reconstruction fidelity and enhances performance in cross-modal retrieval and concept-conditioned retrieval.",
+   "authors": [
+    "Chungpa Lee",
+    "Jihoon Kwon",
+    "Kyle Min",
+    "Jy-yong Sohn"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2606.29888",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2303.08538",
+   "title": "Health Monitoring of Movement Disorder Subject based on Diamond Stacked Sparse Autoencoder Ensemble Model",
+   "abstract": "The health monitoring of chronic diseases is very important for people with movement disorders because of their limited mobility and long duration of chronic diseases. Machine learning-based processing of data collected from the human with movement disorders using wearable sensors is an effective method currently available for health monitoring. However, wearable sensor systems are difficult to obtain high-quality and large amounts of data, which cannot meet the requirement for diagnostic accuracy. Moreover, existing machine learning methods do not handle this problem well. Feature learning is key to machine learning. To solve this problem, a health monitoring of movement disorder subject based on diamond stacked sparse autoencoder ensemble model (DsaeEM) is proposed in this paper. This algorithm has two major components. First, feature expansion is designed using feature-embedded stacked sparse autoencoder (FSSAE). Second, a feature reduction mechanism is designed to remove the redundancy among the expanded features. This mechanism includes L1 regularized feature-reduction algorithm and the improved manifold dimensionality reduction algorithm. This paper refers to the combined feature expansion and feature reduction mechanism as the diamond-like feature learning mechanism. The method is experimentally verified with several state of art algorithms and on two datasets. The results show that the proposed algorithm has higher accuracy apparently. In conclusion, this study developed an effective and feasible feature-learning algorithm for the recognition of chronic diseases.",
+   "authors": [
+    "Likun Tang",
+    "Jie Ma",
+    "Yongming Li"
+   ],
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2303.08538",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2503.08200",
+   "title": "Route Sparse Autoencoder to Interpret Large Language Models",
+   "abstract": "Mechanistic interpretability of large language models (LLMs) aims to uncover the internal processes of information propagation and reasoning. Sparse autoencoders (SAEs) have demonstrated promise in this domain by extracting interpretable and monosemantic features. However, prior works primarily focus on feature extraction from a single layer, failing to effectively capture activations that span multiple layers. In this paper, we introduce Route Sparse Autoencoder (RouteSAE), a new framework that integrates a routing mechanism with a shared SAE to efficiently extract features from multiple layers. It dynamically assigns weights to activations from different layers, incurring minimal parameter overhead while achieving high interpretability and flexibility for targeted feature manipulation. We evaluate RouteSAE through extensive experiments on Llama-3.2-1B-Instruct. Specifically, under the same sparsity constraint of 64, RouteSAE extracts 22.5% more features than baseline SAEs while achieving a 22.3% higher interpretability score. These results underscore the potential of RouteSAE as a scalable and effective method for LLM interpretability, with applications in feature discovery and model intervention. Our codes are available at https://github.com/swei2001/RouteSAEs.",
+   "authors": [
+    "Wei Shi",
+    "Sihang Li",
+    "Tao Liang",
+    "Mingyang Wan",
+    "Guojun Ma",
+    "Xiang Wang",
+    "Xiangnan He"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2503.08200",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2605.29358",
+   "title": "Scaling Monosemanticity: Extracting Interpretable Features from Claude 3 Sonnet",
+   "abstract": "We demonstrate that sparse autoencoders can extract interpretable features from Claude 3 Sonnet, a production-scale language model, addressing the open question of whether dictionary learning methods scale beyond small transformers. We trained sparse autoencoders with up to 34 million features on the model's middle layer residual stream, using scaling laws to guide hyperparameter selection. The resulting features are multilingual and multimodal (generalizing to images despite text-only training), respond to both concrete instances and abstract discussions of concepts, and can be used to steer model behavior in ways consistent with their interpretations. We find features corresponding to famous entities and locations, as well as more abstract concepts like sarcasm or errors in code. We also identify features relevant to ways in which language models might cause harm--including features representing deception, power-seeking, sycophancy, and bias--and show that these causally influence model outputs when manipulated. Additionally, we conduct analyses of feature interpretability, geometry, and computational function. However, significant limitations remain: our suite of features is incomplete, and we lack rigorous methods for evaluating whether our features faithfully capture model computations.",
+   "authors": [
+    "Adly Templeton",
+    "Tom Conerly",
+    "Jonathan Marcus",
+    "Jack Lindsey",
+    "Trenton Bricken",
+    "Brian Chen",
+    "Adam Pearce",
+    "Craig Citro",
+    "Emmanuel Ameisen",
+    "Andy Jones",
+    "Hoagy Cunningham",
+    "Nicholas L Turner",
+    "Callum McDougall",
+    "Monte MacDiarmid",
+    "Alex Tamkin",
+    "Esin Durmus",
+    "Tristan Hume",
+    "Francesco Mosconi",
+    "C. Daniel Freeman",
+    "Theodore R. Sumers",
+    "Edward Rees",
+    "Joshua Batson",
+    "Adam Jermyn",
+    "Shan Carter",
+    "Chris Olah",
+    "Tom Henighan"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2605.29358",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2506.19382",
+   "title": "Measuring and Guiding Monosemanticity",
+   "abstract": "There is growing interest in leveraging mechanistic interpretability and controllability to better understand and influence the internal dynamics of large language models (LLMs). However, current methods face fundamental challenges in reliably localizing and manipulating feature representations. Sparse Autoencoders (SAEs) have recently emerged as a promising direction for feature extraction at scale, yet they, too, are limited by incomplete feature isolation and unreliable monosemanticity. To systematically quantify these limitations, we introduce Feature Monosemanticity Score (FMS), a novel metric to quantify feature monosemanticity in latent representation. Building on these insights, we propose Guided Sparse Autoencoders (G-SAE), a method that conditions latent representations on labeled concepts during training. We demonstrate that reliable localization and disentanglement of target concepts within the latent space improve interpretability, detection of behavior, and control. Specifically, our evaluations on toxicity detection, writing style identification, and privacy attribute recognition show that G-SAE not only enhances monosemanticity but also enables more effective and fine-grained steering with less quality degradation. Our findings provide actionable guidelines for measuring and advancing mechanistic interpretability and control of LLMs.",
+   "authors": [
+    "Ruben H\u00e4rle",
+    "Felix Friedrich",
+    "Manuel Brack",
+    "Stephan W\u00e4ldchen",
+    "Bj\u00f6rn Deiseroth",
+    "Patrick Schramowski",
+    "Kristian Kersting"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2506.19382",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2607.17117",
+   "title": "Persistent Sparse Autoencoders: Learning Feature-Specific Timescales in Language Model Representations",
+   "abstract": "Sparse autoencoders (SAEs) decompose language model activations into sparse features, yet these models traditionally encode each token independently, failing to expose information that persists across a sequence. We first show that temporal persistence can naturally emerge in standard SAE features: after a feature activates, the hidden state remains aligned with its direction, and past activations reduce the reconstruction error of later hidden states. How long this lasts varies widely across features. We therefore introduce Persistent Sparse Autoencoders (Persistent SAEs), an extension of standard SAEs that learns a persistence coefficient for each feature, allowing feature-specific timescales to emerge from reconstruction. Our experiments show that Persistent SAEs retain competitive reconstruction quality while learning a spectrum of timescales: short-timescale (fast) features remain locally interpretable, whereas long-timescale (slow) features accumulate higher-level contextual information. Moreover, we show in a prompt-injection monitoring case study that slow features retain injection signals over long contexts and causally affect monitor judgements. These results suggest that Persistent SAEs offer new opportunities for interpreting and monitoring language models via persistent features.",
+   "authors": [
+    "Haoyan Luo",
+    "Mateo Espinosa Zarlenga",
+    "Mateja Jamnik"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2607.17117",
+   "source": "arxiv",
+   "flags": []
+  }
+ ]
+}

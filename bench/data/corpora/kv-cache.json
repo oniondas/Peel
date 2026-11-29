@@ -1,0 +1,385 @@
+{
+ "topic": {
+  "slug": "kv-cache",
+  "field": "ML systems",
+  "goal": "Compress the KV cache of long-context language models without losing accuracy",
+  "query": "abs:\"KV cache\" AND abs:compression"
+ },
+ "fetched": "2026-11-29",
+ "papers": [
+  {
+   "pid": "arXiv:2510.25600",
+   "title": "PureKV: Plug-and-Play KV Cache Optimization with Spatial-Temporal Sparse Attention for Vision-Language Large Models",
+   "abstract": "Vision-Language Large Models (VLLMs) face significant efficiency challenges when processing high-resolution inputs. The quadratic complexity in attention and autoregressive generation, as well as the constantly growing key value (KV) cache size, severely hinder the prefilling and decoding stages. Recent efforts have attempted to compress KV cache by identifying and pruning KV cache of less important tokens, but these methods typically rely on attention scores to estimate token importance, making them incompatible with efficient attention mechanisms such as FlashAttention and Sparse Attention, which do not explicitly compute attention matrices. Moreover, existing methods overlook how sparse attention, while accelerating the prefilling stage, alters the information structure of the KV cache, thereby compromising the effectiveness of downstream KV cache compression strategies. To address this issue, we propose PureKV, a plug-and-play framework for joint optimization of sparse attention and KV cache compression. We first introduce a KV cache compression strategy that is fully compatible with efficient attention accelerators. Our method utilizes lower layer attention scores to estimate the importance of high layers' KV cache, enabling active pruning without compromising accuracy. In addition, we have designed a Spatial-Temporal Sparse Attention (ST-SpAttn) module specifically tailored for video KV cache compression algorithms. This module combines spatial and temporal attention sparsity to improve the compression efficiency of KV cache optimization algorithms by purifying spatial noise and temporal redundancy in KV cache. At the same time, ST-SpAttn also accelerated the prefilling stage of VLLMs. Extensive experiments on VLLMs (VideoLLaMA2, Qwen2.5-VL) have shown that PureKV achieves 5.0 times KV cache compression and 3.16 times prefill acceleration, with negligible quality degradation.",
+   "authors": [
+    "Zhonghua Jiang",
+    "Kunxi Li",
+    "Yiyun Zhou",
+    "Sihao Liu",
+    "Zhaode Wang",
+    "Chengfei lv",
+    "Shengyu Zhang"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2510.25600",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2512.14946",
+   "title": "EVICPRESS: Joint KV-Cache Compression and Eviction for Efficient LLM Serving",
+   "abstract": "Reusing KV cache is essential for high efficiency of Large Language Model (LLM) inference systems. With more LLM users, the KV cache footprint can easily exceed GPU memory capacity, so prior work has proposed to either evict KV cache to lower-tier storage devices, or compress KV cache so that more KV cache can be fit in the fast memory. However, prior work misses an important opportunity: jointly optimizing the eviction and compression decisions across all KV caches to minimize average generation latency without hurting quality. We propose EVICPRESS, a KV-cache management system that applies lossy compression and adaptive eviction to KV cache across multiple storage tiers. Specifically, for each KV cache of a context, EVICPRESS considers the effect of compression and eviction of the KV cache on the average generation quality and delay across all contexts as a whole. To achieve this, EVICPRESS proposes a unified utility function that quantifies the effect of quality and delay of the lossy compression or eviction. To this end, EVICPRESS's profiling module periodically updates the utility function scores on all possible eviction-compression configurations for all contexts and places KV caches using a fast heuristic to rearrange KV caches on all storage tiers, with the goal of maximizing the utility function scores on each storage tier. Compared to the baselines that evict KV cache or compress KV cache, EVICPRESS achieves higher KV-cache hit rates on fast devices, i.e., lower delay, while preserving high generation quality by applying conservative compression to contexts that are sensitive to compression errors. Evaluation on 12 datasets and 5 models demonstrates that EVICPRESS achieves up to 2.19x faster time-to-first-token (TTFT) at equivalent generation quality.",
+   "authors": [
+    "Shaoting Feng",
+    "Yuhan Liu",
+    "Hanchen Li",
+    "Xiaokun Chen",
+    "Samuel Shen",
+    "Kuntai Du",
+    "Zhuohan Gu",
+    "Rui Zhang",
+    "Yuyang Huang",
+    "Yihua Cheng",
+    "Jiayi Yao",
+    "Qizheng Zhang",
+    "Ganesh Ananthanarayanan",
+    "Junchen Jiang"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2512.14946",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2505.24133",
+   "title": "R-KV: Redundancy-aware KV Cache Compression for Reasoning Models",
+   "abstract": "Reasoning models have demonstrated impressive performance in self-reflection and chain-of-thought reasoning. However, they often produce excessively long outputs, leading to prohibitively large key-value (KV) caches during inference. While chain-of-thought inference significantly improves performance on complex reasoning tasks, it can also lead to reasoning failures when deployed with existing KV cache compression approaches. To address this, we propose Redundancy-aware KV Cache Compression for Reasoning models (R-KV), a novel method specifically targeting redundant tokens in reasoning models. Our method preserves nearly 100% of the full KV cache performance using only 10% of the KV cache, substantially outperforming existing KV cache baselines, which reach only 60% of the performance. Remarkably, R-KV even achieves 105% of full KV cache performance with 16% of the KV cache. This KV-cache reduction also leads to a 90% memory saving and a 6.6X throughput over standard chain-of-thought reasoning inference. Experimental results show that R-KV consistently outperforms existing KV cache compression baselines across two mathematical reasoning datasets.",
+   "authors": [
+    "Zefan Cai",
+    "Wen Xiao",
+    "Hanshi Sun",
+    "Cheng Luo",
+    "Yikai Zhang",
+    "Ke Wan",
+    "Yucheng Li",
+    "Yeyang Zhou",
+    "Li-Wen Chang",
+    "Jiuxiang Gu",
+    "Zhen Dong",
+    "Anima Anandkumar",
+    "Abedelkadir Asi",
+    "Junjie Hu"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2505.24133",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2610.31098",
+   "title": "RIFT: KV Cache Compression for Draft Models with Complementary Compressibility Training",
+   "abstract": "Speculative decoding is a popular decode acceleration method. As such, it is particularly relevant to long-output generation, which requires an increasingly large KV cache. KV cache compression offers a way to constrain costs in long-context drafting. However, compression methods that focus on prefill information can lose relevance as the output length grows. We term this phenomenon decode staleness and show that it degrades draft model accuracy under selection-based KV cache compression. We introduce RIFT, a family of selection-based KV cache compression strategies that balance prefill information and recent generated tokens. We show that refreshing the KV cache selection during token generation significantly improves the drafter's quality at the cost of additional decode latency. To alleviate the refresh costs, we propose an adaptive KV refresh strategy that reduces the number of score calculations while retaining the drafter's quality. We further demonstrate how a compressibility-driven drafter training phase, based on sparse attention masks, can improve the drafter's quality under a compressed KV cache. Combined with compressibility training, RIFT enables Qwen3.5-4B, drafting for Qwen3.5-122B, to retain over 98% of its full-cache acceptance length on 32K-token inputs, 4K-token outputs, and an 8K-token KV cache budget.",
+   "authors": [
+    "Dor Tsur",
+    "Maor Ashkenazi",
+    "Maximilian Golub",
+    "Peter Hicks",
+    "Yaniv Galron",
+    "Talor Abramovich",
+    "Yoav Miron",
+    "Tiyasa Mitra",
+    "Bita Darvish Rouhani",
+    "Ran Zilberstein"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2610.31098",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2409.10593",
+   "title": "CSKV: Training-Efficient Channel Shrinking for KV Cache in Long-Context Scenarios",
+   "abstract": "Large Language Models (LLMs) have been widely adopted to process long-context tasks. However, the large memory overhead of the key-value (KV) cache poses significant challenges in long-context scenarios. Existing training-free KV cache compression methods typically focus on quantization and token pruning, which have compression limits, and excessive sparsity can lead to severe performance degradation. Other methods design new architectures with less KV overhead but require significant training overhead. To address the above two drawbacks, we further explore the redundancy in the channel dimension and apply an architecture-level design with minor training costs. Therefore, we introduce CSKV, a training-efficient Channel Shrinking technique for KV cache compression: (1) We first analyze the singular value distribution of the KV cache, revealing significant redundancy and compression potential along the channel dimension. Based on this observation, we propose using low-rank decomposition for key and value layers and storing the low-dimension features. (2) To preserve model performance, we introduce a bi-branch KV cache, including a window-based full-precision KV cache and a low-precision compressed KV cache. (3) To reduce the training costs, we minimize the layer-wise reconstruction loss for the compressed KV cache instead of retraining the entire LLMs. Extensive experiments show that CSKV can reduce the memory overhead of the KV cache by 80% while maintaining the model's long-context capability. Moreover, we show that our method can be seamlessly combined with quantization to further reduce the memory overhead, achieving a compression ratio of up to 95%. Code is available at https://github.com/wln20/CSKV.",
+   "authors": [
+    "Luning Wang",
+    "Shiyao Li",
+    "Xuefei Ning",
+    "Zhihang Yuan",
+    "Shengen Yan",
+    "Guohao Dai",
+    "Yu Wang"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2409.10593",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2605.17613",
+   "title": "VeriCache: Turning Lossy KV Cache into Lossless LLM Inference",
+   "abstract": "The large size of the KV cache has become a major bottleneck for serving LLMs with increasing context lengths. In response, many KV cache compression methods, such as token dropping and quantization, have been proposed. However, almost all of these methods are inherently lossy-despite minimal accuracy degradation for short outputs, their outputs increasingly diverge from full-KV-cache outputs as more tokens are decoded, which leads to catastrophic failures in code generation and tool calling. We present VeriCache, the first inference framework that ensures the same output as full-KV-cache decoding but largely preserves the high decoding throughput of a range of KV cache compression algorithms. VeriCache uses the compressed KV cache to draft tokens, then verifies them against the full KV cache. While it may seem like just speculative decoding, VeriCache requires addressing a key system challenge to work-keeping the full KV cache out of GPU memory and minimizing the overhead of swapping it in for verification. The insight is two-fold: (1) compressed-KV decoding can be parallelized with full-KV swap, because one is HBM-bandwidth-bound and the other is PCIe/network-bound, and (2) the compressed KV cache often produces output similar to the full KV cache, allowing a long drafting horizon to amortize each full-KV swap. VeriCache applies to both long-context decoding and remote prefix caching, supports a broad family of token-dropping and quantization methods through a uniform compressor interface, and composes with traditional speculative decoding. Experimental results show that VeriCache achieves up to 4X higher throughput than full-KV inference while producing identical outputs.",
+   "authors": [
+    "Jiayi Yao",
+    "Samuel Shen",
+    "Kuntai Du",
+    "Shaoting Feng",
+    "Dongjoo Seo",
+    "Rui Zhang",
+    "Yuyang Huang",
+    "Yuhan Liu",
+    "Shan Lu",
+    "Junchen Jiang"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2605.17613",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2509.00105",
+   "title": "AdaptCache: KV Cache Native Storage Hierarchy for Low-Delay and High-Quality Language Model Serving",
+   "abstract": "Large language model (LLM) applications often reuse previously processed context, such as chat history and documents, which introduces significant redundant computation. Existing LLM serving systems address such redundant computation by storing the KV caches of processed context and loading the corresponding KV cache when a new request reuses the context. Further, as these LLM applications scale, the total size of KV caches becomes excessively large and requires both DRAM and SSD for full storage. However, prior work that stores KV caches in DRAM and SSD suffers from high loading delays, as most KV cache hits come from SSD, which is slow to load. To increase the KV cache hit rate on DRAM, we identify lossy KV cache compression as a promising approach. We design a lossy compression system that decides the compression algorithm, compression rate and device placement for each KV cache entry to maximise DRAM hits and minimise loading delay without significantly degrading generation quality. Compared to various static compression baselines across three tasks, our system AdaptCache achieves 1.43--2.4 x delay savings at the same quality and 6--55% quality improvements at the same delay.",
+   "authors": [
+    "Shaoting Feng",
+    "Hanchen Li",
+    "Kuntai Du",
+    "Zhuohan Gu",
+    "Yuhan Liu",
+    "Jiayi Yao",
+    "Siddhant Ray",
+    "Samuel Shen",
+    "Yihua Cheng",
+    "Ganesh Ananthanarayanan",
+    "Junchen Jiang"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2509.00105",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2610.14475",
+   "title": "EdgeLLM-Nano: Auditing Polar-Guided Key-Cache Compression and Consistency-Anchored Pruning on a 33.6 MB On-Device Language Model",
+   "abstract": "Deploying language models (LMs) on the edge presents unique memory, latency, and power challenges absent in high-performance computing. KV-cache compression emerges as a promising approach to address these challenges. However, the effectiveness of current KV-cache compression methods has not been thoroughly examined on edge devices. Moreover, we show that existing evaluation methods do not always involve the KV-cache under test. We propose EdgeLLM-Nano, a measurement study of KV-cache compression using a nano-scale decoder-only LM (transformer) testbed that has 8.39M parameters, i.e., 33.6 MB, to enable end-to-end examination of each backend, seed, and power sample. Our results give a negative verdict for a polar-guided key-cache quantizer (round-to-nearest (RTN) control causes an order of magnitude less damage), as well as a consistency-anchored progressive weight pruner (one-shot magnitude-based pruning performs as well as, if not better). We also introduce Long-Context Decode Fidelity (LCDF) evaluation, a token-by-token examination of teacher-forced log-losses using the KV-cache under test. Unlike perplexity that gives the same 5.461 score to all methods, LCDF distinguishes different KV-cache compression backends thanks to its paired statistics across seeds and effect sizes. Our companion Raspberry Pi 5 measurement shows all compression backends we tested to be less energy-efficient per token compared to uncompressed FP16 inference. Except for KIVI that is close to lossless in terms of LCDF, our findings indicate KV-cache compression can be improved. LCDF offers a simple and effective way of shedding light on KV-cache compression methods, whose negative impacts have been overlooked by perplexity.",
+   "authors": [
+    "S M Mahbub Murshed",
+    "Hayden Bright",
+    "Rezaul Karim",
+    "Ali Shiri Sichani"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2610.14475",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2410.15252",
+   "title": "Lossless KV Cache Compression to 2%",
+   "abstract": "Large language models have revolutionized data processing in numerous domains, with their ability to handle extended context reasoning receiving notable recognition. To speed up inference, maintaining a key-value (KV) cache memory is essential. Nonetheless, the growing demands for KV cache memory create significant hurdles for efficient implementation. This work introduces a novel architecture, Cross-Layer Latent Attention (CLLA), aimed at compressing the KV cache to less than 2% of its original size while maintaining comparable performance levels. CLLA integrates multiple aspects of KV cache compression, including attention head/dimension reduction, layer sharing, and quantization techniques, into a cohesive framework. Our extensive experiments demonstrate that CLLA achieves lossless performance on most tasks while utilizing minimal KV cache, marking a significant advancement in practical KV cache compression.",
+   "authors": [
+    "Zhen Yang",
+    "J. N. Han",
+    "Kan Wu",
+    "Ruobing Xie",
+    "An Wang",
+    "Xingwu Sun",
+    "Zhanhui Kang"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2410.15252",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2505.15347",
+   "title": "FlowKV: Enhancing Multi-Turn Conversational Coherence in LLMs via Isolated Key-Value Cache Management",
+   "abstract": "Large Language Models (LLMs) are increasingly deployed in multi-turn conversational applications, where the management of the Key-Value (KV) Cache presents a significant bottleneck. The linear growth of the KV Cache with dialogue history imposes substantial computational costs, and existing eviction strategies often degrade performance by repeatedly compressing early conversational context, leading to information loss and context forgetting. This paper introduces FlowKV, a novel \\textbf{multi-turn isolation mechanism} for KV Cache management, which can be applied to any KV Cache compression method without training. FlowKV's core innovation is a multi-turn isolation mechanism that preserves the accumulated compressed KV cache from past turns. Compression is then strategically applied only to the newly generated KV pairs of the latest completed turn, effectively preventing the re-compression of older context and thereby mitigating catastrophic forgetting. Our results demonstrate that FlowKV consistently and significantly outperforms baseline strategies in maintaining instruction-following accuracy and user preference retention from 10.90\\% to 75.40\\%, particularly in later conversational turns.",
+   "authors": [
+    "Xiang Liu",
+    "Hong Chen",
+    "Xuming Hu",
+    "Xiaowen Chu"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2505.15347",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2607.01520",
+   "title": "The risk of KV cache compression",
+   "abstract": "Transformer inference on long sequences is expensive because softmax attention repeatedly reads from a large KV cache. The prevalent approach to this bottleneck is KV cache compression, which replaces the full cache with a compact summary. Despite its practical importance, the design of such summaries is largely driven by empirical experimentation. On the theoretical side, existing results show that KV cache compression can be impossible in the worst case, but offer little systematic guidance for designing algorithms in regimes where accurate compression is possible. We bridge this gap by characterizing the minimax risk of KV cache compression in terms of the intrinsic compressibility of a cache, revealing when and how accurate compression is possible. In particular, we show that, once attention can sharply retrieve individual tokens, compression can only uniformly outperform random sampling by exploiting information about future queries, regardless how redundant the cache is inherently. Additionally, our results yield novel design principles for KV cache compression under causal masking that map efficiently to prefill and autoregressive decoding while achieving minimax-optimal risk. We instantiate these principles in a practical algorithm and illustrate how our theoretical findings can be put to practical use. Overall, our results opens a principled avenue for KV cache compression with theoretical guarantees.",
+   "authors": [
+    "Lukas Haverbeck",
+    "Carmen Amo Alonso",
+    "Andres Felipe Posada-Moreno",
+    "Sebastian Trimpe",
+    "Marco Pavone"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2607.01520",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2502.13176",
+   "title": "BaKlaVa -- Budgeted Allocation of KV cache for Long-context Inference",
+   "abstract": "In Large Language Model (LLM) inference, Key-Value (KV) caches (KV-caches) are essential for reducing time complexity. However, they result in a linear increase in GPU memory as the context length grows. While recent work explores KV-cache eviction and compression policies to reduce memory usage, they often consider uniform KV-caches across all attention heads, leading to suboptimal performance. We introduce BaKlaVa, a method to allocate optimal memory for individual KV-caches across the model by estimating the importance of each KV-cache. Our empirical analysis demonstrates that not all KV-caches are equally critical for LLM performance. Using a one-time profiling approach, BaKlaVa assigns optimal memory budgets to each KV-cache. We evaluated our method on LLaMA-3-8B, and Qwen2.5-7B models, achieving up to a 70\\% compression ratio while keeping baseline performance and delivering up to an order-of-magnitude accuracy improvement at higher compression levels.",
+   "authors": [
+    "Ahmed Burak Gulhan",
+    "Krishna Teja Chitty-Venkata",
+    "Murali Emani",
+    "Mahmut Kandemir",
+    "Venkatram Vishwanath"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2502.13176",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2606.06256",
+   "title": "RedKnot: Efficient Long-Context LLM Serving with Head-Aware KV Reuse and SegPagedAttention",
+   "abstract": "As the input length of large language model (LLM) serving continues to grow, the KV cache has become a dominant bottleneck in AI infrastructure. It limits GPU memory capacity, serving concurrency, cache reuse, and distributed scalability. Multiple important problems, including position-independent KV cache, prefix KV cache compression, hot/cold KV cache separation, and distributed KV cache management, all depend on how the KV cache is represented and managed. However, existing serving systems largely rely on a monolithic KV cache abstraction, where the KV cache is treated as a homogeneous sequence of token-level memory blocks and managed with similar policies across attention heads and serving scenarios. We observe that KV cache utility is highly structured across KV heads: different heads exhibit different functional roles, attention distances, and runtime importance. Therefore, a full KV cache is not always necessary for every head, token range, or serving scenario. We present RedKnot, a head-aware KV cache management system for LLM serving. RedKnot breaks the conventional monolithic KV cache abstraction by decomposing the KV cache along KV heads, whose importance and effective attention ranges vary significantly across serving scenarios. This head-level decomposition turns the KV cache from a monolithic tensor abstraction into a structured memory object, enabling RedKnot to uniformly support position-independent KV reuse, prefix KV compression, hot/cold KV separation, and distributed KV placement while preserving output fidelity and improving resource efficiency, without requiring model retraining or fine-tuning. RedKnot establishes a new foundation for AI infrastructure by transforming the KV cache from a monolithic, passive runtime artifact into a dynamic, model-aware runtime substrate for scalable LLM serving.",
+   "authors": [
+    "Yang Liu",
+    "Zhaokai Luo",
+    "Huayi Jin",
+    "Zhiyong Wang",
+    "Ruozhou He",
+    "Boyu Wang",
+    "Guanjie Chen",
+    "Yifei Liu",
+    "Tao Xie",
+    "Junhao Hu"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2606.06256",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2607.00760",
+   "title": "MosaicKV: Serving Long-Context LLM with Dynamic Two-D KV Cache Compression",
+   "abstract": "Long-context LLM services now sustain prompts with hundreds of thousands to millions of tokens, making the key-value (KV) cache a first-order serving cost. Because the cache grows linearly with context length, it can exhaust GPU memory, force smaller batches, and reduce serving throughput. Prior KV cache compression techniques typically target only the sequence dimension or only the channel dimension, which leaves limited headroom as context windows scale. Compressing both dimensions promises higher memory reduction, but applying the two forms of compression directly leads to significant accuracy loss. This paper introduces MosaicKV, a dynamic two-D (dimensional) KV cache compression system for extremely long-context serving. MosaicKV uses dynamic two-D compression to address the accuracy challenge, exploiting the non-uniform importance distribution of elements within the KV cache. Instead of applying one compression pattern globally, MosaicKV identifies important elements for each KV vector and selects compression strategies at the granularity of KV cache segments. To address the performance challenge, where fine-grained sparsity and compression management overhead can offset the gains from compression, MosaicKV introduces compressed KV cache management. This mechanism uses underutilized GPU and CPU resources to maintain compressed KV caches and accelerate attention computation. Evaluation on an H800 GPU with multiple LLMs shows that MosaicKV delivers up to 16x attention speedup, 4.8x lower decode latency, and 7.3x higher throughput than the uncompressed baseline. At the same time, it reduces memory usage by 3x and incurs only 1.76% average accuracy loss on LongBench and RULER.",
+   "authors": [
+    "Sheng Qiang",
+    "Ruiwei Chen",
+    "Yinpeng Wu",
+    "Jinyu Gu",
+    "Zhichao Hua",
+    "Yubin Xia",
+    "Binyu Zang",
+    "Haibo Chen"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2607.00760",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2512.17917",
+   "title": "KVReviver: Reversible KV Cache Compression with Sketch-Based Token Reconstruction",
+   "abstract": "As the context length of current large language models (LLMs) rapidly increases, the memory demand for the Key-Value (KV) cache is becoming a bottleneck for LLM deployment and batch processing. Traditional KV cache compression methods typically involve permanently evicting or irreversibly merging \"less important\" tokens with low attention scores. This approach results in the unrecoverable loss of token information, which we call Contextual Amnesia, significantly degrading the model's information retrieval capability. To address this issue, we propose KVReviver, a reversible KV cache compression method based on the sketch algorithm. This method allows reconstructing compressed tokens from an additional data structure, thus enabling full-scale computation within limited memory. Experiments showed that in 2k-length contexts, it requires only 10% of KV Cache budget while maintaining identical end-to-end inference accuracy. For 32k-length contexts, it achieves equivalent or comparable accuracy ~2% accuracy loss) using merely 25% of KV Cache budget.",
+   "authors": [
+    "Aomufei Yuan",
+    "Zhiming Wang",
+    "Ruijie Miao",
+    "Dayu Wang",
+    "Yuxuan Tian",
+    "Zihan Wang",
+    "Yebo Peng",
+    "Yuhan Wu",
+    "Bairen Yi",
+    "Xin Liu",
+    "Tong Yang"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2512.17917",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2602.05929",
+   "title": "KV-CoRE: Benchmarking Data-Dependent Low-Rank Compressibility of KV-Caches in LLMs",
+   "abstract": "Large language models rely on kv-caches to avoid redundant computation during autoregressive decoding, but as context length grows, reading and writing the cache can quickly saturate GPU memory bandwidth. Recent work has explored KV-cache compression, yet most approaches neglect the data-dependent nature of kv-caches and their variation across layers. We introduce KV-CoRE KV-cache Compressibility by Rank Evaluation), an SVD-based method for quantifying the data-dependent low-rank compressibility of kv-caches. KV-CoRE computes the optimal low-rank approximation under the Frobenius norm and, being gradient-free and incremental, enables efficient dataset-level, layer-wise evaluation. Using this method, we analyze multiple models and datasets spanning five English domains and sixteen languages, uncovering systematic patterns that link compressibility to model architecture, training data, and language coverage. As part of this analysis, we employ the Normalized Effective Rank as a metric of compressibility and show that it correlates strongly with performance degradation under compression. Our study establishes a principled evaluation framework and the first large-scale benchmark of kv-cache compressibility in LLMs, offering insights for dynamic, data-aware compression and data-centric model development.",
+   "authors": [
+    "Jian Chen",
+    "Zhuoran Wang",
+    "Jiayu Qin",
+    "Ming Li",
+    "Meng Wang",
+    "Changyou Chen",
+    "Yin Chen",
+    "Qizhen Weng",
+    "Yirui Liu"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2602.05929",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2405.14256",
+   "title": "ZipCache: Accurate and Efficient KV Cache Quantization with Salient Token Identification",
+   "abstract": "KV cache stores key and value states from previous tokens to avoid re-computation, yet it demands substantial storage space, especially for long sequences. Adaptive KV cache compression seeks to discern the saliency of tokens, preserving vital information while aggressively compressing those of less importance. However, previous methods of this approach exhibit significant performance degradation at high compression ratios due to inaccuracies in identifying salient tokens. In this paper, we present ZipCache, an accurate and efficient KV cache quantization method for LLMs. First, we construct a strong baseline for quantizing KV cache. Through the proposed channel-separable tokenwise quantization scheme, the memory overhead of quantization parameters are substantially reduced compared to fine-grained groupwise quantization. To enhance the compression ratio, we propose normalized attention score as an effective metric for identifying salient tokens by considering the lower triangle characteristics of the attention matrix. Moreover, we develop an efficient approximation method that decouples the saliency metric from full attention scores, enabling compatibility with fast attention implementations like FlashAttention. Extensive experiments demonstrate that ZipCache achieves superior compression ratios, fast generation speed and minimal performance losses compared with previous KV cache compression methods. For instance, when evaluating Mistral-7B model on GSM8k dataset, ZipCache is capable of compressing the KV cache by $4.98\\times$, with only a $0.38\\%$ drop in accuracy. In terms of efficiency, ZipCache also showcases a $37.3\\%$ reduction in prefill-phase latency, a $56.9\\%$ reduction in decoding-phase latency, and a $19.8\\%$ reduction in GPU memory usage when evaluating LLaMA3-8B model with a input length of $4096$.",
+   "authors": [
+    "Yefei He",
+    "Luoming Zhang",
+    "Weijia Wu",
+    "Jing Liu",
+    "Hong Zhou",
+    "Bohan Zhuang"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2405.14256",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2502.15804",
+   "title": "FairKV: Balancing Per-Head KV Cache for Fast Multi-GPU Inference",
+   "abstract": "KV cache techniques in Transformer models aim to reduce redundant computations at the expense of substantially increased memory usage, making KV cache compression an important and popular research topic. Recently, state-of-the-art KV cache compression methods implement imbalanced, per-head allocation algorithms that dynamically adjust the KV cache budget for each attention head, achieving excellent performance in single-GPU scenarios. However, we observe that such imbalanced compression leads to significant load imbalance when deploying multi-GPU inference, as some GPUs become overburdened while others remain underutilized. In this paper, we propose FairKV, a method designed to ensure fair memory usage among attention heads in systems employing imbalanced KV cache compression. The core technique of FairKV is Fair-Copying, which replicates a small subset of memory-intensive attention heads across GPUs using data parallelism to mitigate load imbalance. Our experiments on popular models, including LLaMA 70b and Mistral 24b model, demonstrate that FairKV increases throughput by 1.66x compared to standard tensor parallelism inference. Our code will be released as open source upon acceptance.",
+   "authors": [
+    "Bingzhe Zhao",
+    "Ke Cheng",
+    "Aomufei Yuan",
+    "Yuxuan Tian",
+    "Ruiguang Zhong",
+    "Chengchen Hu",
+    "Tong Yang",
+    "Lian Yu"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2502.15804",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2401.09486",
+   "title": "LoMA: Lossless Compressed Memory Attention",
+   "abstract": "Large Language Models (LLMs) face limitations due to the high demand on GPU memory and computational resources when handling long contexts. While sparsify the Key-Value (KV) cache of transformer model is a typical strategy to alleviate resource usage, it unavoidably results in the loss of information. We introduce Lossless Compressed Memory Attention (LoMA), a novel approach that enables lossless compression of the KV cache, thereby reducing the memory and computational demands during autoregressive generation. LoMA incorporates a specialized training or fine-tuning precedure alongside an autoregressive generation algorithm optimized for the compressed context. Our method compresses the KV cache after every $tc$ generated tokens with a compression ratio of $c$ and a target compressed length $t$, and this process occurs within a single inference pass without dependency on auxiliary models. We engineered an efficient training scheme involving specific inputs, attention masks, and position identifiers to instill this compression capability. Experimental validation has demonstrated that LoMA significantly reducing computational consumption and memory usage through achieving lossless KV cache compression.",
+   "authors": [
+    "Yumeng Wang",
+    "Zhenyang Xiao"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2401.09486",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2509.08315",
+   "title": "EvolKV: Evolutionary KV Cache Compression for LLM Inference",
+   "abstract": "Existing key-value (KV) cache compression methods typically rely on heuristics, such as uniform cache allocation across layers or static eviction policies, however, they ignore the critical interplays among layer-specific feature patterns and task performance, which can lead to degraded generalization. In this paper, we propose EvolKV, an adaptive framework for layer-wise, task-driven KV cache compression that jointly optimizes the memory efficiency and task performance. By reformulating cache allocation as a multi-objective optimization problem, EvolKV leverages evolutionary search to dynamically configure layer budgets while directly maximizing downstream performance. Extensive experiments on 11 tasks demonstrate that our approach outperforms all baseline methods across a wide range of KV cache budgets on long-context tasks and surpasses heuristic baselines by up to 7 percentage points on GSM8K. Notably, EvolKV achieves superior performance over the full KV cache setting on code completion while utilizing only 1.5% of the original budget, suggesting the untapped potential in learned compression strategies for KV cache budget allocation.",
+   "authors": [
+    "Bohan Yu",
+    "Yekun Chai"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2509.08315",
+   "source": "arxiv",
+   "flags": []
+  }
+ ]
+}

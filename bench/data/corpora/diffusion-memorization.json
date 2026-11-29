@@ -1,0 +1,330 @@
+{
+ "topic": {
+  "slug": "diffusion-memorization",
+  "field": "Generative models",
+  "goal": "Reduce training-data memorization in text-to-image diffusion models without hurting image quality",
+  "query": "abs:memorization AND abs:diffusion"
+ },
+ "fetched": "2026-11-29",
+ "papers": [
+  {
+   "pid": "arXiv:2606.14390",
+   "title": "Local Coverage Governs Memorization in Diffusion Models",
+   "abstract": "Memorization in diffusion models is often treated as a global property of the model or dataset. In practice, however, a single diffusion model can simultaneously generate both memorized and novel samples. Which training samples are most likely to be memorized? In this work, we show that memorization is governed by \\emph{local data coverage}. Leveraging the connection between diffusion models and kernel density estimation (KDE), we derive a theoretical criterion that predicts whether a point is memorized based on the density of training data in its neighborhood and the size of the training dataset. In the high-dimensional limit, this leads to a sharp, local transition: regions of low coverage are dominated by isolated training samples, which are memorized, while dense regions support interpolation and generalization. We validate these predictions empirically, showing that memorization increases with local sparsity and that diffusion models exhibit a coexistence of memorized and novel samples within the same model. Extending this framework to multi-class settings, we further show that classes with higher intra-class sparsity (and thus lower local coverage) are more strongly memorized. Our results provide a local view of memorization in diffusion models, explaining when and where memorization occurs in terms of data geometry.",
+   "authors": [
+    "Claudia Merger",
+    "Sebastian Goldt"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2606.14390",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2610.27754",
+   "title": "Detection of Memorization in Diffusion Models Through Thermodynamic Singularity",
+   "abstract": "In diffusion models, proper distributional learning entails reversing a diffusion process over underlying density functions, whereas a key failure is memorization, in which the reverse process instead learns diffusion from individual training samples. We provide an analytical characterization of such memorized reverse processes, along with a criterion that detects the associated thermodynamic singularity. The proposed criterion reliably distinguishes between properly learned and memorizing networks across a range of neural network models designed to promote or mitigate memorization.",
+   "authors": [
+    "Iljung Kim",
+    "Kangwoo Park",
+    "Yung-Kyun Noh",
+    "Daniel D. Lee"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2610.27754",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2405.05846",
+   "title": "An Inversion-based Measure of Memorization for Diffusion Models",
+   "abstract": "The past few years have witnessed substantial advances in image generation powered by diffusion models. However, it was shown that diffusion models are susceptible to training data memorization, raising significant concerns regarding copyright infringement and privacy invasion. This study delves into a rigorous analysis of memorization in diffusion models. We introduce InvMM, an inversion-based measure of memorization, which is based on inverting a sensitive latent noise distribution accounting for the replication of an image. For accurate estimation of the measure, we propose an adaptive algorithm that balances the normality and sensitivity of the noise distribution. Comprehensive experiments across four datasets, conducted on both unconditional and text-guided diffusion models, demonstrate that InvMM provides a reliable and complete quantification of memorization. Notably, InvMM is commensurable between samples, reveals the true extent of memorization from an adversarial standpoint and implies how memorization differs from membership. In practice, it serves as an auditing tool for developers to reliably assess the risk of memorization, thereby contributing to the enhancement of trustworthiness and privacy-preserving capabilities of diffusion models.",
+   "authors": [
+    "Zhe Ma",
+    "Qingming Li",
+    "Xuhong Zhang",
+    "Tianyu Du",
+    "Ruixiao Lin",
+    "Zonghui Wang",
+    "Shouling Ji",
+    "Wenzhi Chen"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2405.05846",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2604.23552",
+   "title": "On the Memorization of Consistency Distillation for Diffusion Models",
+   "abstract": "Diffusion models are central to modern generative modeling, and understanding how they balance memorization and generalization is critical for reliable deployment. Recent work has shown that memorization in diffusion models is shaped by training dynamics, with generalization and memorization emerging at different stages of training. However, deployed diffusion models are often further distilled, introducing an additional training phase whose impact on memorization is not well understood. In this work, we analyze how distillation reshapes memorization behavior in diffusion models, taking consistency distillation as a representative framework. Empirically, we show that when applied to a teacher model that has memorized data, consistency distillation significantly reduces transferred memorization in the student while preserving, and sometimes improving, sample quality. To explain this behavior, we provide a theoretical analysis using a random feature neural network model [Bonnaire et al., 2025], showing that consistency distillation suppresses unstable feature directions associated with memorization while preserving stable, generalizable modes. Our findings suggest that distillation can serve not only as an acceleration tool, but also as a mechanism for improving the memorization-generalization trade-off.",
+   "authors": [
+    "Bingqing Jiang",
+    "Difan Zou"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2604.23552",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2307.01148",
+   "title": "Investigating Data Memorization in 3D Latent Diffusion Models for Medical Image Synthesis",
+   "abstract": "Generative latent diffusion models have been established as state-of-the-art in data generation. One promising application is generation of realistic synthetic medical imaging data for open data sharing without compromising patient privacy. Despite the promise, the capacity of such models to memorize sensitive patient training data and synthesize samples showing high resemblance to training data samples is relatively unexplored. Here, we assess the memorization capacity of 3D latent diffusion models on photon-counting coronary computed tomography angiography and knee magnetic resonance imaging datasets. To detect potential memorization of training samples, we utilize self-supervised models based on contrastive learning. Our results suggest that such latent diffusion models indeed memorize training data, and there is a dire need for devising strategies to mitigate memorization.",
+   "authors": [
+    "Salman Ul Hassan Dar",
+    "Arman Ghanaat",
+    "Jannik Kahmann",
+    "Isabelle Ayx",
+    "Theano Papavassiliu",
+    "Stefan O. Schoenberg",
+    "Sandy Engelhardt"
+   ],
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2307.01148",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2508.12148",
+   "title": "Demystifying Foreground-Background Memorization in Diffusion Models",
+   "abstract": "Diffusion models (DMs) memorize training images and can reproduce near-duplicates during generation. Current detection methods identify verbatim memorization but fail to capture two critical aspects: quantifying partial memorization occurring in small image regions, and memorization patterns beyond specific prompt-image pairs. To address these limitations, we propose Foreground Background Memorization (FB-Mem), a novel segmentation-based metric that classifies and quantifies memorized regions within generated images. Our method reveals that memorization is more pervasive than previously understood: (1) individual generations from single prompts may be linked to clusters of similar training images, revealing complex memorization patterns that extend beyond one-to-one correspondences; and (2) existing model-level mitigation methods, such as neuron deactivation and pruning, fail to eliminate local memorization, which persists particularly in foreground regions. Our work establishes an effective framework for measuring memorization in diffusion models, demonstrates the inadequacy of current mitigation approaches, and proposes a stronger mitigation method using a clustering approach.",
+   "authors": [
+    "Jimmy Z. Di",
+    "Yiwei Lu",
+    "Yaoliang Yu",
+    "Gautam Kamath",
+    "Adam Dziedzic",
+    "Franziska Boenisch"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2508.12148",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2410.21669",
+   "title": "Investigating Memorization in Video Diffusion Models",
+   "abstract": "Diffusion models, widely used for image and video generation, face a significant limitation: the risk of memorizing and reproducing training data during inference, potentially generating unauthorized copyrighted content. While prior research has focused on image diffusion models (IDMs), video diffusion models (VDMs) remain underexplored. To address this gap, we first formally define the two types of memorization in VDMs (content memorization and motion memorization) in a practical way that focuses on privacy preservation and applies to all generation types. We then introduce new metrics specifically designed to separately assess content and motion memorization in VDMs. Additionally, we curate a dataset of text prompts that are most prone to triggering memorization when used as conditioning in VDMs. By leveraging these prompts, we generate diverse videos from various open-source VDMs, successfully extracting numerous training videos from each tested model. Through the application of our proposed metrics, we systematically analyze memorization across various pretrained VDMs, including text-conditional and unconditional models, on a variety of datasets. Our comprehensive study reveals that memorization is widespread across all tested VDMs, indicating that VDMs can also memorize image training data in addition to video datasets. Finally, we propose efficient and effective detection strategies for both content and motion memorization, offering a foundational approach for improving privacy in VDMs.",
+   "authors": [
+    "Chen Chen",
+    "Enhuai Liu",
+    "Daochang Liu",
+    "Mubarak Shah",
+    "Chang Xu"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2410.21669",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2410.21665",
+   "title": "Exploring Local Memorization in Diffusion Models via Bright Ending Attention",
+   "abstract": "Text-to-image diffusion models have achieved unprecedented proficiency in generating realistic images. However, their inherent tendency to memorize and replicate training data during inference raises significant concerns, including potential copyright infringement. In response, various methods have been proposed to evaluate, detect, and mitigate memorization. Our analysis reveals that existing approaches significantly underperform in handling local memorization, where only specific image regions are memorized, compared to global memorization, where the entire image is replicated. Also, they cannot locate the local memorization regions, making it hard to investigate locally. To address these, we identify a novel \"bright ending\" (BE) anomaly in diffusion models prone to memorizing training images. BE refers to a distinct cross-attention pattern observed in text-to-image diffusion models, where memorized image patches exhibit significantly greater attention to the final text token during the last inference step than non-memorized patches. This pattern highlights regions where the generated image replicates training data and enables efficient localization of memorized regions. Equipped with this, we propose a simple yet effective method to integrate BE into existing frameworks, significantly improving their performance by narrowing the performance gap caused by local memorization. Our results not only validate the successful execution of the new localization task but also establish new state-of-the-art performance across all existing tasks, underscoring the significance of the BE phenomenon.",
+   "authors": [
+    "Chen Chen",
+    "Daochang Liu",
+    "Mubarak Shah",
+    "Chang Xu"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2410.21665",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2411.16738",
+   "title": "Classifier-Free Guidance inside the Attraction Basin May Cause Memorization",
+   "abstract": "Diffusion models are prone to exactly reproduce images from the training data. This exact reproduction of the training data is concerning as it can lead to copyright infringement and/or leakage of privacy-sensitive information. In this paper, we present a novel perspective on the memorization phenomenon and propose a simple yet effective approach to mitigate it. We argue that memorization occurs because of an attraction basin in the denoising process which steers the diffusion trajectory towards a memorized image. However, this can be mitigated by guiding the diffusion trajectory away from the attraction basin by not applying classifier-free guidance until an ideal transition point occurs from which classifier-free guidance is applied. This leads to the generation of non-memorized images that are high in image quality and well-aligned with the conditioning mechanism. To further improve on this, we present a new guidance technique, opposite guidance, that escapes the attraction basin sooner in the denoising process. We demonstrate the existence of attraction basins in various scenarios in which memorization occurs, and we show that our proposed approach successfully mitigates memorization.",
+   "authors": [
+    "Anubhav Jain",
+    "Yuya Kobayashi",
+    "Takashi Shibuya",
+    "Yuhta Takida",
+    "Nasir Memon",
+    "Julian Togelius",
+    "Yuki Mitsufuji"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2411.16738",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2502.21278",
+   "title": "Does Generation Require Memorization? Creative Diffusion Models using Ambient Diffusion",
+   "abstract": "There is strong empirical evidence that the state-of-the-art diffusion modeling paradigm leads to models that memorize the training set, especially when the training set is small. Prior methods to mitigate the memorization problem often lead to a decrease in image quality. Is it possible to obtain strong and creative generative models, i.e., models that achieve high generation quality and low memorization? Despite the current pessimistic landscape of results, we make significant progress in pushing the trade-off between fidelity and memorization. We first provide theoretical evidence that memorization in diffusion models is only necessary for denoising problems at low noise scales (usually used in generating high-frequency details). Using this theoretical insight, we propose a simple, principled method to train the diffusion models using noisy data at large noise scales. We show that our method significantly reduces memorization without decreasing the image quality, for both text-conditional and unconditional models and for a variety of data availability settings.",
+   "authors": [
+    "Kulin Shah",
+    "Alkis Kalavasis",
+    "Adam R. Klivans",
+    "Giannis Daras"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2502.21278",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2406.12752",
+   "title": "Extracting Training Data from Unconditional Diffusion Models",
+   "abstract": "As diffusion probabilistic models (DPMs) are being employed as mainstream models for generative artificial intelligence (AI), the study of their memorization of the raw training data has attracted growing attention. Existing works in this direction aim to establish an understanding of whether or to what extent DPMs learn by memorization. Such an understanding is crucial for identifying potential risks of data leakage and copyright infringement in diffusion models and, more importantly, for more controllable generation and trustworthy application of Artificial Intelligence Generated Content (AIGC). While previous works have made important observations of when DPMs are prone to memorization, these findings are mostly empirical, and the developed data extraction methods only work for conditional diffusion models. In this work, we aim to establish a theoretical understanding of memorization in DPMs with 1) a memorization metric for theoretical analysis, 2) an analysis of conditional memorization with informative and random labels, and 3) two better evaluation metrics for measuring memorization. Based on the theoretical analysis, we further propose a novel data extraction method called \\textbf{Surrogate condItional Data Extraction (SIDE)} that leverages a classifier trained on generated data as a surrogate condition to extract training data directly from unconditional diffusion models. Our empirical results demonstrate that SIDE can extract training data from diffusion models where previous methods fail, and it is on average over 50\\% more effective across different scales of the CelebA dataset.",
+   "authors": [
+    "Yunhao Chen",
+    "Xingjun Ma",
+    "Difan Zou",
+    "Yu-Gang Jiang"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2406.12752",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2505.22322",
+   "title": "A Closer Look on Memorization in Tabular Diffusion Model: A Data-Centric Perspective",
+   "abstract": "Diffusion models have shown strong performance in generating high-quality tabular data, but they carry privacy risks by reproducing exact training samples. While prior work focuses on dataset-level augmentation to reduce memorization, little is known about which individual samples contribute most. We present the first data-centric study of memorization dynamics in tabular diffusion models. We quantify memorization for each real sample based on how many generated samples are flagged as replicas, using a relative distance ratio. Our empirical analysis reveals a heavy-tailed distribution of memorization counts: a small subset of samples contributes disproportionately to leakage, confirmed via sample-removal experiments. To understand this, we divide real samples into top- and non-top-memorized groups and analyze their training-time behaviors. We track when each sample is first memorized and monitor per-epoch memorization intensity (AUC). Memorized samples are memorized slightly earlier and show stronger signals in early training. Based on these insights, we propose DynamicCut, a two-stage, model-agnostic mitigation method: (a) rank samples by epoch-wise intensity, (b) prune a tunable top fraction, and (c) retrain on the filtered dataset. Across multiple tabular datasets and models, DynamicCut reduces memorization with minimal impact on data diversity and downstream performance. It also complements augmentation-based defenses. Furthermore, DynamicCut enables cross-model transferability: high-ranked samples identified from one model (e.g., a diffusion model) are also effective for reducing memorization when removed from others, such as GANs and VAEs.",
+   "authors": [
+    "Zhengyu Fang",
+    "Zhimeng Jiang",
+    "Huiyuan Chen",
+    "Xiaoge Zhang",
+    "Kaiyu Tang",
+    "Xiao Li",
+    "Jing Li"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2505.22322",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2312.07550",
+   "title": "Understanding (Un)Intended Memorization in Text-to-Image Generative Models",
+   "abstract": "Multimodal machine learning, especially text-to-image models like Stable Diffusion and DALL-E 3, has gained significance for transforming text into detailed images. Despite their growing use and remarkable generative capabilities, there is a pressing need for a detailed examination of these models' behavior, particularly with respect to memorization. Historically, memorization in machine learning has been context-dependent, with diverse definitions emerging from classification tasks to complex models like Large Language Models (LLMs) and Diffusion models. Yet, a definitive concept of memorization that aligns with the intricacies of text-to-image synthesis remains elusive. This understanding is vital as memorization poses privacy risks yet is essential for meeting user expectations, especially when generating representations of underrepresented entities. In this paper, we introduce a specialized definition of memorization tailored to text-to-image models, categorizing it into three distinct types according to user expectations. We closely examine the subtle distinctions between intended and unintended memorization, emphasizing the importance of balancing user privacy with the generative quality of the model outputs. Using the Stable Diffusion model, we offer examples to validate our memorization definitions and clarify their application.",
+   "authors": [
+    "Ali Naseh",
+    "Jaechul Roh",
+    "Amir Houmansadr"
+   ],
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2312.07550",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2403.11052",
+   "title": "Unveiling and Mitigating Memorization in Text-to-image Diffusion Models through Cross Attention",
+   "abstract": "Recent advancements in text-to-image diffusion models have demonstrated their remarkable capability to generate high-quality images from textual prompts. However, increasing research indicates that these models memorize and replicate images from their training data, raising tremendous concerns about potential copyright infringement and privacy risks. In our study, we provide a novel perspective to understand this memorization phenomenon by examining its relationship with cross-attention mechanisms. We reveal that during memorization, the cross-attention tends to focus disproportionately on the embeddings of specific tokens. The diffusion model is overfitted to these token embeddings, memorizing corresponding training images. To elucidate this phenomenon, we further identify and discuss various intrinsic findings of cross-attention that contribute to memorization. Building on these insights, we introduce an innovative approach to detect and mitigate memorization in diffusion models. The advantage of our proposed method is that it will not compromise the speed of either the training or the inference processes in these models while preserving the quality of generated images. Our code is available at https://github.com/renjie3/MemAttn .",
+   "authors": [
+    "Jie Ren",
+    "Yaxin Li",
+    "Shenglai Zeng",
+    "Han Xu",
+    "Lingjuan Lyu",
+    "Yue Xing",
+    "Jiliang Tang"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2403.11052",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2412.11044",
+   "title": "Understanding and Mitigating Memorization in Diffusion Models for Tabular Data",
+   "abstract": "Tabular data generation has attracted significant research interest in recent years, with the tabular diffusion models greatly improving the quality of synthetic data. However, while memorization, where models inadvertently replicate exact or near-identical training data, has been thoroughly investigated in image and text generation, its effects on tabular data remain largely unexplored. In this paper, we conduct the first comprehensive investigation of memorization phenomena in diffusion models for tabular data. Our empirical analysis reveals that memorization appears in tabular diffusion models and increases with larger training epochs. We further examine the influence of factors such as dataset sizes, feature dimensions, and different diffusion models on memorization. Additionally, we provide a theoretical explanation for why memorization occurs in tabular diffusion models. To address this issue, we propose TabCutMix, a simple yet effective data augmentation technique that exchanges randomly selected feature segments between random same-class training sample pairs. Building upon this, we introduce TabCutMixPlus, an enhanced method that clusters features based on feature correlations and ensures that features within the same cluster are exchanged together during augmentation. This clustering mechanism mitigates out-of-distribution (OOD) generation issues by maintaining feature coherence. Experimental results across various datasets and diffusion models demonstrate that TabCutMix effectively mitigates memorization while maintaining high-quality data generation.",
+   "authors": [
+    "Zhengyu Fang",
+    "Zhimeng Jiang",
+    "Huiyuan Chen",
+    "Xiao Li",
+    "Jing Li"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2412.11044",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2412.04140",
+   "title": "Understanding and Mitigating Memorization in Generative Models via Sharpness of Probability Landscapes",
+   "abstract": "In this paper, we introduce a geometric framework to analyze memorization in diffusion models through the sharpness of the log probability density. We mathematically justify a previously proposed score-difference-based memorization metric by demonstrating its effectiveness in quantifying sharpness. Additionally, we propose a novel memorization metric that captures sharpness at the initial stage of image generation in latent diffusion models, offering early insights into potential memorization. Leveraging this metric, we develop a mitigation strategy that optimizes the initial noise of the generation process using a sharpness-aware regularization term. The code is publicly available at https://github.com/Dongjae0324/sharpness_memorization_diffusion.",
+   "authors": [
+    "Dongjae Jeon",
+    "Dueun Kim",
+    "Albert No"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2412.04140",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2310.02664",
+   "title": "On Memorization in Diffusion Models",
+   "abstract": "Due to their capacity to generate novel and high-quality samples, diffusion models have attracted significant research interest in recent years. Notably, the typical training objective of diffusion models, i.e., denoising score matching, has a closed-form optimal solution that can only generate training data replicating samples. This indicates that a memorization behavior is theoretically expected, which contradicts the common generalization ability of state-of-the-art diffusion models, and thus calls for a deeper understanding. Looking into this, we first observe that memorization behaviors tend to occur on smaller-sized datasets, which motivates our definition of effective model memorization (EMM), a metric measuring the maximum size of training data at which a learned diffusion model approximates its theoretical optimum. Then, we quantify the impact of the influential factors on these memorization behaviors in terms of EMM, focusing primarily on data distribution, model configuration, and training procedure. Besides comprehensive empirical results identifying the influential factors, we surprisingly find that conditioning training data on uninformative random labels can significantly trigger the memorization in diffusion models. Our study holds practical significance for diffusion model users and offers clues to theoretical research in deep generative models. Code is available at https://github.com/sail-sg/DiffMemorize.",
+   "authors": [
+    "Xiangming Gu",
+    "Chao Du",
+    "Tianyu Pang",
+    "Chongxuan Li",
+    "Min Lin",
+    "Ye Wang"
+   ],
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2310.02664",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2603.00140",
+   "title": "Steering Away from Memorization: Reachability-Constrained Reinforcement Learning for Text-to-Image Diffusion",
+   "abstract": "Text-to-image diffusion models are susceptible to memorization, revealing a fundamental failure to generalize beyond the training set. Current mitigation approaches often sacrifice image quality or prompt alignment to reduce memorization. To address this, we propose Reachability-Aware Diffusion Steering (RADS), an offline-trained, sampling-time control framework that mitigates memorization while maintaining generation fidelity. RADS models the diffusion denoising process as a dynamical system and learns a policy-conditioned reachability value function that estimates future memorization risk along the denoising trajectory. This motivates a constrained reinforcement learning (RL) formulation, where a policy learns to steer the trajectory away from memorization via perturbations in the caption embedding space. Empirical evaluations show that RADS achieves a stronger empirical Pareto frontier between generation diversity (SSCD), quality (FID), and alignment (CLIP) compared to state-of-the-art inference-time baselines. Crucially, RADS applies the learned controller during sampling time, separating memorization mitigation from the pretrained model. Our website is available at: https://s-karnik.github.io/rads-memorization-project-page/.",
+   "authors": [
+    "Sathwik Karnik",
+    "Juyeop Kim",
+    "Sanmi Koyejo",
+    "Jong-Seok Lee",
+    "Somil Bansal"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2603.00140",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2601.21348",
+   "title": "Memorization Control in Diffusion Models from Denoising-centric Perspective",
+   "abstract": "Controlling memorization in diffusion models is critical for applications that require generated data to closely match the training distribution. Existing approaches mainly focus on data centric or model centric modifications, treating the diffusion model as an isolated predictor. In this paper, we study memorization in diffusion models from a denoising centric perspective. We show that uniform timestep sampling leads to unequal learning contributions across denoising steps due to differences in signal to noise ratio, which biases training toward memorization. To address this, we propose a timestep sampling strategy that explicitly controls where learning occurs along the denoising trajectory. By adjusting the width of the confidence interval, our method provides direct control over the memorization generalization trade off. Experiments on image and 1D signal generation tasks demonstrate that shifting learning emphasis toward later denoising steps consistently reduces memorization and improves distributional alignment with training data, validating the generality and effectiveness of our approach.",
+   "authors": [
+    "Thuy Phuong Vu",
+    "Mai Viet Hoang Do",
+    "Minhhuy Le",
+    "Dinh-Cuong Hoang",
+    "Phan Xuan Tan"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2601.21348",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2406.18566",
+   "title": "Memorized Images in Diffusion Models share a Subspace that can be Located and Deleted",
+   "abstract": "Large-scale text-to-image diffusion models excel in generating high-quality images from textual inputs, yet concerns arise as research indicates their tendency to memorize and replicate training data, raising We also addressed the issue of memorization in diffusion models, where models tend to replicate exact training samples raising copyright infringement and privacy issues. Efforts within the text-to-image community to address memorization explore causes such as data duplication, replicated captions, or trigger tokens, proposing per-prompt inference-time or training-time mitigation strategies. In this paper, we focus on the feed-forward layers and begin by contrasting neuron activations of a set of memorized and non-memorized prompts. Experiments reveal a surprising finding: many different sets of memorized prompts significantly activate a common subspace in the model, demonstrating, for the first time, that memorization in the diffusion models lies in a special subspace. Subsequently, we introduce a novel post-hoc method for editing pre-trained models, whereby memorization is mitigated through the straightforward pruning of weights in specialized subspaces, avoiding the need to disrupt the training or inference process as seen in prior research. Finally, we demonstrate the robustness of the pruned model against training data extraction attacks, thereby unveiling new avenues for a practical and one-for-all solution to memorization.",
+   "authors": [
+    "Ruchika Chavhan",
+    "Ondrej Bohdal",
+    "Yongshuo Zong",
+    "Da Li",
+    "Timothy Hospedales"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2406.18566",
+   "source": "arxiv",
+   "flags": []
+  }
+ ]
+}
