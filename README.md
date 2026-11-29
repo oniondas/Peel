@@ -46,12 +46,16 @@ onion brief          # the morning brief in the terminal
 
 ### Live floor
 
-The **Live floor** tab shows the agents at work: each hypothesis as the
-generator proposes it, with a preview card for every paper it cites; each
-critic's review; and every pairwise debate turn by turn, with the judge's
-ruling and the Elo swing. During a live night it follows the trace as events
-arrive. For a finished night, press Play to replay it, step with the arrow
-keys, scrub, or fast-forward at up to 64×.
+The **Live floor** tab lays the night out as a card table:
+- **Papers** start face down in the deck and are dealt out as the night reads them.
+- **Each hypothesis** is dealt from the generator's seat into the spotlight, and the papers it cites are pulled from the pile beside it.
+- **Critics** stamp each card with their verdict.
+- **Debates** pull two cards into the arena to face off, and the winner lifts.
+- **The standings** reshuffle by Elo after every match. Duplicates and already-published ideas go to the discard pile.
+
+Under the table, the agent in focus speaks in full: the hypothesis with its quoted papers, the review, or the debate turn by turn. **Transcript** shows the whole night as a feed.
+
+During a live night the table follows the trace as events arrive. A finished night can be replayed: press Play, step with the arrow keys, scrub, or fast-forward at up to 64×.
 
 To watch a night unfold with no keys, pace a replay and open the UI:
 
@@ -60,13 +64,13 @@ onion replay --pace 2 &   # ~2 s per agent call, same ranking as the recording
 onion serve               # then the Live floor tab
 ```
 
-A 52-second recording of the Live floor replaying the bundled night, fast-forwarded in places:
+A 50-second recording of the card table replaying the bundled night, fast-forwarded in places:
 [docs/live-floor.mp4](docs/live-floor.mp4). To record it again, run `onion replay && onion serve &`, then
 `node scripts/record_live.mjs`. This needs Playwright and ffmpeg.
 
-| Live: critics reviewing | Replay: a debate and its ruling |
+| Card table: a debate in the arena | Transcript: the same debate |
 |---|---|
-| ![Live floor](docs/ui-live.png) | ![Debate](docs/ui-debate.png) |
+| ![Card table](docs/ui-live.png) | ![Debate](docs/ui-debate.png) |
 
 Text appears when each agent finishes its call; providers are called without
 token streaming, so you see whole answers, not partial ones.

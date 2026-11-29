@@ -10,7 +10,7 @@ import { join } from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright"); // works with a global install too
 const URL = process.env.PEEL_URL || "http://127.0.0.1:8377/#live";
 const OUT = process.argv[2] || "docs/live-floor.mp4";
-const W = 1440, H = 900;
+const W = 1440, H = 960;
 const dir = mkdtempSync(join(tmpdir(), "peel-video-"));
 
 const b = await chromium.launch();
@@ -24,21 +24,24 @@ const until = async (re, maxMs) => { const end = Date.now() + maxMs; while (Date
 
 await p.goto(URL);
 await wait(1500);
-await p.evaluate(() => window.scrollTo(0, document.querySelector(".tabs").offsetTop));
+await p.click('.lv-views button[data-v="table"]');
+await p.evaluate(() => window.scrollTo(0, document.querySelector(".tabs").offsetTop + 30));
 await p.click("#lv-start");
 const lead = (Date.now() - t0) / 1000;           // trim the page load from the video
 await wait(1200);
 
-await speed(4); await p.click("#lv-play");       // reading, then the generator proposes
-await until(/Critics/, 40000);
-await speed(2); await wait(9000);                // critics, at reading pace
-await until(/Tournament/, 30000);
-await wait(11000);                               // a couple of debates turn by turn
-await speed(16); await until(/Round 2/, 40000);  // fast forward through the tournament
-await speed(4); await wait(9000);                // evolved hypotheses
-await speed(64); await until(/kill-tests|brief/i, 40000);
-await speed(4); await wait(8000);                // kill-tests and the end of the night
-await p.click("#lv-play").catch(() => {});
+await speed(4); await p.click("#lv-play");       // the deck is dealt out while the night reads
+await until(/Generating/, 30000);
+await speed(2); await until(/Critics/, 40000);   // hypotheses dealt one by one, papers pulled beside them
+await speed(4); await until(/Tournament/, 30000); // critics stamp the cards
+await speed(2); await wait(10000);               // debates: two cards face off, the table reshuffles
+await speed(16); await until(/Round 2/, 40000);  // fast forward through the rest of the tournament
+await speed(4); await until(/Critics/, 30000);   // evolved cards dealt
+await speed(16); await until(/prior art/i, 40000);
+await speed(4); await until(/kill-tests/i, 30000); // prior-art check sends a card to the discard pile
+await speed(2); await wait(7000);                // kill-tests
+await speed(16); await until(/brief/i, 20000);
+if ((await p.textContent("#lv-play")) === "Pause") await p.click("#lv-play"); // at the end it reads "Replay"; don't restart
 await wait(1500);
 await p.click('.tabs button[data-tab="board"]'); // the leaderboard it produced
 await wait(4000);
