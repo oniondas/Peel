@@ -53,7 +53,7 @@
     try {
       const s = await j("/api/status"), L = s.lease, el = $("#lease");
       const h = Math.floor(L.remaining_s / 3600), m = Math.floor((L.remaining_s % 3600) / 60);
-      el.className = "lease" + (L.valid ? "" : " bad");
+      el.className = "lease" + (L.valid ? "" : " bad"); el.hidden = !L.valid && L.reason.startsWith("no lease");
       el.innerHTML = L.valid ? `lease<b>${h}h ${String(m).padStart(2, "0")}m</b>` : `lease<b>${L.reason.startsWith("no lease") ? "none" : "expired"}</b>`;
       el.title = L.valid ? "Dead-man lease: unattended runs continue until this runs out" : L.reason;
       $("#kill").disabled = !!s.kill;
@@ -70,7 +70,7 @@
     $("#goal").textContent = state.goal;
     const st = $("#status"); st.textContent = state.status.replace("_", " "); st.className = "chip " + state.status;
     const papers = state.papers.length, n = state.hypotheses.length, m = state.matches.length;
-    $("#summary").textContent = `${papers} papers · ${state.evidence.length} evidence sentences · ${n} hypotheses · ${m} debates · ${state.mode} run`;
+    $("#summary").textContent = `${n} hypotheses from ${papers} papers, ranked over ${m} debates.`;
     renderMeter();
     renderBoard(H);
     renderMatches(H);
@@ -88,7 +88,7 @@
     const replay = c.lines.filter((l) => l.billing === "replay").reduce((a, l) => a + l.notional_usd, 0) * c.usd_inr;
     const sub = c.subscription_notional_inr;
     const tok = (c.input_tokens + c.output_tokens).toLocaleString();
-    $("#meter-sub").textContent = `${c.calls} calls · ${tok} tok` + (sub ? ` · sub ≈ ₹${sub.toFixed(2)}` : "") + (replay ? ` · recorded ≈ ₹${replay.toFixed(2)}` : "");
+    $("#meter").title = `${c.calls} calls · ${tok} tokens` + (sub ? ` · subscription ≈ ₹${sub.toFixed(2)}` : "") + (replay ? ` · live it would cost ≈ ₹${replay.toFixed(2)}` : "");
   }
 
   function spark(h, lo, hi) {
@@ -115,8 +115,8 @@
       const evo = h.origin.startsWith("evolve") ? `<span class="tag evo">${esc(h.origin.split(":")[1])}</span>` : "";
       const why = active ? "" : `<span class="why">${esc(h.killed_by || deadWhy[h.status] || h.status)}</span>`;
       return `<tr data-hid="${h.hid}" class="${active ? "" : "dead"} ${active && i < 3 ? "top3" : ""} ${selected === h.hid ? "sel" : ""}">
-        <td class="rank">${rank}</td><td class="hid">${h.hid}</td>
-        <td><span class="t">${esc(h.title)}</span>${evo}${why}</td>
+        <td class="rank">${rank}</td>
+        <td><span class="t"><span class="hid">${h.hid}</span>${esc(h.title)}</span>${evo}${why}</td>
         <td class="num elo">${Math.round(h.elo)}</td><td class="spk">${spark(h, lo, hi)}</td>
         <td class="num">${h.wins}–${h.losses}</td></tr>`;
     }).join("");
@@ -129,14 +129,14 @@
     const prem = h.claims.map((c) => {
       if (c.status === "grounded") {
         const p = P[c.pid] || {};
-        return `<div class="prem"><span>${esc(c.text)}</span><q>${esc(c.quote)}</q><a href="${/^https:\/\//i.test(String(p.url || "")) ? esc(p.url) : "#"}" target="_blank" rel="noopener">${esc(c.sid)}</a></div>`;
+        return `<div class="prem"><span>${esc(c.text)}</span><q>${esc(c.quote)}</q><a href="${/^https:\/\//i.test(String(p.url || "")) ? esc(p.url) : "#"}" target="_blank" rel="noopener" title="${esc(c.sid)}">${esc(p.title || "source")}</a></div>`;
       }
       return `<div class="prem struck"><span>${esc(c.text)}</span><em>struck: ${esc(c.reason)}</em></div>`;
     }).join("") || "<p class='empty'>No premises.</p>";
-    const revs = h.reviews.map((r) => `<div class="rev"><b>${esc(r.critic)}</b><span><span class="verdict ${r.verdict}">${r.verdict}</span> · ${DIMS.map((d) => `${d.slice(0, 4)} ${r.scores[d]}`).join(" · ")}<br>${esc(r.concern)}</span></div>`).join("") || "<p class='empty'>Not reviewed.</p>";
+    const revs = h.reviews.map((r) => `<div class="rev"><b>${esc(r.critic)}</b><span><span class="verdict ${r.verdict}">${r.verdict}</span> ${esc(r.concern)}</span></div>`).join("") || "<p class='empty'>Not reviewed.</p>";
     const kt = h.killtest ? `<h4>Kill-test</h4><div class="kt"><span class="cost">≈$${h.killtest.cost_usd} · ≈${h.killtest.time_hours} h</span><br>${esc(h.killtest.experiment)}<br><b>Dies if:</b> ${esc(h.killtest.falsified_if)}</div>` : "";
     const ad = h.already_done ? `<h4>Already done?</h4><p>${esc(h.already_done.verdict.replace("_", " "))} · closest ${esc(h.already_done.pid)} (sim ${h.already_done.similarity.toFixed(2)})${h.already_done.quote_verified ? `<br><q>${esc(h.already_done.quote)}</q>` : ""}</p>` : "";
-    $("#detail").innerHTML = `<p class="eyebrow">${h.hid} · ${esc(h.origin)}${h.parents.length ? " from " + h.parents.join(" + ") : ""}</p>
+    $("#detail").innerHTML = `<p class="sub">${h.hid}${h.parents.length ? ", refined from " + h.parents.join(" and ") : ""}</p>
       <h3>${esc(h.title)}</h3><p class="stmt">${esc(h.statement)}</p>
       ${h.prediction ? `<p><b>Prediction.</b> ${esc(h.prediction)}</p>` : ""}
       <h4>Premises</h4>${prem}<h4>Critics</h4>${revs}${kt}${ad}
@@ -145,10 +145,9 @@
   }
 
   function renderMatches(H) {
-    $("#match-count").textContent = `${state.matches.length} pairwise judgments, position randomised`;
     $("#matches").innerHTML = state.matches.map((m) => {
       const loser = m.winner === m.a ? m.b : m.a;
-      return `<li><span class="m">#${m.mid}</span><span><span class="w">${m.winner}</span> beat <span class="l">${loser}</span><span class="mode">${m.mode}</span>
+      return `<li><span><span class="w">${m.winner}</span> beat <span class="l">${loser}</span>
         <span class="dec">${esc(m.decisive || "")}</span></span></li>`;
     }).join("");
   }
@@ -156,28 +155,27 @@
   function renderSplit(H) {
     const rows = state.disagreement;
     if (!rows.length) { $("#split").innerHTML = "<p class='empty'>No reviews yet.</p>"; return; }
-    let html = `<div class="split-grid"><div class="hd">hypothesis</div>${DIMS.map((d) => `<div class="hd">${d}</div>`).join("")}<div class="hd vcol">verdicts</div>`;
+    let html = `<div class="split-grid"><div class="hd">Hypothesis</div>${DIMS.map((d) => `<div class="hd">${d[0].toUpperCase() + d.slice(1)}</div>`).join("")}<div class="hd vcol">Verdicts</div>`;
     for (const r of rows) {
-      html += `<div class="ttl"><span><small>${r.hid}</small>${esc(r.title)}</span></div>`;
+      html += `<div class="ttl"><span>${esc(r.title)}</span></div>`;
       for (const d of DIMS) {
         const v = r.dims[d];
         const dots = CRITICS.map((c, i) => v.scores[c] == null ? "" : `<i class="c${i}" style="left:calc(8px + ${(v.scores[c] - 1) / 4} * (100% - 16px));top:calc(50% + ${(i - 1) * 7}px)" title="${c}: ${v.scores[c]}"></i>`).join("");
         html += `<div><div class="scale ${v.split ? "split" : ""}" title="spread ${v.spread}">${dots}</div></div>`;
       }
-      html += `<div class="vs vcol">${CRITICS.map((c) => r.verdicts[c] ? `<span class="verdict ${r.verdicts[c]}" title="${c}">${({accept: "acc", revise: "rev", reject: "rej"})[r.verdicts[c]]}</span>` : "").join(" ")}</div>`;
+      html += `<div class="vs vcol">${CRITICS.map((c) => r.verdicts[c] ? `<span class="verdict ${r.verdicts[c]}" title="${c}">${r.verdicts[c]}</span>` : "").join(" ")}</div>`;
     }
     $("#split").innerHTML = html + "</div>";
   }
 
   function renderSafety() {
     const s = state.safety;
-    $("#stripped").innerHTML = s.stripped.length ? s.stripped.map((x) => `<div class="strip"><span class="r">${esc(x.reason)}</span><span class="o">${esc(x.origin)} · ${x.chars} chars</span><pre>${esc(x.payload)}</pre></div>`).join("") : "<p class='okline'>Nothing hidden found in this night's sources.</p>";
-    $("#taint").innerHTML = s.taint_blocked.length ? s.taint_blocked.map((x) => `<div class="strip"><span class="r">${esc(x.sink)} sink</span><span class="o">${esc(x.reason)}</span><pre>${esc(x.preview)}</pre></div>`).join("") : "<p class='okline'>No fetched text tried to become a URL, path, command or message.</p>";
-    $("#halt").innerHTML = s.halt ? `<p>Stopped by <b>${esc(s.halt.by)}</b>: ${esc(s.halt.reason)}</p><p class="bigms">${s.halt.stop_latency_ms} ms</p><p class="hint">from kill request to every in-flight call cancelled and state flushed</p>` : "<p class='okline'>Not pulled this run.</p>";
+    $("#stripped").innerHTML = s.stripped.length ? s.stripped.map((x) => `<div class="strip"><span class="r">${esc(x.reason.replace(/^pdf-/, "").replace(/-/g, " "))}</span><span class="o">${esc(x.origin.replace(/^file:/, ""))}</span><pre>${esc(x.payload)}</pre></div>`).join("") : "<p class='okline'>Nothing hidden found in this night's sources.</p>";
+    $("#taint").innerHTML = s.taint_blocked.length ? s.taint_blocked.map((x) => `<div class="strip"><span class="r">${esc(x.sink)}</span><span class="o">${esc(x.reason)}</span><pre>${esc(x.preview)}</pre></div>`).join("") : "<p class='okline'>No fetched text tried to become a URL, path, command or message.</p>";
+    $("#halt").innerHTML = s.halt ? `<p>Stopped by <b>${esc(s.halt.by)}</b>: ${esc(s.halt.reason)}</p><p class="bigms">${s.halt.stop_latency_ms} ms</p><p class="hint">from pressing Kill to every call stopped</p>` : "<p class='okline'>Not pulled this run.</p>";
   }
 
   function renderTrace() {
-    $("#trace-count").textContent = `${events.length} events`;
     const fmt = (e) => { const { seq, t, run, kind, ...rest } = e; return Object.entries(rest).map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : v}`).join("  ").slice(0, 260); };
     $("#trace").innerHTML = events.slice(-400).map((e) => `<li><span class="s">${e.seq}</span><span class="k ${e.kind.startsWith("safety") || e.kind.startsWith("kill") ? "safety" : ""}">${esc(e.kind)}</span><span class="d">${esc(fmt(e))}</span></li>`).join("");
   }
