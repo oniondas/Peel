@@ -16,7 +16,7 @@ from __future__ import annotations
 import httpx
 
 from ..safety.taint import Trusted, safe_url
-from .base import LLMRequest, LLMResponse, ProviderError, raise_for, with_backoff
+from .base import LLMRequest, LLMResponse, ProviderError, raise_for
 
 TIMEOUT = httpx.Timeout(180.0, connect=15.0)
 
@@ -31,12 +31,11 @@ class _HTTPProvider:
         self.on_retry = on_retry
 
     async def _post(self, url: str, body: dict, headers: dict) -> dict:
-        async def go():
-            r = await self.client.post(url, json=body, headers=headers, timeout=TIMEOUT)
-            raise_for(r, self.name)
-            return r.json()
-
-        return await with_backoff(go, on_retry=self.on_retry)
+        # No retry loop here: the gateway retries every provider call once, at
+        # one level (nesting both made a single bad call retry 25 times).
+        r = await self.client.post(url, json=body, headers=headers, timeout=TIMEOUT)
+        raise_for(r, self.name)
+        return r.json()
 
 
 class OllamaProvider(_HTTPProvider):

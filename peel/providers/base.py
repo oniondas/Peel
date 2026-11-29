@@ -103,8 +103,10 @@ async def with_backoff(
     on_retry: Callable[[int, float, Exception], None] | None = None,
     rng: random.Random | None = None,
 ):
-    """Exponential backoff with full jitter; honours Retry-After."""
-    rng = rng or random.Random(0)
+    """Exponential backoff with jitter; honours Retry-After. The jitter is
+    unseeded on purpose: parallel calls that fail together must not retry
+    together (a shared seed made every agent retry in lockstep)."""
+    rng = rng or random.Random()
     for attempt in range(1, tries + 1):
         try:
             return await fn()

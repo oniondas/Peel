@@ -19,6 +19,18 @@ from .safety.killswitch import read_kill, request_kill
 
 UI_DIR = Path(__file__).resolve().parent.parent / "ui"
 RUN_ID = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
+# A night writes to its trace at least every few minutes (each agent call is
+# traced). A run still marked running with a trace this quiet was killed from
+# outside (Ctrl-C, closed laptop, crash) and will never finish.
+STALE_S = 15 * 60
+
+
+def live_status(run_dir: Path, status: str) -> str:
+    if status != "running":
+        return status
+    trace = run_dir / "trace.jsonl"
+    last = trace.stat().st_mtime if trace.exists() else (run_dir / "state.json").stat().st_mtime
+    return "interrupted" if time.time() - last > STALE_S else status
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json", ".png": "image/png"}
 
@@ -65,7 +77,7 @@ def make_handler(s: Settings, port: int):
                     f = d / "state.json"
                     if f.exists():
                         st = json.loads(f.read_text(encoding="utf-8"))
-                        runs.append({"id": d.name, "status": st["status"], "goal": st["goal"], "mode": st["mode"],
+                        runs.append({"id": d.name, "status": live_status(d, st["status"]), "goal": st["goal"], "mode": st["mode"],
                                      "n": len(st["hypotheses"]), "inr": st["cost"]["metered_inr"]})
                 return self._json(runs)
             if path == "/api/status":
@@ -80,7 +92,9 @@ def make_handler(s: Settings, port: int):
                     return self._send(200, f.read_bytes() if f.exists() else b"", "text/markdown; charset=utf-8")
                 if m.group(2) == "/events":
                     return self._sse(d / "trace.jsonl")
-                return self._send(200, (d / "state.json").read_bytes())
+                st = json.loads((d / "state.json").read_text(encoding="utf-8"))
+                st["status"] = live_status(d, st["status"])
+                return self._json(st)
             self._json({"error": "not found"}, 404)
 
         def _static(self, rel: str):

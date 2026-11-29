@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 import secrets
 import time
 from dataclasses import dataclass, field
@@ -41,6 +42,24 @@ STRATEGIES = [
     "contrarian: assume one widely held assumption in the evidence is wrong and follow the consequences",
 ]
 DUP_THRESHOLD = {"hash": 0.72, "ollama": 0.92, "fastembed": 0.92}
+# Two generators often return the same idea reworded ("Sinkhorn-normalized router
+# logits as a loss-free balancer" twice); the hash embedder misses some of these.
+TITLE_DUP = 0.7
+_TITLE_STOP = frozenset("a an the of for to in on with without via as by and or is are from that this using at into than its their cheap".split())
+
+
+def title_words(title: str) -> frozenset[str]:
+    out = set()
+    for w in re.findall(r"[a-z0-9]+", title.lower()):
+        if w in _TITLE_STOP:
+            continue
+        out.add(re.sub(r"(ing|ers|er|ed|s)$", "", w) if len(w) > 5 else w)
+    return frozenset(out)
+
+
+def title_overlap(a: str, b: str) -> float:
+    A, B = title_words(a), title_words(b)
+    return len(A & B) / len(A | B) if A and B else 0.0
 
 
 @dataclass
@@ -54,6 +73,7 @@ class RunConfig:
     evidence_k: int = 24
     arxiv_max: int = 12
     seed: str = ""
+    title_dedupe: bool = True  # recordings made before this existed replay without it
 
     def inputs(self) -> dict:
         return {
@@ -65,6 +85,7 @@ class RunConfig:
             "top_k": self.top_k,
             "evidence_k": self.evidence_k,
             "arxiv_max": self.arxiv_max,
+            "title_dedupe": self.title_dedupe,
         }
 
 
@@ -83,7 +104,8 @@ class Night:
             cfg = RunConfig(goal=Trusted(inp["goal"]), queries=[Trusted(q) for q in inp["queries"]],
                             reading_list=[cpath.parent / Trusted(n) for n in m.get("reading_list_files", [])],
                             rounds=inp["rounds"], per_batch=inp["per_batch"], top_k=inp["top_k"],
-                            evidence_k=inp["evidence_k"], arxiv_max=inp["arxiv_max"], seed=m["seed"])
+                            evidence_k=inp["evidence_k"], arxiv_max=inp["arxiv_max"], seed=m["seed"],
+                            title_dedupe=inp.get("title_dedupe", False))
             self.vetoes = m.get("vetoes", [])
             self.embedder_kind = m.get("embedder", "hash")
         else:
@@ -336,10 +358,12 @@ class Night:
                 if other.hid == h.hid or other.status not in ("active",) or other.hid > h.hid:
                     continue
                 sim = self._sim.get(frozenset((h.hid, other.hid)), 0)
-                if sim >= thr:
+                tsim = title_overlap(h.title, other.title) if self.cfg.title_dedupe else 0.0
+                if sim >= thr or tsim >= TITLE_DUP:
                     h.status, h.dup_of = "duplicate", other.hid
-                    h.killed_by = f"near-duplicate of {other.hid} (similarity {sim:.2f})"
-                    self.trace.emit("proximity.duplicate", hid=h.hid, of=other.hid, sim=sim)
+                    h.killed_by = (f"near-duplicate of {other.hid} (similarity {sim:.2f})" if sim >= thr
+                                   else f"near-duplicate of {other.hid} (same title words, overlap {tsim:.2f})")
+                    self.trace.emit("proximity.duplicate", hid=h.hid, of=other.hid, sim=sim, title_overlap=round(tsim, 3))
                     break
 
     # ------------------------------------------------------------- reflect
