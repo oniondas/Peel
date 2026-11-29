@@ -71,6 +71,7 @@ Embeddings (`ONION_EMBEDDER`): `hash` (no model, default), `ollama`
 - **Semantic Scholar**: shared unauthenticated pool, frequent 429s; set `S2_API_KEY` for a higher limit. One failure switches the night to arXiv-only, and the brief says so.
 - **Gemini free tier**: low per-minute and per-day caps; Google may use free-tier prompts to improve its products, so don't send confidential goals there.
 - **OpenRouter `:free` models**: small daily caps; the upstream provider's logging policy applies.
+  Accounts with no credits get about 50 free requests a day; a night uses 13-15 when only generation runs there. Free models change often, so Peel sends a fallback chain (`ONION_OPENROUTER_MODEL` accepts a comma-separated list) and turns reasoning off so answers aren't empty.
 - **Anthropic API**: metered per token, rate limits by usage tier; automated use is fine under the commercial terms.
 - **Claude Code / Codex CLIs**: licensed for your own use on your own subscription. Running them unattended overnight is personal automation; don't share the account or resell the output. Plans have rolling usage windows; heavy nights can hit them, and Peel backs off and records the retries in the trace.
 - **Ollama**: local; the only limit is your hardware.

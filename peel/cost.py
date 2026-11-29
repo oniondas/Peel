@@ -67,6 +67,11 @@ class CostMeter:
         if billing != "metered":
             return
         pin, pout = price_for(model)
+        if (pin, pout) == (0.0, 0.0):
+            raise BudgetExceeded(
+                f"no price known for metered model {model}; add it to PRICES in peel/cost.py "
+                f"or use a :free model, so the ₹{self.cap_inr:.0f} cap can be enforced"
+            )
         est = (prompt_chars / 4 * pin + max_tokens * pout) / 1e6
         if (self.metered_usd + est) * self.usd_inr > self.cap_inr:
             raise BudgetExceeded(

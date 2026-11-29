@@ -17,6 +17,29 @@ CHEAP_ROLES = frozenset({"generate", "evolve", "killtest"})
 ALL_ROLES = STRONG_ROLES | CHEAP_ROLES
 
 
+# Accepted spellings for API keys, matched case-insensitively. Hosted
+# environments often store keys under their own names (Claude_api_key,
+# Openrouter_api_key); the first non-empty alias fills the canonical name.
+KEY_ALIASES: dict[str, tuple[str, ...]] = {
+    "ANTHROPIC_API_KEY": ("ANTHROPIC_API_KEY", "CLAUDE_API_KEY"),
+    "OPENROUTER_API_KEY": ("OPENROUTER_API_KEY", "OPENROUTER_KEY"),
+    "GEMINI_API_KEY": ("GEMINI_API_KEY",),
+}
+
+
+def resolve_key_aliases(*sources: dict[str, str]) -> dict[str, str]:
+    """Canonical key name -> value, from the first source and alias that has one."""
+    out: dict[str, str] = {}
+    for canon, aliases in KEY_ALIASES.items():
+        for src in sources:
+            upper = {k.upper(): v for k, v in src.items() if v}
+            hit = next((upper[a] for a in aliases if a in upper), "")
+            if hit:
+                out[canon] = hit
+                break
+    return out
+
+
 def load_dotenv(path: Path) -> dict[str, str]:
     """Tiny .env parser: KEY=VALUE lines, # comments, no interpolation."""
     out: dict[str, str] = {}
@@ -86,8 +109,10 @@ class Settings:
     @classmethod
     def load(cls, root: Path | str = ".", overrides: dict[str, str] | None = None) -> "Settings":
         root = Path(root).resolve()
-        env = load_dotenv(root / ".env")
+        dotenv = load_dotenv(root / ".env")
+        env = dict(dotenv)
         env.update({k: v for k, v in os.environ.items() if k.startswith(("ONION_", "OLLAMA_", "GEMINI_", "OPENROUTER_", "ANTHROPIC_API_KEY", "S2_"))})
+        env.update(resolve_key_aliases(overrides or {}, dict(os.environ), dotenv))
         if overrides:
             env.update(overrides)
         s = cls(

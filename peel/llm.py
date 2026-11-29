@@ -28,14 +28,25 @@ from .trace import Tracer
 CONCURRENCY = {"ollama": 1, "claude-cli": 3, "codex-cli": 2, "gemini": 2, "openrouter": 2, "anthropic": 4, "replay": 8}
 
 
+# OpenRouter's free roster changes often (llama-3.3-70b:free was withdrawn).
+# A comma-separated list is sent as OpenRouter's `models` fallback chain, so
+# one model being rate-limited or retired doesn't stop the night.
+OPENROUTER_FREE_DEFAULT = ",".join([
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "baidu/ernie-5.5-flash-preview:free",
+])
+
+
 def default_model(settings: Settings, provider: str, role: str) -> str:
     strong = role in ("reflect", "debate", "metareview", "already_done")
     g = settings.get
     return {
         "ollama": g("ONION_OLLAMA_MODEL", "qwen2.5:7b-instruct"),
         "gemini": g("ONION_GEMINI_MODEL", "gemini-2.5-flash"),
-        "openrouter": g("ONION_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
-        "anthropic": g("ONION_ANTHROPIC_MODEL", "claude-opus-5-5"),
+        "openrouter": g("ONION_OPENROUTER_MODEL", OPENROUTER_FREE_DEFAULT),
+        # Haiku by default: one Opus call can use most of the ₹5 nightly cap.
+        "anthropic": (g("ONION_ANTHROPIC_STRONG_MODEL") or g("ONION_ANTHROPIC_MODEL", "claude-haiku-5-5")) if strong else g("ONION_ANTHROPIC_MODEL", "claude-haiku-5-5"),
         "claude-cli": g("ONION_CLAUDE_CLI_STRONG_MODEL", "claude-sonnet-5-5") if strong else g("ONION_CLAUDE_CLI_MODEL", "claude-haiku-5-5"),
         "codex-cli": g("ONION_CODEX_CLI_MODEL", ""),
     }.get(provider, "")
@@ -49,7 +60,8 @@ def make_provider(name: str, model: str, settings: Settings, client: httpx.Async
     if name == "gemini":
         return http.GeminiProvider(model, client, settings.get("GEMINI_API_KEY"), on_retry)
     if name == "openrouter":
-        return http.OpenRouterProvider(model, client, settings.get("OPENROUTER_API_KEY"), on_retry)
+        return http.OpenRouterProvider(model, client, settings.get("OPENROUTER_API_KEY"), on_retry,
+                                       reasoning=settings.get("ONION_OPENROUTER_REASONING", "off").lower() in ("on", "1", "true"))
     if name == "anthropic":
         return http.AnthropicProvider(model, client, settings.get("ANTHROPIC_API_KEY"), on_retry)
     if name == "claude-cli":
@@ -182,13 +194,15 @@ class Gateway:
                 self.meter.add(resp.provider, resp.model, "cache", resp.input_tokens, resp.output_tokens, notional_usd=0.0)
             else:
                 prov = self._provider(route["provider"], route["model"])
-                self.meter.preflight(prov.billing, prov.model, len(req.system) + len(req.prompt), max_tokens)
+                self.meter.preflight(prov.billing, prov.model, len(req.system) + len(req.prompt),
+                                     max_tokens + getattr(prov, "extra_tokens", 0))
                 async with self._sem(route["provider"]):
                     self.kill.check()
                     resp = await with_backoff(lambda: prov.complete(req), on_retry=self._on_retry)
                 source = "live"
                 self.meter.add(resp.provider, resp.model, resp.billing, resp.input_tokens, resp.output_tokens, resp.notional_usd)
-                self.cache.put(key, "llm", resp.to_record())
+                if resp.text.strip():  # never cache an empty answer; a rerun should ask again
+                    self.cache.put(key, "llm", resp.to_record())
             self.cassette.record("llm", key_req, resp.to_record())
         try:
             self.canaries.check(resp.text, f"llm:{role}")
