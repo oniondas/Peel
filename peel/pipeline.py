@@ -38,6 +38,16 @@ STRATEGIES = [
 ]
 DUP_THRESHOLD = {"hash": 0.72, "ollama": 0.92, "fastembed": 0.92}
 
+# Output-token caps per call. v1 caps cut current models off mid-JSON (docs/benchmarks: 59% of
+# kill-tests, 39% of six-card critic batches). Cassettes recorded with v1 caps keep replaying
+# with them, because the cap is part of each request's cassette key.
+CAPS = {
+    "v1": {"generate": 2500, "evolve": 1800, "reflect": 2000, "debate": 1800, "compare": 900,
+           "metareview": 1200, "already_done": 500, "killtest": 900},
+    "v2": {"generate": 4000, "evolve": 3000, "reflect": (800, 600), "debate": 2500, "compare": 1500,
+           "metareview": 2000, "already_done": 1000, "killtest": 2000},
+}
+
 
 @dataclass
 class RunConfig:
@@ -88,6 +98,7 @@ class Night:
             self.vetoes = veto_store.load(settings.vetoes_file)
             self.embedder_kind = settings.embedder
         self.cfg = cfg
+        self.caps_version = self.cassette.meta.get("caps", "v1") if mode == "replay" else "v2"
         self.enforce_lease = enforce_lease and mode != "replay"
         self.run_id = run_dir.name
         REGISTRY.clear()
@@ -138,6 +149,10 @@ class Night:
         self.trace.emit("step", name=name, **kw)
         self.flush()
 
+    def cap(self, call: str, n: int = 1) -> int:
+        c = CAPS[self.caps_version][call]
+        return c[0] + c[1] * n if isinstance(c, tuple) else c
+
     def new_id(self) -> str:
         self._n += 1
         return f"h{self._n:02d}"
@@ -150,7 +165,7 @@ class Night:
         self.trace.emit("run.start", mode=self.mode, goal=self.cfg.goal, routing=self.gw.routing,
                         seed=self.cfg.seed, vetoes=len(self.vetoes), embedder=self.embedder_kind)
         if self.mode == "record":
-            self.cassette.write_meta(seed=self.cfg.seed, inputs=self.cfg.inputs(), routing=self.gw.routing,
+            self.cassette.write_meta(caps=self.caps_version, seed=self.cfg.seed, inputs=self.cfg.inputs(), routing=self.gw.routing,
                                      vetoes=self.vetoes, embedder=self.embedder_kind,
                                      reading_list_files=[p.name for p in self.cfg.reading_list],
                                      recorded_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
@@ -240,7 +255,7 @@ class Night:
         jobs = [
             self.gw.ask_json("generate", prompts.SYSTEM["generate"],
                              prompts.generate(self.cfg.goal, evidence, s, self.cfg.per_batch, self._veto_lines(), self.feedback),
-                             step="generate", max_tokens=2500, temperature=0.9)
+                             step="generate", max_tokens=self.cap("generate"), temperature=0.9)
             for s in STRATEGIES
         ]
         out = []
@@ -268,7 +283,7 @@ class Night:
         jobs = [
             self.gw.ask_json("evolve", prompts.SYSTEM["evolve"],
                              prompts.evolve(self.cfg.goal, op, [h.card() + self._review_digest(h) for h in hs], evidence, self.feedback),
-                             step=f"evolve:{op}", max_tokens=1800, temperature=0.8)
+                             step=f"evolve:{op}", max_tokens=self.cap("evolve"), temperature=0.8)
             for op, hs in plan
         ]
         out = []
@@ -335,9 +350,13 @@ class Night:
         cards = [(h.hid, h.card()) for h in hs]
         critics = list(prompts.CRITICS)
         async def critic_says(c: str) -> list[tuple[str, Review]]:
+            # ~450 output tokens per review; a fixed 2000 cut six-card batches off mid-JSON, and the
+            # truncated reply parsed as a single review object, so the critic silently reviewed nothing
             res = await self.gw.ask_json("reflect", prompts.SYSTEM["reflect"], prompts.review(self.cfg.goal, c, cards),
-                                         step=f"reflect:{c}", max_tokens=2000, temperature=0.3)
+                                         step=f"reflect:{c}", max_tokens=self.cap("reflect", len(cards)), temperature=0.3)
             out = self._parse_reviews(c, res)
+            if not out:
+                raise ValueError(f"{c} critic returned no usable reviews")
             # spoken the moment this critic answers; applied below in a fixed order so live and replay agree
             self.trace.emit("say.review", critic=c, round=self._round, reviews=[
                 {"hid": hid, "title": self.hyps[hid].title, "verdict": rv.verdict, "scores": rv.scores,
@@ -404,7 +423,7 @@ class Night:
             res = await self.gw.ask_json(
                 "debate", prompts.SYSTEM["debate"],
                 prompts.compare(self.cfg.goal, h1.card(), h2.card(), rev(h1), rev(h2), mode == "debate"),
-                step=f"match:{mid}", max_tokens=1800 if mode == "debate" else 900, temperature=0.2)
+                step=f"match:{mid}", max_tokens=self.cap(mode), temperature=0.2)
             res = res if isinstance(res, dict) else {}
             better = 2 if str(res.get("better", 1)).strip() == "2" else 1
             self.trace.emit("say.judge", mid=mid, round=r, mode=mode, first=first, second=second,
@@ -449,9 +468,11 @@ class Night:
         try:
             res = await self.gw.ask_json("metareview", prompts.SYSTEM["metareview"],
                                          prompts.metareview(self.cfg.goal, reviews or "none", ms or "none"),
-                                         step=f"metareview:{r}", max_tokens=1200, temperature=0.3)
-        except (ValueError, KeyError) as e:
-            self.notes.append(f"Meta-review for round {r} failed ({type(e).__name__}).")
+                                         step=f"metareview:{r}", max_tokens=self.cap("metareview"), temperature=0.3)
+        except (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError):
+            raise
+        except Exception as e:  # a provider error here used to end the whole night
+            self.notes.append(f"Meta-review for round {r} failed ({type(e).__name__}); next round runs without it.")
             return
         res = res if isinstance(res, dict) else {}
         self.meta_rounds.append({"round": r, **res})
@@ -482,7 +503,7 @@ class Night:
             sim, p = sims[0]
             res = await self.gw.ask_json("already_done", prompts.SYSTEM["already_done"],
                                          prompts.already_done(h.card(show_struck=False), p.pid, p.title, p.abstract),
-                                         step=f"already_done:{h.hid}", max_tokens=500, temperature=0.0)
+                                         step=f"already_done:{h.hid}", max_tokens=self.cap("already_done"), temperature=0.0)
             return h, sim, p, res
 
         for item in await asyncio.gather(*(check(h, v) for h, v in zip(cands, hvecs)), return_exceptions=True):
@@ -513,7 +534,7 @@ class Night:
             return
         self.step("killtest", n=len(top))
         jobs = [self.gw.ask_json("killtest", prompts.SYSTEM["killtest"], prompts.killtest(self.cfg.goal, h.card(show_struck=False)),
-                                 step=f"killtest:{h.hid}", max_tokens=900, temperature=0.4) for h in top]
+                                 step=f"killtest:{h.hid}", max_tokens=self.cap("killtest"), temperature=0.4) for h in top]
         for h, res in zip(top, await asyncio.gather(*jobs, return_exceptions=True)):
             if isinstance(res, BaseException):
                 if isinstance(res, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):

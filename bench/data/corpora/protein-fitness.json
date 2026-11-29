@@ -1,0 +1,335 @@
+{
+ "topic": {
+  "slug": "protein-fitness",
+  "field": "Computational biology",
+  "goal": "Improve how well protein fitness predictors generalise to mutations far from the training data",
+  "query": "abs:protein AND abs:fitness AND abs:prediction"
+ },
+ "fetched": "2026-11-29",
+ "papers": [
+  {
+   "pid": "arXiv:2504.16886",
+   "title": "Exploring zero-shot structure-based protein fitness prediction",
+   "abstract": "The ability to make zero-shot predictions about the fitness consequences of protein sequence changes with pre-trained machine learning models enables many practical applications. Such models can be applied for downstream tasks like genetic variant interpretation and protein engineering without additional labeled data. The advent of capable protein structure prediction tools has led to the availability of orders of magnitude more precomputed predicted structures, giving rise to powerful structure-based fitness prediction models. Through our experiments, we assess several modeling choices for structure-based models and their effects on downstream fitness prediction. Zero-shot fitness prediction models can struggle to assess the fitness landscape within disordered regions of proteins, those that lack a fixed 3D structure. We confirm the importance of matching protein structures to fitness assays and find that predicted structures for disordered regions can be misleading and affect predictive performance. Lastly, we evaluate an additional structure-based model on the ProteinGym substitution benchmark and show that simple multi-modal ensembles are strong baselines.",
+   "authors": [
+    "Arnav Sharma",
+    "Anthony Gitter"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2504.16886",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2410.08355",
+   "title": "Metalic: Meta-Learning In-Context with Protein Language Models",
+   "abstract": "Predicting the biophysical and functional properties of proteins is essential for in silico protein design. Machine learning has emerged as a promising technique for such prediction tasks. However, the relative scarcity of in vitro annotations means that these models often have little, or no, specific data on the desired fitness prediction task. As a result of limited data, protein language models (PLMs) are typically trained on general protein sequence modeling tasks, and then fine-tuned, or applied zero-shot, to protein fitness prediction. When no task data is available, the models make strong assumptions about the correlation between the protein sequence likelihood and fitness scores. In contrast, we propose meta-learning over a distribution of standard fitness prediction tasks, and demonstrate positive transfer to unseen fitness prediction tasks. Our method, called Metalic (Meta-Learning In-Context), uses in-context learning and fine-tuning, when data is available, to adapt to new tasks. Crucially, fine-tuning enables considerable generalization, even though it is not accounted for during meta-training. Our fine-tuned models achieve strong results with 18 times fewer parameters than state-of-the-art models. Moreover, our method sets a new state-of-the-art in low-data settings on ProteinGym, an established fitness-prediction benchmark. Due to data scarcity, we believe meta-learning will play a pivotal role in advancing protein engineering.",
+   "authors": [
+    "Jacob Beck",
+    "Shikha Surana",
+    "Manus McAuliffe",
+    "Oliver Bent",
+    "Thomas D. Barrett",
+    "Juan Jose Garau Luis",
+    "Paul Duckworth"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2410.08355",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2608.25548",
+   "title": "Interpreting Protein Language Model Embeddings via Orthogonal Projection for Protein Fitness Prediction",
+   "abstract": "Recently, there has been a growing adoption of protein language models (PLMs) in biomedical science. Their embeddings provide a rich numerical representation of protein sequences which achieve state-of-the-art performance on several downstream tasks including protein fitness prediction. However, PLM embeddings are not directly interpretable and, thereby, it remains unclear what features they encode. To gain insight into which biochemical properties of the protein are driving the prediction, we leverage an orthogonal projection technique that removes linear effects of known tabular features from embeddings and extend it to high-order and interaction effects. In this way, we remove the effects of interpretable biochemical features from PLM embeddings. In an ablation study, we show that this leads to a decrease in performance for a downstream classifier trained only on the embeddings to predict protein fitness. In an additional evaluation, we find that these biochemical features explain a substantial part of the variance in the predictions of this classifier. Hence, we can show that PLM embeddings encode patterns correlated with biochemical properties and quantify their contribution to predicting protein fitness. This computationally efficient approach is not limited to the features or embeddings considered here and is readily transferable to problem settings beyond protein fitness prediction.",
+   "authors": [
+    "Paulo Yanez Sarmiento",
+    "Pia Francesca Rissom",
+    "Manuel Pfeuffer",
+    "Marco Simnacher",
+    "Jordan F. Safer",
+    "Sumaiya Iqbal",
+    "Henrike O. Heyne",
+    "Nadja Klein",
+    "Bernhard Y. Renard"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2608.25548",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2301.00004",
+   "title": "SESNet: sequence-structure feature-integrated deep learning method for data-efficient protein engineering",
+   "abstract": "Deep learning has been widely used for protein engineering. However, it is limited by the lack of sufficient experimental data to train an accurate model for predicting the functional fitness of high-order mutants. Here, we develop SESNet, a supervised deep-learning model to predict the fitness for protein mutants by leveraging both sequence and structure information, and exploiting attention mechanism. Our model integrates local evolutionary context from homologous sequences, the global evolutionary context encoding rich semantic from the universal protein sequence space and the structure information accounting for the microenvironment around each residue in a protein. We show that SESNet outperforms state-of-the-art models for predicting the sequence-function relationship on 26 deep mutational scanning datasets. More importantly, we propose a data augmentation strategy by leveraging the data from unsupervised models to pre-train our model. After that, our model can achieve strikingly high accuracy in prediction of the fitness of protein mutants, especially for the higher order variants (> 4 mutation sites), when finetuned by using only a small number of experimental mutation data (<50). The strategy proposed is of great practical value as the required experimental effort, i.e., producing a few tens of experimental mutation data on a given protein, is generally affordable by an ordinary biochemical group and can be applied on almost any protein.",
+   "authors": [
+    "Mingchen Li",
+    "Liqi Kang",
+    "Yi Xiong",
+    "Yu Guang Wang",
+    "Guisheng Fan",
+    "Pan Tan",
+    "Liang Hong"
+   ],
+   "year": 2022,
+   "url": "https://arxiv.org/abs/2301.00004",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2508.18567",
+   "title": "Sparse Autoencoders for Low-$N$ Protein Function Prediction and Design",
+   "abstract": "Predicting protein function from amino acid sequence remains a central challenge in data-scarce (low-$N$) regimes, limiting machine learning-guided protein design when only small amounts of assay-labeled sequence-function data are available. Protein language models (pLMs) have advanced the field by providing evolutionary-informed embeddings and sparse autoencoders (SAEs) have enabled decomposition of these embeddings into interpretable latent variables that capture structural and functional features. However, the effectiveness of SAEs for low-$N$ function prediction and protein design has not been systematically studied. Herein, we evaluate SAEs trained on fine-tuned ESM2 embeddings across diverse fitness extrapolation and protein engineering tasks. We show that SAEs, with as few as 24 sequences, consistently outperform or compete with their ESM2 baselines in fitness prediction, indicating that their sparse latent space encodes compact and biologically meaningful representations that generalize more effectively from limited data. Moreover, steering predictive latents exploits biological motifs in pLM representations, yielding top-fitness variants in 83% of cases compared to designing with ESM2 alone.",
+   "authors": [
+    "Darin Tsui",
+    "Kunal Talreja",
+    "Amirali Aghazadeh"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2508.18567",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:1809.04334",
+   "title": "Blind prediction of protein B-factor and flexibility",
+   "abstract": "Debye-Waller factor, a measure of X-ray attenuation, can be experimentally observed in protein X-ray crystallography. Previous theoretical models have made strong inroads in the analysis of B-factors by linearly fitting protein B-factors from experimental data. However, the blind prediction of B-factors for unknown proteins is an unsolved problem. This work integrates machine learning and advanced graph theory, namely, multiscale weighted colored graphs (MWCGs), to blindly predict B-factors of unknown proteins. MWCGs are local features that measure the intrinsic flexibility due to a protein structure. Global features that connect the B-factors of different proteins, e.g., the resolution of X-ray crystallography, are introduced to enable the cross-protein B-factor predictions. Several machine learning approaches, including ensemble methods and deep learning, are considered in the present work. The proposed method is validated with hundreds of thousands of experimental B-factors. Extensive numerical results indicate that the blind B-factor predictions obtained from the present method are more accurate than the least squares fittings using traditional methods.",
+   "authors": [
+    "David Bramer",
+    "Guo-Wei Wei"
+   ],
+   "year": 2018,
+   "url": "https://arxiv.org/abs/1809.04334",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:1812.04162",
+   "title": "Influence of Multiple Sequence Alignment Depth on Potts Statistical Models of Protein Covariation",
+   "abstract": "Potts statistical models have become a popular and promising way to analyze mutational covariation in protein Multiple Sequence Alignments (MSAs) in order to understand protein structure, function and fitness. But the statistical limitations of these models, which can have millions of parameters and are fit to MSAs of only thousands or hundreds of effective sequences using a procedure known as inverse Ising inference, are incompletely understood. In this work we predict how model quality degrades as a function of the number of sequences $N$, sequence length $L$, amino-acid alphabet size $q$, and the degree of conservation of the MSA, in different applications of the Potts models: In \"fitness\" predictions of individual protein sequences, in predictions of the effects of single-point mutations, in \"double mutant cycle\" predictions of epistasis, and in 3-d contact prediction in protein structure. We show how as MSA depth $N$ decreases an \"overfitting\" effect occurs such that sequences in the training MSA have overestimated fitness, and we predict the magnitude of this effect and discuss how regularization can help correct for it, use a regularization procedure motivated by statistical analysis of the effects of finite sampling. We find that as $N$ decreases the quality of point-mutation effect predictions degrade least, fitness and epistasis predictions degrade more rapidly, and contact predictions are most affected. However, overfitting becomes negligible for MSA depths of more than a few thousand effective sequences, as often used in practice, and regularization becomes less necessary. We discuss the implications of these results for users of Potts covariation analysis.",
+   "authors": [
+    "Allan Haldane",
+    "Ronald M. Levy"
+   ],
+   "year": 2018,
+   "url": "https://arxiv.org/abs/1812.04162",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2408.11952",
+   "title": "Protein overabundance is driven by growth robustness",
+   "abstract": "Protein expression levels optimize cell fitness: Too low an expression level of essential proteins will slow growth by compromising essential processes; whereas overexpression slows growth by increasing the metabolic load. This trade-off naively predicts that cells maximize their fitness by sufficiency, expressing just enough of each essential protein for function. We test this prediction in the naturally-competent bacterium Acinetobacter baylyi by characterizing the proliferation dynamics of essential-gene knockouts at a single-cell scale (by imaging) as well as at a genome-wide scale (by TFNseq). In these experiments, cells proliferate for multiple generations as target protein levels are diluted from their endogenous levels. This approach facilitates a proteome-scale analysis of protein overabundance. As predicted by the Robustness-Load Trade-Off (RLTO) model, we find that roughly 70% of essential proteins are overabundant and that overabundance increases as the expression level decreases, the signature prediction of the model. These results reveal that robustness plays a fundamental role in determining the expression levels of essential genes and that overabundance is a key mechanism for ensuring robust growth.",
+   "authors": [
+    "H. James Choi",
+    "Teresa W. Lo",
+    "Kevin J. Cutler",
+    "Dean Huang",
+    "W. Ryan Will",
+    "Paul A. Wiggins"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2408.11952",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2308.03654",
+   "title": "FFF: Fragments-Guided Flexible Fitting for Building Complete Protein Structures",
+   "abstract": "Cryo-electron microscopy (cryo-EM) is a technique for reconstructing the 3-dimensional (3D) structure of biomolecules (especially large protein complexes and molecular assemblies). As the resolution increases to the near-atomic scale, building protein structures de novo from cryo-EM maps becomes possible. Recently, recognition-based de novo building methods have shown the potential to streamline this process. However, it cannot build a complete structure due to the low signal-to-noise ratio (SNR) problem. At the same time, AlphaFold has led to a great breakthrough in predicting protein structures. This has inspired us to combine fragment recognition and structure prediction methods to build a complete structure. In this paper, we propose a new method named FFF that bridges protein structure prediction and protein structure recognition with flexible fitting. First, a multi-level recognition network is used to capture various structural features from the input 3D cryo-EM map. Next, protein structural fragments are generated using pseudo peptide vectors and a protein sequence alignment method based on these extracted features. Finally, a complete structural model is constructed using the predicted protein fragments via flexible fitting. Based on our benchmark tests, FFF outperforms the baseline methods for building complete protein structures.",
+   "authors": [
+    "Weijie Chen",
+    "Xinyan Wang",
+    "Yuhang Wang"
+   ],
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2308.03654",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2402.02004",
+   "title": "Enhancing the efficiency of protein language models with minimal wet-lab data through few-shot learning",
+   "abstract": "Accurately modeling the protein fitness landscapes holds great importance for protein engineering. Recently, due to their capacity and representation ability, pre-trained protein language models have achieved state-of-the-art performance in predicting protein fitness without experimental data. However, their predictions are limited in accuracy as well as interpretability. Furthermore, such deep learning models require abundant labeled training examples for performance improvements, posing a practical barrier. In this work, we introduce FSFP, a training strategy that can effectively optimize protein language models under extreme data scarcity. By combining the techniques of meta-transfer learning, learning to rank, and parameter-efficient fine-tuning, FSFP can significantly boost the performance of various protein language models using merely tens of labeled single-site mutants from the target protein. The experiments across 87 deep mutational scanning datasets underscore its superiority over both unsupervised and supervised approaches, revealing its potential in facilitating AI-guided protein design.",
+   "authors": [
+    "Ziyi Zhou",
+    "Liang Zhang",
+    "Yuanxi Yu",
+    "Mingchen Li",
+    "Liang Hong",
+    "Pan Tan"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2402.02004",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2411.12957",
+   "title": "Computational and Experimental Exploration of Protein Fitness Landscapes: Navigating Smooth and Rugged Terrains",
+   "abstract": "Proteins evolve through complex sequence spaces, with fitness landscapes serving as a conceptual framework that links sequence to function. Fitness landscapes can be smooth, where multiple similarly accessible evolutionary paths are available, or rugged, where the presence of multiple local fitness optima complicate evolution and prediction. Indeed, many proteins, especially those with complex functions or under multiple selection pressures, exist on rugged fitness landscapes. Here we discuss the theoretical framework that underpins our understanding of fitness landscapes, alongside recent work that has advanced our understanding - particularly the biophysical basis for smoothness versus ruggedness. Finally, we address the rapid advances that have been made in computational and experimental exploration and exploitation of fitness landscapes, and how these can identify efficient routes to protein optimization.",
+   "authors": [
+    "Mahakaran Sandhu",
+    "John Chen",
+    "Dana Matthews",
+    "Matthew A Spence",
+    "Sacha B Pulsford",
+    "Barnabas Gall",
+    "James Nichols",
+    "Nobuhiko Tokuriki",
+    "Colin J Jackson"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2411.12957",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2506.08954",
+   "title": "Protriever: End-to-End Differentiable Protein Homology Search for Fitness Prediction",
+   "abstract": "Retrieving homologous protein sequences is essential for a broad range of protein modeling tasks such as fitness prediction, protein design, structure modeling, and protein-protein interactions. Traditional workflows have relied on a two-step process: first retrieving homologs via Multiple Sequence Alignments (MSA), then training models on one or more of these alignments. However, MSA-based retrieval is computationally expensive, struggles with highly divergent sequences or complex insertions & deletions patterns, and operates independently of the downstream modeling objective. We introduce Protriever, an end-to-end differentiable framework that learns to retrieve relevant homologs while simultaneously training for the target task. When applied to protein fitness prediction, Protriever achieves state-of-the-art performance compared to sequence-based models that rely on MSA-based homolog retrieval, while being two orders of magnitude faster through efficient vector search. Protriever is both architecture- and task-agnostic, and can flexibly adapt to different retrieval strategies and protein databases at inference time -- offering a scalable alternative to alignment-centric approaches.",
+   "authors": [
+    "Ruben Weitzman",
+    "Peter M\u00f8rch Groth",
+    "Lood Van Niekerk",
+    "Aoi Otani",
+    "Yarin Gal",
+    "Debora Marks",
+    "Pascal Notin"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2506.08954",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2506.16921",
+   "title": "EHCube4P: Learning Epistatic Patterns Through Hypercube Graph Convolution Neural Network for Protein Fitness Function Estimation",
+   "abstract": "Understanding the relationship between protein sequences and their functions is fundamental to protein engineering, but this task is hindered by the combinatorially vast sequence space and the experimental noise inherent in fitness measurements. In this study, we present a novel framework that models the sequence landscape as a hypercube $H(k,2)$ and integrates wavelet-based signal denoising with a graph convolutional neural network (GCN) to predict protein fitness across rugged fitness landscapes. Using a dataset of 419 experimentally measured mutant sequences of the Tobacco 5-Epi-Aristolochene Synthase (TEAS) enzyme, we preprocess the fitness signals using a 1-D discrete wavelet transform with a Daubechies-3 basis to suppress experimental noise while preserving local epistatic patterns. Our model comprises two GCN layers, allowing for beyond pairwise aggregation, followed by a multi-layer perceptron (MLP). We show that our approach, EHCube4P, generalizes well across different enzyme activity datasets and effectively captures higher-order mutational interactions. Performance varies with the ruggedness of the fitness landscape, with smoother signals yielding higher test set $r^2$ scores. These results demonstrate that combining wavelet preprocessing with graph-based deep learning enhances the robustness and generalization of fitness prediction, particularly for sparse and noisy biological datasets. The approach provides a scalable and interpretable framework for protein fitness estimation applicable to a broad range of combinatorial biological systems.",
+   "authors": [
+    "Muhammad Daud",
+    "Philippe Charton",
+    "Cedric Damour",
+    "Jingbo Wang",
+    "Frederic Cadet"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2506.16921",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2205.15675",
+   "title": "Contrastive Representation Learning for 3D Protein Structures",
+   "abstract": "Learning from 3D protein structures has gained wide interest in protein modeling and structural bioinformatics. Unfortunately, the number of available structures is orders of magnitude lower than the training data sizes commonly used in computer vision and machine learning. Moreover, this number is reduced even further, when only annotated protein structures can be considered, making the training of existing models difficult and prone to over-fitting. To address this challenge, we introduce a new representation learning framework for 3D protein structures. Our framework uses unsupervised contrastive learning to learn meaningful representations of protein structures, making use of proteins from the Protein Data Bank. We show, how these representations can be used to solve a large variety of tasks, such as protein function prediction, protein fold classification, structural similarity prediction, and protein-ligand binding affinity prediction. Moreover, we show how fine-tuned networks, pre-trained with our algorithm, lead to significantly improved task performance, achieving new state-of-the-art results in many tasks.",
+   "authors": [
+    "Pedro Hermosilla",
+    "Timo Ropinski"
+   ],
+   "year": 2022,
+   "url": "https://arxiv.org/abs/2205.15675",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2404.02465",
+   "title": "DiffFit: Visually-Guided Differentiable Fitting of Molecule Structures to a Cryo-EM Map",
+   "abstract": "We introduce DiffFit, a differentiable algorithm for fitting protein atomistic structures into an experimental reconstructed Cryo-Electron Microscopy (cryo-EM) volume map. In structural biology, this process is necessary to semi-automatically composite large mesoscale models of complex protein assemblies and complete cellular structures that are based on measured cryo-EM data. The current approaches require manual fitting in three dimensions to start, resulting in approximately aligned structures followed by an automated fine-tuning of the alignment. The DiffFit approach enables domain scientists to fit new structures automatically and visualize the results for inspection and interactive revision. The fitting begins with differentiable three-dimensional (3D) rigid transformations of the protein atom coordinates followed by sampling the density values at the atom coordinates from the target cryo-EM volume. To ensure a meaningful correlation between the sampled densities and the protein structure, we proposed a novel loss function based on a multi-resolution volume-array approach and the exploitation of the negative space. This loss function serves as a critical metric for assessing the fitting quality, ensuring the fitting accuracy and an improved visualization of the results. We assessed the placement quality of DiffFit with several large, realistic datasets and found it to be superior to that of previous methods. We further evaluated our method in two use cases: automating the integration of known composite structures into larger protein complexes and facilitating the fitting of predicted protein domains into volume densities to aid researchers in identifying unknown proteins. We implemented our algorithm as an open-source plugin (github.com/nanovis/DiffFit) in ChimeraX, a leading visualization software in the field. All supplemental materials are available at osf.io/5tx4q.",
+   "authors": [
+    "Deng Luo",
+    "Zainab Alsuwaykit",
+    "Dawar Khan",
+    "Ond\u0159ej Strnad",
+    "Tobias Isenberg",
+    "Ivan Viola"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2404.02465",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2306.04899",
+   "title": "Multi-level Protein Representation Learning for Blind Mutational Effect Prediction",
+   "abstract": "Directed evolution plays an indispensable role in protein engineering that revises existing protein sequences to attain new or enhanced functions. Accurately predicting the effects of protein variants necessitates an in-depth understanding of protein structure and function. Although large self-supervised language models have demonstrated remarkable performance in zero-shot inference using only protein sequences, these models inherently do not interpret the spatial characteristics of protein structures, which are crucial for comprehending protein folding stability and internal molecular interactions. This paper introduces a novel pre-training framework that cascades sequential and geometric analyzers for protein primary and tertiary structures. It guides mutational directions toward desired traits by simulating natural selection on wild-type proteins and evaluates the effects of variants based on their fitness to perform the function. We assess the proposed approach using a public database and two new databases for a variety of variant effect prediction tasks, which encompass a diverse set of proteins and assays from different taxa. The prediction results achieve state-of-the-art performance over other zero-shot learning methods for both single-site mutations and deep mutations.",
+   "authors": [
+    "Yang Tan",
+    "Bingxin Zhou",
+    "Yuanhong Jiang",
+    "Yu Guang Wang",
+    "Liang Hong"
+   ],
+   "year": 2023,
+   "url": "https://arxiv.org/abs/2306.04899",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2205.05789",
+   "title": "RITA: a Study on Scaling Up Generative Protein Sequence Models",
+   "abstract": "In this work we introduce RITA: a suite of autoregressive generative models for protein sequences, with up to 1.2 billion parameters, trained on over 280 million protein sequences belonging to the UniRef-100 database. Such generative models hold the promise of greatly accelerating protein design. We conduct the first systematic study of how capabilities evolve with model size for autoregressive transformers in the protein domain: we evaluate RITA models in next amino acid prediction, zero-shot fitness, and enzyme function prediction, showing benefits from increased scale. We release the RITA models openly, to the benefit of the research community.",
+   "authors": [
+    "Daniel Hesslow",
+    "Niccol\u00f3 Zanichelli",
+    "Pascal Notin",
+    "Iacopo Poli",
+    "Debora Marks"
+   ],
+   "year": 2022,
+   "url": "https://arxiv.org/abs/2205.05789",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2202.03613",
+   "title": "Conformal Prediction Under Feedback Covariate Shift for Biomolecular Design",
+   "abstract": "Many applications of machine learning methods involve an iterative protocol in which data are collected, a model is trained, and then outputs of that model are used to choose what data to consider next. For example, one data-driven approach for designing proteins is to train a regression model to predict the fitness of protein sequences, then use it to propose new sequences believed to exhibit greater fitness than observed in the training data. Since validating designed sequences in the wet lab is typically costly, it is important to quantify the uncertainty in the model's predictions. This is challenging because of a characteristic type of distribution shift between the training and test data in the design setting -- one in which the training and test data are statistically dependent, as the latter is chosen based on the former. Consequently, the model's error on the test data -- that is, the designed sequences -- has an unknown and possibly complex relationship with its error on the training data. We introduce a method to quantify predictive uncertainty in such settings. We do so by constructing confidence sets for predictions that account for the dependence between the training and test data. The confidence sets we construct have finite-sample guarantees that hold for any prediction algorithm, even when a trained model chooses the test-time input distribution. As a motivating use case, we demonstrate with several real data sets how our method quantifies uncertainty for the predicted fitness of designed proteins, and can therefore be used to select design algorithms that achieve acceptable trade-offs between high predicted fitness and low predictive uncertainty.",
+   "authors": [
+    "Clara Fannjiang",
+    "Stephen Bates",
+    "Anastasios N. Angelopoulos",
+    "Jennifer Listgarten",
+    "Michael I. Jordan"
+   ],
+   "year": 2022,
+   "url": "https://arxiv.org/abs/2202.03613",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2501.18223",
+   "title": "Exploring Large Protein Language Models in Constrained Evaluation Scenarios within the FLIP Benchmark",
+   "abstract": "In this study, we expand upon the FLIP benchmark-designed for evaluating protein fitness prediction models in small, specialized prediction tasks-by assessing the performance of state-of-the-art large protein language models, including ESM-2 and SaProt on the FLIP dataset. Unlike larger, more diverse benchmarks such as ProteinGym, which cover a broad spectrum of tasks, FLIP focuses on constrained settings where data availability is limited. This makes it an ideal framework to evaluate model performance in scenarios with scarce task-specific data. We investigate whether recent advances in protein language models lead to significant improvements in such settings. Our findings provide valuable insights into the performance of large-scale models in specialized protein prediction tasks.",
+   "authors": [
+    "Manuel F. Mollon",
+    "Joaquin Gonzalez-Rodriguez",
+    "Alicia Lozano-Diez",
+    "Daniel Ramos",
+    "Doroteo T. Toledano"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2501.18223",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2412.01108",
+   "title": "Multi-Scale Representation Learning for Protein Fitness Prediction",
+   "abstract": "Designing novel functional proteins crucially depends on accurately modeling their fitness landscape. Given the limited availability of functional annotations from wet-lab experiments, previous methods have primarily relied on self-supervised models trained on vast, unlabeled protein sequence or structure datasets. While initial protein representation learning studies solely focused on either sequence or structural features, recent hybrid architectures have sought to merge these modalities to harness their respective strengths. However, these sequence-structure models have so far achieved only incremental improvements when compared to the leading sequence-only approaches, highlighting unresolved challenges effectively leveraging these modalities together. Moreover, the function of certain proteins is highly dependent on the granular aspects of their surface topology, which have been overlooked by prior models. To address these limitations, we introduce the Sequence-Structure-Surface Fitness (S3F) model - a novel multimodal representation learning framework that integrates protein features across several scales. Our approach combines sequence representations from a protein language model with Geometric Vector Perceptron networks encoding protein backbone and detailed surface topology. The proposed method achieves state-of-the-art fitness prediction on the ProteinGym benchmark encompassing 217 substitution deep mutational scanning assays, and provides insights into the determinants of protein function. Our code is at https://github.com/DeepGraphLearning/S3F.",
+   "authors": [
+    "Zuobai Zhang",
+    "Pascal Notin",
+    "Yining Huang",
+    "Aur\u00e9lie Lozano",
+    "Vijil Chenthamarakshan",
+    "Debora Marks",
+    "Payel Das",
+    "Jian Tang"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2412.01108",
+   "source": "arxiv",
+   "flags": []
+  }
+ ]
+}

@@ -1,0 +1,325 @@
+{
+ "topic": {
+  "slug": "battery-degradation",
+  "field": "Materials / energy",
+  "goal": "Predict lithium-ion battery degradation early from the first few charge cycles",
+  "query": "abs:battery AND abs:degradation AND abs:prediction"
+ },
+ "fetched": "2026-11-29",
+ "papers": [
+  {
+   "pid": "arXiv:2202.12416",
+   "title": "Microgrid Optimal Energy Scheduling Considering Neural Network based Battery Degradation",
+   "abstract": "Battery energy storage system (BESS) can effec-tively mitigate the uncertainty of variable renewable generation. Degradation is unpreventable and hard to model and predict for batteries such as the most popular Lithium-ion battery (LiB). In this paper, we propose a data driven method to predict the bat-tery degradation per a given scheduled battery operational pro-file. Particularly, a neural network based battery degradation (NNBD) model is proposed to quantify the battery degradation with inputs of major battery degradation factors. When incorpo-rating the proposed NNBD model into microgrid day-ahead scheduling (MDS), we can establish a battery degradation based MDS (BDMDS) model that can consider the equivalent battery degradation cost precisely with the proposed cycle based battery usage processing (CBUP) method for the NNBD model. Since the proposed NNBD model is highly non-linear and non-convex, BDMDS would be very hard to solve. To address this issue, a neural network and optimization decoupled heuristic (NNODH) algorithm is proposed in this paper to effectively solve this neural network embedded optimization problem. Simulation results demonstrate that the proposed NNODH algorithm is able to ob-tain the optimal solution with lowest total cost including normal operation cost and battery degradation cost.",
+   "authors": [
+    "Cunzhi Zhao",
+    "Xingpeng Li"
+   ],
+   "year": 2022,
+   "url": "https://arxiv.org/abs/2202.12416",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2410.23893",
+   "title": "DiffBatt: A Diffusion Model for Battery Degradation Prediction and Synthesis",
+   "abstract": "Battery degradation remains a critical challenge in the pursuit of green technologies and sustainable energy solutions. Despite significant research efforts, predicting battery capacity loss accurately remains a formidable task due to its complex nature, influenced by both aging and cycling behaviors. To address this challenge, we introduce a novel general-purpose model for battery degradation prediction and synthesis, DiffBatt. Leveraging an innovative combination of conditional and unconditional diffusion models with classifier-free guidance and transformer architecture, DiffBatt achieves high expressivity and scalability. DiffBatt operates as a probabilistic model to capture uncertainty in aging behaviors and a generative model to simulate battery degradation. The performance of the model excels in prediction tasks while also enabling the generation of synthetic degradation curves, facilitating enhanced model training by data augmentation. In the remaining useful life prediction task, DiffBatt provides accurate results with a mean RMSE of 196 cycles across all datasets, outperforming all other models and demonstrating superior generalizability. This work represents an important step towards developing foundational models for battery degradation.",
+   "authors": [
+    "Hamidreza Eivazi",
+    "Andr\u00e9 Hebenbrock",
+    "Raphael Ginster",
+    "Steffen Bl\u00f6meke",
+    "Stefan Wittek",
+    "Christoph Herrmann",
+    "Thomas S. Spengler",
+    "Thomas Turek",
+    "Andreas Rausch"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2410.23893",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2408.07624",
+   "title": "Battery GraphNets : Relational Learning for Lithium-ion Batteries(LiBs) Life Estimation",
+   "abstract": "Battery life estimation is critical for optimizing battery performance and guaranteeing minimal degradation for better efficiency and reliability of battery-powered systems. The existing methods to predict the Remaining Useful Life(RUL) of Lithium-ion Batteries (LiBs) neglect the relational dependencies of the battery parameters to model the nonlinear degradation trajectories. We present the Battery GraphNets framework that jointly learns to incorporate a discrete dependency graph structure between battery parameters to capture the complex interactions and the graph-learning algorithm to model the intrinsic battery degradation for RUL prognosis. The proposed method outperforms several popular methods by a significant margin on publicly available battery datasets and achieves SOTA performance. We report the ablation studies to support the efficacy of our approach.",
+   "authors": [
+    "Sakhinana Sagar Srinivas",
+    "Rajat Kumar Sarkar",
+    "Venkataramana Runkana"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2408.07624",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2202.06738",
+   "title": "Attention-based Deep Neural Networks for Battery Discharge Capacity Forecasting",
+   "abstract": "Battery discharge capacity forecasting is critically essential for the applications of lithium-ion batteries. The capacity degeneration can be treated as the memory of the initial battery state of charge from the data point of view. The streaming sensor data collected by battery management systems (BMS) reflect the usable battery capacity degradation rates under various operational working conditions. The battery capacity in different cycles can be measured with the temporal patterns extracted from the streaming sensor data based on the attention mechanism. The attention-based similarity regarding the first cycle can describe the battery capacity degradation in the following cycles. The deep degradation network (DDN) is developed with the attention mechanism to measure similarity and predict battery capacity. The DDN model can extract the degeneration-related temporal patterns from the streaming sensor data and perform the battery capacity prediction efficiently online in real-time. Based on the MIT-Stanford open-access battery aging dataset, the root-mean-square error of the capacity estimation is 1.3 mAh. The mean absolute percentage error of the proposed DDN model is 0.06{\\%}. The DDN model also performance well in the Oxford Battery Degradation Dataset with dynamic load profiles. Therefore, the high accuracy and strong robustness of the proposed algorithm are verified.",
+   "authors": [
+    "Yadong Zhang",
+    "Chenye Zou",
+    "Xin Chen"
+   ],
+   "year": 2022,
+   "url": "https://arxiv.org/abs/2202.06738",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2410.14347",
+   "title": "A Scientific Machine Learning Approach for Predicting and Forecasting Battery Degradation in Electric Vehicles",
+   "abstract": "Carbon emissions are rising at an alarming rate, posing a significant threat to global efforts to mitigate climate change. Electric vehicles have emerged as a promising solution, but their reliance on lithium-ion batteries introduces the critical challenge of battery degradation. Accurate prediction and forecasting of battery degradation over both short and long time spans are essential for optimizing performance, extending battery life, and ensuring effective long-term energy management. This directly influences the reliability, safety, and sustainability of EVs, supporting their widespread adoption and aligning with key UN SDGs. In this paper, we present a novel approach to the prediction and long-term forecasting of battery degradation using Scientific Machine Learning framework which integrates domain knowledge with neural networks, offering more interpretable and scientifically grounded solutions for both predicting short-term battery health and forecasting degradation over extended periods. This hybrid approach captures both known and unknown degradation dynamics, improving predictive accuracy while reducing data requirements. We incorporate ground-truth data to inform our models, ensuring that both the predictions and forecasts reflect practical conditions. The model achieved MSE of 9.90 with the UDE and 11.55 with the NeuralODE, in experimental data, a loss of 1.6986 with the UDE, and a MSE of 2.49 in the NeuralODE, demonstrating the enhanced precision of our approach. This integration of data-driven insights with SciML's strengths in interpretability and scalability allows for robust battery management. By enhancing battery longevity and minimizing waste, our approach contributes to the sustainability of energy systems and accelerates the global transition toward cleaner, more responsible energy solutions, aligning with the UN's SDG agenda.",
+   "authors": [
+    "Sharv Murgai",
+    "Hrishikesh Bhagwat",
+    "Raj Abhijit Dandekar",
+    "Rajat Dandekar",
+    "Sreedath Panat"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2410.14347",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2212.05515",
+   "title": "Reliability Study of Battery Lives: A Functional Degradation Analysis Approach",
+   "abstract": "Renewable energy is critical for combating climate change, whose first step is the storage of electricity generated from renewable energy sources. Li-ion batteries are a popular kind of storage units. Their continuous usage through charge-discharge cycles eventually leads to degradation. This can be visualized in plotting voltage discharge curves (VDCs) over discharge cycles. Studies of battery degradation have mostly concentrated on modeling degradation through one scalar measurement summarizing each VDC. Such simplification of curves can lead to inaccurate predictive models. Here we analyze the degradation of rechargeable Li-ion batteries from a NASA data set through modeling and predicting their full VDCs. With techniques from longitudinal and functional data analysis, we propose a new two-step predictive modeling procedure for functional responses residing on heterogeneous domains. We first predict the shapes and domain end points of VDCs using functional regression models. Then we integrate these predictions to perform a degradation analysis. Our approach is fully functional, allows the incorporation of usage information, produces predictions in a curve form, and thus provides flexibility in the assessment of battery degradation. Through extensive simulation studies and cross-validated data analysis, our approach demonstrates better prediction than the existing approach of modeling degradation directly with aggregated data.",
+   "authors": [
+    "Youngjin Cho",
+    "Quyen Do",
+    "Pang Du",
+    "Yili Hong"
+   ],
+   "year": 2022,
+   "url": "https://arxiv.org/abs/2212.05515",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2610.11567",
+   "title": "Sera: Semantic Representation Aggregation with Knowledge and LLM for Reliable and Interpretable Battery Health Forecasting",
+   "abstract": "Battery state of health (SoH) forecasting is important for battery management, but remains challenging due to nonlinear degradation and heterogeneity across batteries. Existing data-driven approaches primarily use temporal models to learn from numerical battery time series, and higher-level degradation characteristics are often not explicitly represented. These characteristics, however, can provide degradation guidance to support reliable forecasting and make the influence of degradation more interpretable. In this paper, we propose Sera, a semantic representation aggregation framework that complements temporal modelling with degradation semantics. Guided by battery domain expertise, Sera extracts degradation semantics from time series and constructs two complementary representations using rule-based knowledge and LLM-based interpretation. The representations are independently encoded and integrated with the representation learned by temporal models through gated aggregations. Experiments on the mainstream benchmark across multiple prediction horizons and different temporal models show that Sera consistently improves forecasting performance, achieving up to a 37.3% reduction in prediction error over the temporal baseline and enhanced generalizability. Counterfactual analysis examines how forecasts respond to changes in degradation semantics to assess interpretability. The results show that prediction responses are consistent with the meanings of key degradation descriptors across tested horizons. Together, these findings demonstrate that structured degradation semantics and effective aggregation can improve forecasting accuracy and support reliable and interpretable battery health forecasting for advanced battery management.",
+   "authors": [
+    "Jiawei Li",
+    "Fang Liu",
+    "Wei Zhang",
+    "Zuming Liu",
+    "Man-Fai Ng",
+    "Zhi Wei Seh"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2610.11567",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2008.01527",
+   "title": "Universal Battery Performance and Degradation Model for Electric Aircraft",
+   "abstract": "Development of Urban Air Mobility (UAM) concepts has been primarily focused on electric vertical takeoff and landing aircraft (eVTOLs), small aircraft which can land and takeoff vertically, and which are powered by rechargeable (typically lithium-ion) batteries. Design, analysis, and operation of eVTOLs requires fast and accurate prediction of Li-ion battery performance throughout the lifetime of the battery. eVTOL battery performance modeling must be particularly accurate at high discharge rates to ensure accurate simulation of the high power takeoff and landing portions of the flight. In this work, we generate a battery performance and thermal behavior dataset specific to eVTOL duty cycles. We use this dataset to develop a battery performance and degradation model (Cellfit) which employs physics-informed machine learning in the form of Universal Ordinary Differential Equations (U-ODE's) combined with an electrochemical cell model and degradation models which include solid electrolyte interphase (SEI) growth, lithium plating, and charge loss. We show that Cellfit with U-ODE's is better able to predict battery degradation than a mechanistic battery degradation model. We show that the improved accuracy of the degradation model improves the accuracy of the performance model. We believe that Cellfit will prove to be a valuable tool for eVTOL designers.",
+   "authors": [
+    "Alexander Bills",
+    "Shashank Sripad",
+    "William L. Fredericks",
+    "Matthew Guttenberg",
+    "Devin Charles",
+    "Evan Frank",
+    "Venkatasubramanian Viswanathan"
+   ],
+   "year": 2020,
+   "url": "https://arxiv.org/abs/2008.01527",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2411.05298",
+   "title": "Integrated Power and Thermal Management for Enhancing Energy Efficiency and Battery Life in Connected and Automated Electric Vehicles",
+   "abstract": "Effective power and thermal management are essential for ensuring battery efficiency, safety, and longevity in Connected and Automated Electric Vehicles (CAEVs). However, real-time implementation is challenging due to the multi-timescale dynamics and complex trade-offs between energy consumption, battery degradation, traffic efficiency, and thermal regulation. This paper proposes a novel integrated power and thermal management strategy based on the Multi-Horizon Model Predictive Control (MH-MPC) framework to enhance energy efficiency, optimize battery temperature, ensure traffic safety and efficiency, and reduce battery degradation for CAEVs. The proposed strategy is formulated with a focus on the aging term, allowing it to more effectively manage the trade-offs between energy consumption, battery degradation, and temperature regulation. Moreover, the proposed strategy leverages multi-horizon optimization to achieve substantial improvements, reducing computation time by 7.18%, cooling energy by 14.22%, traction energy by 8.26%, battery degradation loss by over 22%, and battery degradation inconsistency by 36.57% compared to the benchmark strategy. Furthermore, sensitivity analyses of key parameters, including weighting factors, sampling time, and prediction horizons, demonstrate the robustness of the strategy and underscore its potential for practical applications in extending battery lifespan while ensuring safety and efficiency.",
+   "authors": [
+    "Dongjun Li",
+    "Qiuhao Hu",
+    "Weiran Jiang",
+    "Haoxuan Dong",
+    "Ziyou Song"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2411.05298",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2611.03150",
+   "title": "FlowBatt: Flow Matching for Probabilistic Battery Degradation Prediction",
+   "abstract": "Battery degradation remains a central challenge in the development and broad application of sustainable energy technologies. Accurate degradation prediction is challenging, as battery aging emerges from complex and heterogeneous interactions among cycling behavior, operating conditions, and cell chemistry. Existing machine-learning approaches typically focus on deterministic end-of-life predictions or modeling degradation curves within fixed chemistry settings, leaving probabilistic state of health (SOH) trajectory modeling across heterogeneous chemistries underexplored. We introduce FlowBatt, a use-inspired conditional generative framework that adapts flow matching with a diffusion transformer (DiT) backbone to battery degradation trajectory modeling. FlowBatt models full SOH trajectories as probabilistic degradation processes conditioned on early-cycle capacity data. To strengthen this conditioning pathway, we use explainable AI analysis to diagnose and improve the encoder that maps early-cycle capacity matrices into conditioning vectors. We evaluate FlowBatt on five public benchmark settings spanning diverse chemistries and aging conditions, comparing it with supervised and diffusion-based trajectory models as well as established baselines for remaining useful life (RUL) prediction under shared data splits. FlowBatt achieves the best trajectory-wise SOH prediction performance on all five datasets, with errors below 2.5%, and delivers competitive RUL prediction performance. By generating multiple plausible trajectories, FlowBatt provides empirical prediction intervals for battery degradation modeling. These results indicate that flow-matching-based trajectory modeling is a promising framework for probabilistic battery health prediction.",
+   "authors": [
+    "Hamidreza Eivazi",
+    "Eslam Sharaawy",
+    "Stefan Wittek",
+    "Andr\u00e9 Hebenbrock",
+    "Raphael Ginster",
+    "Steffen Bl\u00f6meke"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2611.03150",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2410.16980",
+   "title": "Electrode SOC and SOH estimation with electrode-level ECMs",
+   "abstract": "Being able to predict battery internal states that are related to battery degradation is a key aspect to improve battery lifetime and performance, enhancing cleaner electric transportation and energy generation. However, most present battery management systems (BMSs) use equivalent-circuit models (ECMs) for state of charge (SOC) and state of health (SOH) estimation. These models are not able to predict these aging-related variables, and therefore, they cannot be used to limit battery degradation. In this paper, we propose a method for electrode-level SOC (eSOC) and electrode-level SOH (eSOH) estimation using an electrode-level ECM (eECM). The method can produce estimates of the states of lithiation (SOL) of both electrodes and update the eSOH parameters to maintain estimation accuracy through the lifetime of the battery. Furthermore, the eSOH parameter estimates are used to obtain degradation mode information, which could be used to improve state estimation, health diagnosis and prognosis. The method was validated in simulation and experimentally.",
+   "authors": [
+    "Iker Lopetegi",
+    "Sergio Fernandez",
+    "Gregory L. Plett",
+    "M. Scott Trimboli",
+    "Unai Iraola"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2410.16980",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2603.11978",
+   "title": "Robust Parametric Microgrid Dispatch Under Endogenous Uncertainty of Operation- and Temperature-Dependent Battery Degradation",
+   "abstract": "Batteries play a critical role in microgrid energy management by ensuring power balance, enhancing renewable utilization, and reducing operational costs. However, battery degradation poses a significant challenge, particularly under extreme temperatures. This paper investigates the optimal trade-off between battery degradation and operational costs in microgrid dispatch to find a robust cost-effective strategy from a full life-cycle perspective. A key challenge arises from the endogenous uncertainty (or decision-dependent uncertainty, DDU) of battery degradation: Dispatch decisions influence the probability distribution of battery degradation, while in turn degradation changes battery operation model and thus affects dispatch. In this paper, we first develop an XGBoost-based probabilistic degradation model trained on experimental data across varying temperature conditions. We then formulate a parametric model predictive control (MPC) framework for microgrid dispatch, where the weight parameters of the battery degradation penalty terms are tuned through long-term simulation of degradation and dispatch interactions. Case studies validate the effectiveness of the proposed approach.",
+   "authors": [
+    "Rui Xie",
+    "Jun Wang",
+    "Jiaxu Duan",
+    "Chao Ma",
+    "Yunhui Liu",
+    "Yue Chen"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2603.11978",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2607.13709",
+   "title": "Predicting BESS Degradation with Uncertainty Quantification: A Probabilistic Framework for Battery Energy Storage Systems",
+   "abstract": "Accurate and uncertainty-aware prediction of battery degradation is essential for the reliable operation and lifecycle management of energy storage systems, yet traditional deterministic models fail to capture the inherent uncertainty in degradation processes. This study introduces a framework for probabilistic battery state-of-health prediction. The framework leverages deep learning models to generate predictive distributions for capacity loss, conditioned on stress factors. Uncertainty is propagated through stochastic degradation trajectories, enabling robust predictions even under dynamic operating conditions. A key advancement is the framework's scalability to full-system data: by integrating cell-level predictions with system topology and real-world operational variability, it provides probabilistic estimates for entire battery energy storage systems. The approach is tested using multi-year field data from residential storage systems, demonstrating its ability to mimic system-level degradation behavior. The framework predicts SOH degradation with 95\\% prediction intervals that align well with remaining capacity measurements performed on the field system. This work bridges the gap between laboratory test derived battery cell aging models and full-system operational data evaluation for degradation estimation, offering a practical tool for data-driven asset management in modern energy systems.",
+   "authors": [
+    "Melina Graner",
+    "Holger Hesse",
+    "Andreas Jossen"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2607.13709",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2505.11047",
+   "title": "User-centric Vehicle-to-Grid Optimization with an Input Convex Neural Network-based Battery Degradation Model",
+   "abstract": "We propose a data-driven, user-centric vehicle-to-grid (V2G) methodology based on multi-objective optimization to balance battery degradation and V2G revenue according to EV user preference. Given the lack of accurate and generalizable battery degradation models, we leverage input convex neural networks (ICNNs) to develop a data-driven degradation model trained on extensive experimental datasets. This approach enables our model to capture nonconvex dependencies on battery temperature and time while maintaining convexity with respect to the charging rate. Such a partial convexity property ensures that the second stage of our methodology remains computationally efficient. In the second stage, we integrate our data-driven degradation model into a multi-objective optimization framework to generate an optimal smart charging profile for each EV. This profile effectively balances the trade-off between financial benefits from V2G participation and battery degradation, controlled by a hyperparameter reflecting the user prioritization of battery health. Numerical simulations show the high accuracy of the ICNN model in predicting battery degradation for unseen data. Finally, we present a trade-off curve illustrating financial benefits from V2G versus losses from battery health degradation based on user preferences and showcase smart charging strategies under realistic scenarios.",
+   "authors": [
+    "Arghya Mallick",
+    "Georgios Pantazis",
+    "Mohammad Khosravi",
+    "Peyman Mohajerin Esfahani",
+    "Sergio Grammatico"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2505.11047",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2602.06277",
+   "title": "Predictive Energy Management for Hybrid Powertrains",
+   "abstract": "Hybrid power trains (HPT) run on multiple energy sources, often involving energy storage systems/batteries (ESS). As a result, the risk of battery degradation and the reliability of energy storage elements pose a major challenge in designing an energy-efficient hybrid power train. This paper presents an energy management strategy that adaptively splits power demand between the engine and the battery pack in a hybrid power train taking into account the battery degradation. Incorporating the battery degradation model directly into the underlying optimization problem is challenging on multiple fronts: 1) Any reasonable degradation model will, due to its complexity, result in a complicated optimization problem that is impractical for real-time implementation 2) the models contain a lot of time-varying parameters that can only be determined through destructive experimental procedures. As a result, it is essential to devise heuristics that reasonably capture the degradation per usage of the batteries. One such heuristic considered in this paper is the absolute power extracted from the battery. A distributed model predictive strategy is then developed to coordinate the power split to maximize efficiency while mitigating the failure risk due to battery degradation. The designed EM strategy is demonstrated through a realistic simulation of three different hybrid power trains: hybrid road vehicles (for example: a hybrid electric vehicle (HEV)), hybrid surface vehicles (for example: dynamically positioned hybrid ships (DPS)), and hybrid aerial vehicles (for example: hybrid electric aircraft (HEA)). The results show the effectiveness of the energy management strategy in managing battery degradation.",
+   "authors": [
+    "Satish Vedula",
+    "Olugbenga Anubi"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2602.06277",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2607.29095",
+   "title": "PiDDM: Physics-Informed Differentiable Degradation Modeling for Lithium-Ion Battery State-of-Health Prediction",
+   "abstract": "Accurate prediction of lithium-ion battery state of health (SOH) is essential for reliable energy storage operation. However, purely data-driven models may generalize poorly across cycling protocols and produce physically implausible behavior during long-term extrapolation. We developed a physics-informed differentiable degradation modeling framework (PiDDM) for battery SOH prediction. PiDDM incorporates empirical Arrhenius degradation kinetics associated with solid electrolyte interphase growth and loss of lithium inventory into the training objective, encouraging physically consistent capacity fade under diverse operating conditions. The framework was evaluated using a public dataset of 55 batteries cycled under six operating protocols. PiDDM achieved the lowest average prediction error among the evaluated models and substantially reduced mean squared error relative to a multilayer perceptron and a baseline physics-informed neural network. For extrapolation, the models were trained on the first 90% of each battery's cycle life and evaluated on the unseen final 10%. PiDDM captured accelerated end-of-life degradation while avoiding the nonphysical capacity regeneration produced by the baseline models. These results show that incorporating degradation physics into neural network training improves predictive accuracy and physical consistency, providing a promising approach for practical battery health monitoring.",
+   "authors": [
+    "Zeping Chen",
+    "Ruda Jian",
+    "Sachin Sigdel",
+    "Guoping Xiong",
+    "Jian-Xun Wang",
+    "Tengfei Luo"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2607.29095",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2510.07902",
+   "title": "Degradation-Aware Model Predictive Control for Battery Swapping Stations under Energy Arbitrage",
+   "abstract": "Battery swapping stations (BSS) offer a fast and scalable alternative to conventional electric vehicle (EV) charging, gaining growing policy support worldwide. However, existing BSS control strategies typically rely on heuristics or low-fidelity degradation models, limiting profitability and service level. This paper proposes BSS-MPC: a real-time, degradation-aware Model Predictive Control (MPC) framework for BSS operations to trade off economic incentives from energy market arbitrage and long-term battery degradation effects. BSS-MPC integrates a high-fidelity, physics informed battery aging model that accurately predicts the degradation level and the remaining capacity of battery packs. The resulting multiscale optimization-jointly considering energy arbitrage, swapping logistics, and battery health-is formulated as a mixed-integer optimal control problem and solved with tailored algorithms. Simulation results show that BSS-MPC outperforms rule-based and low-fidelity baselines, achieving lower energy cost, reduced capacity fade, and strict satisfaction of EV swapping demands.",
+   "authors": [
+    "Ruochen Li",
+    "Zhichao Chen",
+    "Zhaoting Zhang",
+    "Renjie Guo",
+    "Zhankun Sun",
+    "Jiwei Yao",
+    "Jiaze Ma"
+   ],
+   "year": 2025,
+   "url": "https://arxiv.org/abs/2510.07902",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2405.18633",
+   "title": "Battery Degradation Heuristics for Predictive Energy Management in Shipboard Power Systems",
+   "abstract": "The presence of Pulse Power Loads (PPLs) in the Notional Shipboard Power System (SPS) presents a challenge in the form of meeting their high ramp rate requirements. Considering the ramp rate limitations on the generators, this might hinder the power flow in the grid. Failure to meet the ramp rate requirements might cause instability. Aggregating generators with energy storage elements usually addresses the ramp requirements while ensuring the power demand is achieved. This paper proposes an energy management strategy that adaptively splits the power demand between the generators and the batteries while simultaneously considering the battery degradation and the generator's efficient operation. Since it is challenging to incorporate the battery degradation model directly into the optimization problem due to its complex structure and the degradation time scale which is not practical for real-time implementation, two reasonable heuristics in terms of minimizing the absolute battery power and minimizing the battery state of charge are proposed and compared to manage the battery degradation. A model predictive energy management strategy is then developed to coordinate the power split considering the generator efficiency and minimizing the battery degradation based on the two heuristic approaches. The designed strategy is tested via a simulation of a lumped notional shipboard power system. The results show the impact of the battery degradation heuristics for energy management strategy in mitigating battery degradation and its health management.",
+   "authors": [
+    "Satish Vedula",
+    "Ayobami Olajube",
+    "Koto Omiloli",
+    "Olugbenga Moses Anubi"
+   ],
+   "year": 2024,
+   "url": "https://arxiv.org/abs/2405.18633",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:1710.04552",
+   "title": "Improving optimal control of grid-connected lithium-ion batteries through more accurate battery and degradation modelling",
+   "abstract": "The increased deployment of intermittent renewable energy generators opens up opportunities for grid-connected energy storage. Batteries offer significant flexibility but are relatively expensive at present. Battery lifetime is a key factor in the business case, and it depends on usage, but most techno-economic analyses do not account for this. For the first time, this paper quantifies the annual benefits of grid-connected batteries including realistic physical dynamics and nonlinear electrochemical degradation. Three lithium-ion battery models of increasing realism are formulated, and the predicted degradation of each is compared with a large-scale experimental degradation data set (Mat4Bat). A respective improvement in RMS capacity prediction error from 11\\% to 5\\% is found by increasing the model accuracy. The three models are then used within an optimal control algorithm to perform price arbitrage over one year, including degradation. Results show that the revenue can be increased substantially while degradation can be reduced by using more realistic models. The estimated best case profit using a sophisticated model is a 175% improvement compared with the simplest model. This illustrates that using a simplistic battery model in a techno-economic assessment of grid-connected batteries might substantially underestimate the business case and lead to erroneous conclusions.",
+   "authors": [
+    "Jorn M. Reniers",
+    "Grietus Mulder",
+    "Sina Ober-Blobaum",
+    "David A. Howey"
+   ],
+   "year": 2017,
+   "url": "https://arxiv.org/abs/1710.04552",
+   "source": "arxiv",
+   "flags": []
+  },
+  {
+   "pid": "arXiv:2609.22843",
+   "title": "Intelligent Degradation Monitoring in Lithium-ion Batteries via Discharge Incremental Capacity Feature Estimation",
+   "abstract": "Accurate and timely detection of degradation in lithium-ion batteries is crucial to ensure safety, reliability, and longevity in high-demand applications such as electric vehicles and energy storage systems. Traditional incremental capacity (IC) analysis methods require low-current cycling for discharge measurements, limiting their practical use in real-time battery management. This paper proposes a novel neural network-based framework that predicts discharge IC features directly from charging signals, eliminating the need for low-current discharge. Trained on a comprehensive dataset of 53 battery cells cycled under diverse fast-charging protocols, the model demonstrates robust generalization ability, effectively estimating degradation indicators on unseen battery data. Among several architectures evaluated, the LSTM model provides the best balance of prediction accuracy and computational efficiency. The proposed approach enables real-time integration into Battery Management Systems (BMS), enhancing degradation monitoring without disrupting normal battery operation. This paper presents a study to bridge IC analysis with practical, fast-charging scenarios, marking a significant step towards intelligent and scalable battery health monitoring.",
+   "authors": [
+    "Amir Madmolilvand",
+    "Farzaneh Abdollahi"
+   ],
+   "year": 2026,
+   "url": "https://arxiv.org/abs/2609.22843",
+   "source": "arxiv",
+   "flags": []
+  }
+ ]
+}
