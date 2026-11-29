@@ -40,9 +40,10 @@
   function connect() {
     if (es) es.close();
     events.length = 0;
+    window.PeelLive?.reset(state && state.status);
     es = new EventSource(`/api/run/${encodeURIComponent(runId)}/events`);
     es.onmessage = (m) => {
-      const ev = JSON.parse(m.data); events.push(ev); renderTrace();
+      const ev = JSON.parse(m.data); events.push(ev); renderTrace(); window.PeelLive?.push(ev);
       if (state && state.status === "running") { clearTimeout(refreshT); refreshT = setTimeout(async () => { state = await j(`/api/run/${encodeURIComponent(runId)}`); render(); }, 400); }
     };
     es.addEventListener("end", async () => { es.close(); state = await j(`/api/run/${encodeURIComponent(runId)}`); render(); loadBrief(); });
@@ -65,6 +66,7 @@
 
   function render() {
     const H = byId();
+    window.PeelLive?.status(state.status);
     $("#goal").textContent = state.goal;
     const st = $("#status"); st.textContent = state.status.replace("_", " "); st.className = "chip " + state.status;
     const papers = state.papers.length, n = state.hypotheses.length, m = state.matches.length;
@@ -127,7 +129,7 @@
     const prem = h.claims.map((c) => {
       if (c.status === "grounded") {
         const p = P[c.pid] || {};
-        return `<div class="prem"><span>${esc(c.text)}</span><q>${esc(c.quote)}</q><a href="${esc(p.url || "#")}" target="_blank" rel="noopener">${esc(c.sid)}</a></div>`;
+        return `<div class="prem"><span>${esc(c.text)}</span><q>${esc(c.quote)}</q><a href="${/^https:\/\//i.test(String(p.url || "")) ? esc(p.url) : "#"}" target="_blank" rel="noopener">${esc(c.sid)}</a></div>`;
       }
       return `<div class="prem struck"><span>${esc(c.text)}</span><em>struck: ${esc(c.reason)}</em></div>`;
     }).join("") || "<p class='empty'>No premises.</p>";

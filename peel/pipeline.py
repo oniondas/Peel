@@ -112,6 +112,7 @@ class Night:
         self.halt: dict | None = None
         self.started = time.time()
         self._n = 0
+        self._round = 0
         self._sim: dict[frozenset, float] = {}
         self._vecs: dict[str, list[float]] = {}
         self.final: dict = {}
@@ -179,6 +180,7 @@ class Night:
     async def _night(self) -> None:
         await self.literature()
         for r in range(1, self.cfg.rounds + 1):
+            self._round = r
             self.step("round", round=r)
             if r == 1:
                 new = await self.generate(r)
@@ -202,6 +204,9 @@ class Night:
                 self.corpus.add(p)
         for p in self.lit.reading_list(self.cfg.reading_list):
             self.corpus.add(p)
+        for p in sorted(self.corpus.papers.values(), key=lambda p: p.pid):
+            self.trace.emit("say.paper", pid=p.pid, title=p.title, authors=p.authors[:4], n_authors=len(p.authors),
+                            year=p.year, url=p.url, source=p.source, abstract=p.abstract[:420])
         self.notes += self.lit.notes
         query = " ".join([self.cfg.goal, *self.cfg.queries])
         self.pack = EvidencePack(self.corpus.search(query, k=self.cfg.evidence_k, per_paper=3), self.corpus)
@@ -219,6 +224,12 @@ class Night:
         except (KeyError, TypeError):
             return None
         return h
+
+    def _claim_view(self, c) -> dict:
+        p = self.corpus.papers.get(c.pid) if c.pid else None
+        return {"text": c.text, "status": c.status, "sid": c.sid, "quote": c.quote, "reason": c.reason,
+                "paper": {"pid": p.pid, "title": p.title, "authors": p.authors[:4], "n_authors": len(p.authors),
+                          "year": p.year, "url": p.url, "source": p.source} if p else None}
 
     def _veto_lines(self) -> list[str]:
         return [f"{v['title']}: {v['reason']}" for v in self.vetoes]
@@ -280,6 +291,9 @@ class Night:
             self.hyps[h.hid] = h
             self.trace.emit("hypothesis", hid=h.hid, title=h.title, origin=h.origin, status=h.status,
                             grounded=len(h.grounded), struck=[c.reason for c in h.struck])
+            self.trace.emit("say.hypothesis", hid=h.hid, round=r, origin=h.origin, parents=h.parents, title=h.title,
+                            statement=h.statement, mechanism=h.mechanism, prediction=h.prediction,
+                            claims=[self._claim_view(c) for c in h.claims])
         self.step("proximity", round=r)
         texts = {h.hid: f"{h.title}. {h.statement}" for h in self.hyps.values() if h.hid not in self._vecs}
         veto_texts = [f"{v['title']}. {v['statement']}" for v in self.vetoes]
@@ -320,30 +334,46 @@ class Night:
         self.step("reflect", n=len(hs))
         cards = [(h.hid, h.card()) for h in hs]
         critics = list(prompts.CRITICS)
-        jobs = [self.gw.ask_json("reflect", prompts.SYSTEM["reflect"], prompts.review(self.cfg.goal, c, cards),
-                                 step=f"reflect:{c}", max_tokens=2000, temperature=0.3) for c in critics]
-        for critic, res in zip(critics, await asyncio.gather(*jobs, return_exceptions=True)):
+        async def critic_says(c: str) -> list[tuple[str, Review]]:
+            res = await self.gw.ask_json("reflect", prompts.SYSTEM["reflect"], prompts.review(self.cfg.goal, c, cards),
+                                         step=f"reflect:{c}", max_tokens=2000, temperature=0.3)
+            out = self._parse_reviews(c, res)
+            # spoken the moment this critic answers; applied below in a fixed order so live and replay agree
+            self.trace.emit("say.review", critic=c, round=self._round, reviews=[
+                {"hid": hid, "title": self.hyps[hid].title, "verdict": rv.verdict, "scores": rv.scores,
+                 "concern": rv.concern, "strength": rv.strength} for hid, rv in out])
+            return out
+
+        for critic, res in zip(critics, await asyncio.gather(*(critic_says(c) for c in critics), return_exceptions=True)):
             if isinstance(res, BaseException):
                 if isinstance(res, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
                     raise res
                 self.notes.append(f"The {critic} critic failed this round ({type(res).__name__}); fewer reviews.")
                 continue
-            for rv in res.get("reviews", []) if isinstance(res, dict) else []:
-                h = self.hyps.get(str(rv.get("id", "")))
-                if not h:
-                    continue
-                scores = {}
-                for d in prompts.DIMENSIONS:
-                    try:
-                        scores[d] = max(1, min(5, int(rv.get(d, 3))))
-                    except (TypeError, ValueError):
-                        scores[d] = 3
-                verdict = rv.get("verdict") if rv.get("verdict") in ("accept", "revise", "reject") else "revise"
-                h.reviews.append(Review(critic=critic, scores=scores, verdict=verdict,
-                                        concern=str(rv.get("concern", ""))[:400], strength=str(rv.get("strength", ""))[:400]))
+            for hid, rv in res:
+                self.hyps[hid].reviews.append(rv)
         for h in hs:
             self.trace.emit("review", hid=h.hid, scores={r.critic: r.scores for r in h.reviews},
                             verdicts={r.critic: r.verdict for r in h.reviews})
+
+    def _parse_reviews(self, critic: str, res) -> list[tuple[str, Review]]:
+        out = []
+        for rv in res.get("reviews", []) if isinstance(res, dict) else []:
+            if not isinstance(rv, dict):
+                continue
+            hid = str(rv.get("id", ""))
+            if hid not in self.hyps:
+                continue
+            scores = {}
+            for d in prompts.DIMENSIONS:
+                try:
+                    scores[d] = max(1, min(5, int(rv.get(d, 3))))
+                except (TypeError, ValueError):
+                    scores[d] = 3
+            verdict = rv.get("verdict") if rv.get("verdict") in ("accept", "revise", "reject") else "revise"
+            out.append((hid, Review(critic=critic, scores=scores, verdict=verdict,
+                                    concern=str(rv.get("concern", ""))[:400], strength=str(rv.get("strength", ""))[:400])))
+        return out
 
     def _review_digest(self, h: Hypothesis) -> str:
         if not h.reviews:
@@ -371,10 +401,17 @@ class Night:
             mid, a, b, first, second, mode = spec
             h1, h2 = self.hyps[first], self.hyps[second]
             rev = lambda h: " | ".join(f"{x.critic} ({x.verdict}): {x.concern}" for x in h.reviews) or "none"
-            return await self.gw.ask_json(
+            res = await self.gw.ask_json(
                 "debate", prompts.SYSTEM["debate"],
                 prompts.compare(self.cfg.goal, h1.card(), h2.card(), rev(h1), rev(h2), mode == "debate"),
                 step=f"match:{mid}", max_tokens=1800 if mode == "debate" else 900, temperature=0.2)
+            res = res if isinstance(res, dict) else {}
+            better = 2 if str(res.get("better", 1)).strip() == "2" else 1
+            self.trace.emit("say.judge", mid=mid, round=r, mode=mode, first=first, second=second,
+                            titles={first: h1.title, second: h2.title}, debate=str(res.get("debate", ""))[:4000],
+                            rationale=str(res.get("rationale", ""))[:1200], decisive=str(res.get("decisive_factor", ""))[:120],
+                            winner=first if better == 1 else second)
+            return res
 
         results = await asyncio.gather(*(judge(s) for s in specs), return_exceptions=True)
         for spec, res in zip(specs, results):  # apply in scheduled order -> deterministic
@@ -384,10 +421,7 @@ class Night:
                     raise res
                 self.notes.append(f"Match {mid} ({a} vs {b}) failed to judge ({type(res).__name__}); skipped.")
                 continue
-            try:
-                better = int(res.get("better", 1))
-            except (TypeError, ValueError):
-                better = 1
+            better = 2 if str(res.get("better", 1)).strip() == "2" else 1
             winner = first if better == 1 else second
             loser = second if winner == first else first
             hw, hl = self.hyps[winner], self.hyps[loser]
@@ -398,12 +432,13 @@ class Night:
             hw.elo_history.append([mid, hw.elo])
             hl.elo_history.append([mid, hl.elo])
             m = Match(mid=mid, round=r, a=a, b=b, shown_first=first, mode=mode, winner=winner,
-                      rationale=str(res.get("rationale", ""))[:1200], decisive=str(res.get("decisive_factor", ""))[:120],
+                      rationale=str(res.get("rationale", ""))[:1200], debate=str(res.get("debate", ""))[:4000], decisive=str(res.get("decisive_factor", ""))[:120],
                       elo_a=(before[0] if a == winner else before[1], self.hyps[a].elo),
                       elo_b=(before[0] if b == winner else before[1], self.hyps[b].elo))
             self.matches.append(m)
             self.trace.emit("match", mid=mid, round=r, a=a, b=b, winner=winner, mode=mode, decisive=m.decisive,
-                            elo={a: self.hyps[a].elo, b: self.hyps[b].elo})
+                            elo={a: self.hyps[a].elo, b: self.hyps[b].elo},
+                            elo_before={winner: before[0], loser: before[1]})
 
     # ---------------------------------------------------------- metareview
     async def metareview(self, r: int) -> None:
@@ -420,6 +455,10 @@ class Night:
             return
         res = res if isinstance(res, dict) else {}
         self.meta_rounds.append({"round": r, **res})
+        self.trace.emit("say.metareview", round=r, winning_patterns=list(res.get("winning_patterns", []))[:6],
+                        recurring_flaws=list(res.get("recurring_flaws", []))[:6],
+                        advice_for_generation=str(res.get("advice_for_generation", "")),
+                        advice_for_evolution=str(res.get("advice_for_evolution", "")))
         self.feedback = "\n".join(
             [f"- {x}" for x in res.get("recurring_flaws", [])[:4]]
             + [f"- do more of: {x}" for x in res.get("winning_patterns", [])[:3]]
@@ -464,6 +503,8 @@ class Night:
                 h.status = "already_done"
                 h.killed_by = f"already published: {p.pid} \"{p.title}\""
             self.trace.emit("already_done", hid=h.hid, verdict=verdict, pid=p.pid, sim=round(sim, 3), quote_verified=verified)
+            self.trace.emit("say.already_done", hid=h.hid, title=h.title, verdict=verdict, pid=p.pid, paper=p.title,
+                            quote=quote, quote_verified=verified, explanation=h.already_done.explanation)
 
     # ------------------------------------------------------------ killtest
     async def killtests(self) -> None:
@@ -487,6 +528,7 @@ class Night:
                 self.notes.append(f"Kill-test for {h.hid} came back malformed; left blank.")
                 continue
             self.trace.emit("killtest", hid=h.hid, cost_usd=h.killtest.cost_usd, hours=h.killtest.time_hours)
+            self.trace.emit("say.killtest", hid=h.hid, title=h.title, **h.killtest.model_dump())
 
     # -------------------------------------------------------------- finish
     def finish(self) -> None:

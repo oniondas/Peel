@@ -93,7 +93,7 @@ what happens next.
 
 ```
 runs/<id>/state.json    everything: hypotheses, matches, disagreement, cost, safety log
-runs/<id>/trace.jsonl   one event per step, call, match, strip, block, halt
+runs/<id>/trace.jsonl   one event per step, call, match, strip, block, halt; say.* events carry each agent's words for the Live floor
 runs/<id>/brief.md      morning brief (brief.json for machines)
 library/<date>-<run>-<hid>.md, library/peel.bib
 cassettes/<run>.jsonl   when recorded: every raw LLM, embedding and HTTP response

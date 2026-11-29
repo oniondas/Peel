@@ -97,6 +97,7 @@ class Match(BaseModel):
     mode: Literal["debate", "compare"]
     winner: str
     rationale: str = ""
+    debate: str = ""
     decisive: str = ""
     elo_a: tuple[float, float] = (0, 0)
     elo_b: tuple[float, float] = (0, 0)

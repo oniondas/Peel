@@ -34,6 +34,7 @@
 
 <nav class="tabs" role="tablist">
   <button role="tab" data-tab="board" aria-selected="true">Tournament</button>
+  <button role="tab" data-tab="live">Live floor</button>
   <button role="tab" data-tab="split">Disagreement</button>
   <button role="tab" data-tab="brief">Morning brief</button>
   <button role="tab" data-tab="safety">Safety</button>
@@ -52,6 +53,30 @@
     <div class="card">
       <div class="card-h"><h2>Debates</h2><span class="hint" id="match-count"></span></div>
       <ol class="matches" id="matches"></ol>
+    </div>
+  </section>
+
+  <section id="tab-live" class="tab">
+    <div class="lv-transport card">
+      <div class="lv-btns">
+        <button id="lv-start" class="ghost" type="button" title="Back to the start">⏮</button>
+        <button id="lv-back" class="ghost" type="button" title="Previous thing an agent said (←)">◀</button>
+        <button id="lv-play" class="primary" type="button" aria-pressed="false" title="Play / pause (space)">Play</button>
+        <button id="lv-fwd" class="ghost" type="button" title="Next thing an agent said (→)">▶</button>
+        <button id="lv-end" class="ghost" type="button" title="Jump to the end, or follow a running night">⏭</button>
+      </div>
+      <div class="lv-speed" id="lv-speed" role="group" aria-label="Playback speed">
+        <button type="button" data-s="1">1×</button><button type="button" data-s="2">2×</button><button type="button" data-s="4">4×</button><button type="button" data-s="16">16×</button><button type="button" data-s="64">64×</button>
+      </div>
+      <input id="lv-scrub" type="range" min="0" max="0" value="0" aria-label="Position in the night">
+      <div class="lv-meta"><span id="lv-mode" class="chip">recorded</span><span id="lv-where"></span><span id="lv-pos" class="mono"></span></div>
+    </div>
+    <div class="lv-grid">
+      <aside class="lv-side">
+        <div class="card"><div class="card-h"><h2>The bench</h2><span class="hint">calls</span></div><ul class="lv-bench" id="lv-bench"></ul></div>
+        <div class="card"><div class="card-h"><h2>On the desk</h2><span class="hint">latest cited first</span></div><div class="lv-desk" id="lv-desk"></div></div>
+      </aside>
+      <div class="card lv-feedwrap"><div class="lv-feed" id="lv-feed"><div id="lv-now"></div></div></div>
     </div>
   </section>
 
@@ -88,6 +113,7 @@
     <div class="row"><button value="cancel" class="ghost">Cancel</button><button id="veto-go" value="ok" class="primary">Strike it</button></div>
   </form>
 </dialog>
+<script src="/ui/live.js"></script>
 <script src="/ui/app.js"></script>
 </body>
 </html>
