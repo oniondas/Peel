@@ -129,3 +129,36 @@ def test_a_rejected_key_stops_the_night_with_a_reason(workdir):
     assert st["status"] == "failed"
     assert any("API key was rejected" in x for x in st["notes"])
     assert (workdir / "runs" / "r1" / "brief.md").exists()
+
+
+def test_a_dead_provider_hands_the_night_to_the_fallback_and_replays(workdir):
+    from conftest import demo_cfg, make_night
+    from peel.pipeline import ranking_fingerprint
+    from peel.providers.base import ProviderFatal
+
+    class Rejecting:
+        name, model, billing = "anthropic", "claude-haiku-5-5", "metered"
+
+        async def complete(self, req):
+            raise ProviderFatal("anthropic: the account has no credit (HTTP 402)")
+
+    cas = workdir / "fb.jsonl"
+    n = make_night(workdir, cassette=cas, cfg=demo_cfg(workdir, rounds=1), provider="anthropic",
+                   ONION_FALLBACK_PROVIDER="scripted", ANTHROPIC_API_KEY="k")
+    real = n.gw._provider
+    n.gw._provider = lambda name, model: Rejecting() if name == "anthropic" else real(name, model)
+    st = asyncio.run(n.run())
+    assert st["status"] == "done" and st["hypotheses"]
+    trace = (workdir / "runs" / "r1" / "trace.jsonl").read_text()
+    assert '"provider.fallback"' in trace
+    assert any("moved to scripted" in x for x in st["notes"])
+    n.cassette.write_meta(fingerprint=ranking_fingerprint(st))
+
+    r = make_night(workdir, mode="replay", cassette=cas, run="r2")
+    assert ranking_fingerprint(asyncio.run(r.run())) == ranking_fingerprint(st)
+
+
+def test_exact_key_name_beats_a_same_name_in_other_case(tmp_path, monkeypatch):
+    monkeypatch.setenv("Openrouter_api_key", "hosted")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "explicit")
+    assert Settings.load(tmp_path).get("OPENROUTER_API_KEY") == "explicit"

@@ -151,10 +151,11 @@ class Night:
 
     # ------------------------------------------------------------ the night
     async def run(self) -> dict:
-        self.trace.emit("run.start", mode=self.mode, goal=self.cfg.goal, routing=self.gw.routing,
+        self.trace.emit("run.start", mode=self.mode, goal=self.cfg.goal, routing=self.gw.routing, fallback=self.gw.fallback,
                         seed=self.cfg.seed, vetoes=len(self.vetoes), embedder=self.embedder_kind)
         if self.mode == "record":
             self.cassette.write_meta(seed=self.cfg.seed, inputs=self.cfg.inputs(), routing=self.gw.routing,
+                                     fallback_routing=self.gw.fallback,
                                      vetoes=self.vetoes, embedder=self.embedder_kind,
                                      reading_list_files=[p.name for p in self.cfg.reading_list],
                                      recorded_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
@@ -545,9 +546,17 @@ class Night:
             self.trace.emit("say.killtest", hid=h.hid, title=h.title, **h.killtest.model_dump())
 
     # -------------------------------------------------------------- finish
+    def _note_fallbacks(self) -> None:
+        for prov in sorted(self.gw.down):
+            to = sorted({f["provider"] for r, f in self.gw.fallback.items() if self.gw.routing[r]["provider"] == prov})
+            line = f"{prov} stopped answering mid-night, so its roles moved to {', '.join(to)} for the rest of the run."
+            if line not in self.notes:
+                self.notes.append(line)
+
     def finish(self) -> None:
         self.step("brief")
         self.status = "done"
+        self._note_fallbacks()
         from .brief import write_brief
         from .library import file_survivors
 
@@ -556,6 +565,7 @@ class Night:
             file_survivors(self)
 
     def _finalize_partial(self) -> None:
+        self._note_fallbacks()
         try:
             from .brief import write_brief
 
