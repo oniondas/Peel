@@ -142,12 +142,17 @@ separately as API-equivalent usage.
 | Kill-switch trace (same setup, killed mid-tournament) | 13 | 69,971 + 19,837 | ₹0.00 | ≈ ₹24.14 API-equivalent |
 | Live night: hallucinated citations (OpenRouter free Nemotron generates, Anthropic API Haiku 5.5 judges, live arXiv) | 43 | 103,454 + 40,805 | ₹1.77 | none |
 | Live night: 4× KV-cache compression (same setup) | 39 | 92,100 + 32,008 | ₹1.84 | none |
+| Live night: loss-free MoE load balancing (Anthropic API Haiku 5.5 for every role) | 42 | 113,389 + 42,619 | ₹2.87 | none |
 
-Both live nights took about 3 minutes and replay identically from
-`cassettes/live-citations.jsonl` and `cassettes/live-kv.jsonl`
+The live nights took about 3 minutes each and replay identically from
+`cassettes/live-citations.jsonl`, `cassettes/live-kv.jsonl` and `cassettes/live-moe.jsonl`
 (`onion replay --cassette cassettes/live-kv.jsonl --check`). Their briefs are in
 [traces/live-citations](traces/live-citations/brief.md) and
-[traces/live-kv](traces/live-kv/brief.md). To run one yourself:
+[traces/live-kv](traces/live-kv/brief.md) and [traces/live-moe](traces/live-moe/brief.md).
+[docs/live-running.mp4](docs/live-running.mp4) is the card table following the MoE
+night while it ran, at 2× speed; the cost meter in the header is the real spend.
+Record one with `onion serve &`, start `onion run ...`, then
+`node scripts/record_running.mjs out.mp4 2`. To run one yourself:
 
 ```bash
 export OPENROUTER_API_KEY=... ANTHROPIC_API_KEY=...   # CLAUDE_API_KEY also works
