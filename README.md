@@ -60,6 +60,10 @@ onion replay --pace 2 &   # ~2 s per agent call, same ranking as the recording
 onion serve               # then the Live floor tab
 ```
 
+A 52-second recording of the Live floor replaying the bundled night, fast-forwarded in places:
+[docs/live-floor.mp4](docs/live-floor.mp4). To record it again, run `onion replay && onion serve &`, then
+`node scripts/record_live.mjs`. This needs Playwright and ffmpeg.
+
 | Live: critics reviewing | Replay: a debate and its ruling |
 |---|---|
 | ![Live floor](docs/ui-live.png) | ![Debate](docs/ui-debate.png) |
