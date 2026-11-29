@@ -43,13 +43,17 @@
 
   // ------------------------------------------------------------ model
   function model(upto) {
-    const m = { items: [], agents: {}, papers: {}, order: [], phase: "", round: 0, working: {}, matchElo: {}, seq: 0 };
+    const m = { items: [], agents: {}, papers: {}, order: [], phase: "", round: 0, working: {}, matchElo: {}, seq: 0,
+      hyps: {}, hstat: {}, judged: {}, lastSay: null, lastStep: null };
     AGENTS.forEach((a) => (m.agents[a.id] = { state: "idle", calls: 0, last: "" }));
     for (let i = 0; i < upto; i++) {
       const e = events[i], who = agentOf(e);
       m.seq = e.seq;
+      const H = m.hyps;
       switch (e.kind) {
+        case "hypothesis": m.hstat[e.hid] = e.status; break;
         case "step":
+          m.lastStep = e;
           if (e.name === "round") { m.round = e.round; m.items.push({ key: "r" + e.round, type: "round", round: e.round }); }
           else if (PHASE[e.name] && e.name !== "round") {
             m.phase = e.name;
@@ -73,21 +77,43 @@
         case "say.hypothesis":
           for (const c of e.claims) if (c.paper && m.papers[c.paper.pid]) { m.papers[c.paper.pid].cites++; m.papers[c.paper.pid].hot = e.seq; }
           m.items.push({ key: "h" + e.hid, type: "hyp", ev: e });
+          H[e.hid] = { hid: e.hid, title: e.title, origin: e.origin, elo: 1200, w: 0, l: 0, stamps: [], kt: null,
+            status: m.hstat[e.hid] || "active", why: m.hstat[e.hid] === "ungrounded" ? "no premise survived" : "",
+            cites: [...new Set(e.claims.filter((c) => c.paper).map((c) => c.paper.pid))] };
           break;
-        case "say.review": m.items.push({ key: "v" + e.seq, type: "review", ev: e }); break;
-        case "say.judge": m.items.push({ key: "m" + e.mid, type: "judge", ev: e }); break;
-        case "match": m.matchElo[e.mid] = e; break;
+        case "say.review":
+          m.items.push({ key: "v" + e.seq, type: "review", ev: e });
+          for (const r of e.reviews) if (H[r.hid]) H[r.hid].stamps.push({ critic: e.critic, verdict: r.verdict });
+          break;
+        case "say.judge": {
+          m.items.push({ key: "m" + e.mid, type: "judge", ev: e });
+          const w = H[e.winner], l = H[e.winner === e.first ? e.second : e.first];
+          if (w && l && !m.judged[e.mid]) { // same Elo update the pipeline applies; the match event below confirms it
+            const d = 32 * (1 - 1 / (1 + 10 ** ((l.elo - w.elo) / 400)));
+            w.elo += d; l.elo -= d; w.w++; l.l++; m.judged[e.mid] = true;
+          }
+          break;
+        }
+        case "match":
+          m.matchElo[e.mid] = e;
+          for (const [hid, v] of Object.entries(e.elo || {})) if (H[hid]) H[hid].elo = v;
+          break;
         case "say.metareview": m.items.push({ key: "mr" + e.round, type: "meta", ev: e }); break;
         case "say.already_done":
           if (m.papers[e.pid]) { m.papers[e.pid].hot = e.seq; }
+          if (H[e.hid] && e.verdict === "already_published" && e.quote_verified) { H[e.hid].status = "already_done"; H[e.hid].why = "already published"; }
           m.items.push({ key: "ad" + e.hid, type: "prior", ev: e }); break;
-        case "say.killtest": m.items.push({ key: "kt" + e.hid, type: "kill", ev: e }); break;
-        case "proximity.duplicate": m.items.push({ key: "x" + e.seq, type: "sys", text: `${e.hid} set aside: near-duplicate of ${e.of} (similarity ${(+e.sim).toFixed(2)})` }); break;
-        case "veto.match": m.items.push({ key: "x" + e.seq, type: "sys", text: `${e.hid} struck: too close to your earlier veto "${e.veto}"` }); break;
+        case "say.killtest": m.items.push({ key: "kt" + e.hid, type: "kill", ev: e }); if (H[e.hid]) H[e.hid].kt = e; break;
+        case "proximity.duplicate":
+          if (H[e.hid]) { H[e.hid].status = "duplicate"; H[e.hid].why = "duplicate of " + e.of; }
+          m.items.push({ key: "x" + e.seq, type: "sys", text: `${e.hid} set aside: near-duplicate of ${e.of} (similarity ${(+e.sim).toFixed(2)})` }); break;
+        case "veto.match":
+          if (H[e.hid]) { H[e.hid].status = "vetoed"; H[e.hid].why = "matches your veto"; }
+          m.items.push({ key: "x" + e.seq, type: "sys", text: `${e.hid} struck: too close to your earlier veto "${e.veto}"` }); break;
         case "kill.halt": m.items.push({ key: "kh", type: "sys", bad: true, text: `Kill switch pulled by ${e.by}. Stopped in ${e.stop_latency_ms} ms.` }); break;
         case "run.end": m.items.push({ key: "end", type: "end", ev: e }); m.working = {}; AGENTS.forEach((a) => (m.agents[a.id].state = "idle")); break;
       }
-      if (e.kind.startsWith("say.") && e.kind !== "say.paper" && m.agents[who]) m.agents[who].lastSeq = e.seq;
+      if (e.kind.startsWith("say.") && e.kind !== "say.paper") { m.lastSay = e; if (m.agents[who]) m.agents[who].lastSeq = e.seq; }
     }
     return m;
   }
@@ -223,6 +249,20 @@
       c.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 420 / Math.sqrt(speed), easing: "cubic-bezier(.2,.7,.2,1)" });
     });
 
+    // the card table, and what the agent on focus is saying
+    const cur = upto ? events[upto - 1] : null;
+    window.PeelTable?.paint(m, cur, animate, events);
+    const focus = m.lastSay && (!m.lastStep || m.lastSay.seq > m.lastStep.seq) ? m.lastSay : null;
+    const fItem = focus ? m.items.find((it) => it.ev === focus) : null;
+    const sp = $("#lv-speech"), sk = fItem ? fItem.key + ":" + version(fItem, m) : cur && cur.kind === "step" ? "step:" + cur.seq : "";
+    if (sp.dataset.k !== sk) {
+      sp.dataset.k = sk;
+      const busy = Object.values(m.working)[0];
+      sp.innerHTML = fItem ? `<div class="lv-item ${animate ? "enter" : ""}">${render(fItem, m)}</div>`
+        : `<p class="lv-quiet">${esc(PHASE[m.phase] || "Waiting for the night to start")}${busy ? ` · ${esc((A[busy.who] || {}).name)} ${esc(thinking(busy))}` : ""}</p>`;
+      sp.scrollTop = 0;
+    }
+
     // transport
     const n = vis.length;
     $("#lv-scrub").max = n; $("#lv-scrub").value = pos;
@@ -292,7 +332,7 @@
   $("#lv-fwd").addEventListener("click", () => stepBy(1));
   $("#lv-start").addEventListener("click", () => { pause(); seek(0); });
   $("#lv-end").addEventListener("click", () => { pause(); seek(vis.length); following = runStatus === "running"; paint(false); });
-  $("#lv-scrub").addEventListener("input", (e) => { pause(); seek(+e.target.value); });
+  $("#lv-scrub").addEventListener("input", (e) => { const v = +e.target.value; pause(); seek(v); }); // read before pause() repaints the slider
   document.querySelectorAll("#lv-speed button").forEach((b) => b.addEventListener("click", () => setSpeed(+b.dataset.s)));
   document.addEventListener("keydown", (e) => {
     if (!$("#tab-live").classList.contains("on") || /input|textarea|select/i.test(e.target.tagName) || $("#veto-dlg").open) return;
@@ -305,6 +345,7 @@
   let pending = false;
   window.PeelLive = {
     reset(status) {
+      window.PeelTable?.reset();
       pause(); events = []; vis = []; pos = 0; runStatus = status || ""; following = runStatus === "running";
       built.forEach((n) => n.remove()); built.clear(); paint(false);
     },
@@ -321,5 +362,13 @@
       });
     },
   };
+  document.querySelectorAll(".lv-views button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".lv-views button").forEach((x) => x.setAttribute("aria-selected", x === b));
+    $("#lv-tableview").hidden = b.dataset.v !== "table";
+    $("#lv-transcript").hidden = b.dataset.v !== "transcript";
+    try { localStorage.setItem("peel.lvview", b.dataset.v); } catch (e) {}
+    paint(false);
+  }));
+  try { const v = localStorage.getItem("peel.lvview"); if (v) document.querySelector(`.lv-views button[data-v="${v}"]`)?.click(); } catch (e) {}
   setSpeed(1);
 })();

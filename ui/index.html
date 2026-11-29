@@ -71,7 +71,14 @@
       <input id="lv-scrub" type="range" min="0" max="0" value="0" aria-label="Position in the night">
       <div class="lv-meta"><span id="lv-mode" class="chip">recorded</span><span id="lv-where"></span><span id="lv-pos" class="mono"></span></div>
     </div>
-    <div class="lv-grid">
+    <div class="lv-views" role="tablist">
+      <button type="button" data-v="table" aria-selected="true">Card table</button><button type="button" data-v="transcript" aria-selected="false">Transcript</button>
+    </div>
+    <div class="lv-tableview" id="lv-tableview">
+      <div class="lv-table" id="lv-table"></div>
+      <div class="card lv-speech" id="lv-speech"></div>
+    </div>
+    <div class="lv-grid" id="lv-transcript" hidden>
       <aside class="lv-side">
         <div class="card"><div class="card-h"><h2>The bench</h2><span class="hint">calls</span></div><ul class="lv-bench" id="lv-bench"></ul></div>
         <div class="card"><div class="card-h"><h2>On the desk</h2><span class="hint">latest cited first</span></div><div class="lv-desk" id="lv-desk"></div></div>
@@ -113,6 +120,7 @@
     <div class="row"><button value="cancel" class="ghost">Cancel</button><button id="veto-go" value="ok" class="primary">Strike it</button></div>
   </form>
 </dialog>
+<script src="/ui/table.js"></script>
 <script src="/ui/live.js"></script>
 <script src="/ui/app.js"></script>
 </body>
