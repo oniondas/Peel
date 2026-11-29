@@ -538,7 +538,8 @@ class Night:
         from .library import file_survivors
 
         self.final = write_brief(self)
-        file_survivors(self)
+        if self.mode != "replay":  # a replay re-derives a night already filed; don't add duplicates
+            file_survivors(self)
 
     def _finalize_partial(self) -> None:
         try:
