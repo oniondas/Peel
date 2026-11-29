@@ -60,6 +60,8 @@
     el.classList.toggle("lift", !!p.lift);
     el.classList.toggle("lost", !!p.lost);
     el.classList.toggle("hot", !!p.hot);
+    el.classList.toggle("up", (p.s || 1) > 1.3);       // in the spotlight or the arena: deepest shadow
+    el.classList.toggle("mid", (p.s || 1) > 1 && (p.s || 1) <= 1.3);
   }
 
   const paperFace = (p) => `<span class="src">${p.source === "reading-list" ? "your reading list" : esc(p.pid)}${p.year ? " · " + p.year : ""}</span>
