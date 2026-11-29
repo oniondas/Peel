@@ -45,7 +45,7 @@ def _print_summary(state: dict, run_dir: Path) -> None:
     sub = f", subscription ≈ ₹{c['subscription_notional_inr']:.2f} API-equivalent" if c["subscription_notional_inr"] else ""
     replay = sum(l["notional_usd"] for l in c["lines"] if l["billing"] == "replay")
     rec = f" (recorded run cost ≈ ₹{replay * c['usd_inr']:.2f} API-equivalent)" if replay else ""
-    print(f"cost     ₹{c['metered_inr']:.2f} metered of ₹{c['cap_inr']:.0f} cap, {c['calls']} calls, "
+    print(f"cost     ₹{c['metered_inr']:.2f} metered of ₹{c['cap_inr']:g} cap, {c['calls']} calls, "
           f"{c['input_tokens']}+{c['output_tokens']} tokens{sub}{rec}")
     print(f"ranking  {ranking_fingerprint(state)}")
     if state["safety"].get("halt"):

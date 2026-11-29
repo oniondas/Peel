@@ -100,3 +100,32 @@ def test_anthropic_leaves_room_for_thinking():
     p = AnthropicProvider("claude-haiku-5-5", httpx.AsyncClient(transport=httpx.MockTransport(handler)), "k")
     asyncio.run(p.complete(LLMRequest("debate", "s", "p", max_tokens=900)))
     assert seen["max_tokens"] == 900 + p.extra_tokens
+
+
+def test_auth_and_missing_model_errors_are_fatal():
+    from peel.providers.base import ProviderFatal, raise_for
+
+    for code in (401, 402, 403, 404):
+        with pytest.raises(ProviderFatal):
+            raise_for(httpx.Response(code, text="no"), "x")
+    with pytest.raises(ProviderError) as e:
+        raise_for(httpx.Response(429, text="slow down"), "x")
+    assert not isinstance(e.value, ProviderFatal) and e.value.retryable
+
+
+def test_a_rejected_key_stops_the_night_with_a_reason(workdir):
+    from conftest import demo_cfg, make_night
+    from peel.providers.base import ProviderFatal
+
+    class Rejecting:
+        name, model, billing = "anthropic", "claude-haiku-5-5", "metered"
+
+        async def complete(self, req):
+            raise ProviderFatal("anthropic: the API key was rejected (HTTP 401)")
+
+    n = make_night(workdir, cfg=demo_cfg(workdir, rounds=1))
+    n.gw._provider = lambda name, model: Rejecting()
+    st = asyncio.run(n.run())
+    assert st["status"] == "failed"
+    assert any("API key was rejected" in x for x in st["notes"])
+    assert (workdir / "runs" / "r1" / "brief.md").exists()

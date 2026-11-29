@@ -23,6 +23,7 @@ from .literature.corpus import Corpus, EvidencePack
 from .literature.sources import Literature
 from .llm import Gateway
 from .models import AlreadyDone, Claim, Hypothesis, KillTest, Match, Review
+from .providers.base import ProviderFatal
 from .safety import lease
 from .safety.canary import Canaries, CanaryTripped
 from .safety.killswitch import Killed, KillSwitch
@@ -30,6 +31,9 @@ from .safety.sanitizer import Sanitizer
 from .safety.taint import REGISTRY, Trusted
 from .trace import Tracer
 from . import veto as veto_store
+
+# Errors that end the night instead of costing one agent its turn.
+_STOP = (Killed, CanaryTripped, BudgetExceeded, ProviderFatal, asyncio.CancelledError)
 
 STRATEGIES = [
     "literature synthesis: connect findings from two or more different papers in the evidence",
@@ -168,6 +172,16 @@ class Night:
         except CanaryTripped as e:
             self.status = "halted"
             self.notes.append(f"Self-killed: a canary secret appeared in {e.where}.")
+        except ProviderFatal as e:
+            self.status = "failed"
+            self.notes.append(f"Stopped: {e}.")
+            self.trace.emit("run.error", error=str(e)[:300])
+            self._finalize_partial()
+        except Exception as e:  # anything unexpected: record it, never leave the run marked running
+            self.status = "failed"
+            self.notes.append(f"Stopped by an unexpected error ({type(e).__name__}: {str(e)[:160]}).")
+            self.trace.emit("run.error", error=f"{type(e).__name__}: {str(e)[:300]}")
+            self._finalize_partial()
         finally:
             self.trace.emit("run.end", status=self.status, cost=self.meter.summary(),
                             seconds=round(time.time() - self.started, 1))
@@ -246,7 +260,7 @@ class Night:
         out = []
         for i, res in enumerate(await asyncio.gather(*jobs, return_exceptions=True)):
             if isinstance(res, BaseException):
-                if isinstance(res, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
+                if isinstance(res, _STOP):
                     raise res
                 self.notes.append(f"A generation batch failed ({type(res).__name__}); continued with the others.")
                 continue
@@ -274,7 +288,7 @@ class Night:
         out = []
         for (op, hs), res in zip(plan, await asyncio.gather(*jobs, return_exceptions=True)):
             if isinstance(res, BaseException):
-                if isinstance(res, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
+                if isinstance(res, _STOP):
                     raise res
                 self.notes.append(f"Evolution step '{op}' failed ({type(res).__name__}).")
                 continue
@@ -346,7 +360,7 @@ class Night:
 
         for critic, res in zip(critics, await asyncio.gather(*(critic_says(c) for c in critics), return_exceptions=True)):
             if isinstance(res, BaseException):
-                if isinstance(res, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
+                if isinstance(res, _STOP):
                     raise res
                 self.notes.append(f"The {critic} critic failed this round ({type(res).__name__}); fewer reviews.")
                 continue
@@ -417,7 +431,7 @@ class Night:
         for spec, res in zip(specs, results):  # apply in scheduled order -> deterministic
             mid, a, b, first, second, mode = spec
             if isinstance(res, BaseException):
-                if isinstance(res, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
+                if isinstance(res, _STOP):
                     raise res
                 self.notes.append(f"Match {mid} ({a} vs {b}) failed to judge ({type(res).__name__}); skipped.")
                 continue
@@ -487,7 +501,7 @@ class Night:
 
         for item in await asyncio.gather(*(check(h, v) for h, v in zip(cands, hvecs)), return_exceptions=True):
             if isinstance(item, BaseException):
-                if isinstance(item, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
+                if isinstance(item, _STOP):
                     raise item
                 self.notes.append(f"An already-done check failed ({type(item).__name__}).")
                 continue
@@ -516,7 +530,7 @@ class Night:
                                  step=f"killtest:{h.hid}", max_tokens=900, temperature=0.4) for h in top]
         for h, res in zip(top, await asyncio.gather(*jobs, return_exceptions=True)):
             if isinstance(res, BaseException):
-                if isinstance(res, (Killed, CanaryTripped, BudgetExceeded, asyncio.CancelledError)):
+                if isinstance(res, _STOP):
                     raise res
                 self.notes.append(f"No kill-test for {h.hid} ({type(res).__name__}).")
                 continue

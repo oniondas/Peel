@@ -194,11 +194,15 @@ class Gateway:
                 self.meter.add(resp.provider, resp.model, "cache", resp.input_tokens, resp.output_tokens, notional_usd=0.0)
             else:
                 prov = self._provider(route["provider"], route["model"])
-                self.meter.preflight(prov.billing, prov.model, len(req.system) + len(req.prompt),
-                                     max_tokens + getattr(prov, "extra_tokens", 0))
                 async with self._sem(route["provider"]):
-                    self.kill.check()
-                    resp = await with_backoff(lambda: prov.complete(req), on_retry=self._on_retry)
+                    # reserve inside the semaphore: only calls about to be sent hold budget
+                    held = self.meter.preflight(prov.billing, prov.model, len(req.system) + len(req.prompt),
+                                                max_tokens + getattr(prov, "extra_tokens", 0))
+                    try:
+                        self.kill.check()
+                        resp = await with_backoff(lambda: prov.complete(req), on_retry=self._on_retry)
+                    finally:
+                        self.meter.release(held)
                 source = "live"
                 self.meter.add(resp.provider, resp.model, resp.billing, resp.input_tokens, resp.output_tokens, resp.notional_usd)
                 if resp.text.strip():  # never cache an empty answer; a rerun should ask again
