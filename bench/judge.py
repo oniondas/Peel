@@ -10,7 +10,7 @@
 
 The judge never sees variant names, Elo, critic reviews or grounding marks.
 
-    python -m bench.judge rubric|pairwise|cross
+    python -m bench.judge rubric|pairwise|cross|second
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ from .topics import BY_SLUG
 RUNS = Path("bench/out/runs")
 OUT = Path("bench/out/judge")
 JUDGE = "claude-sonnet-5-5"
+SECOND = "claude-haiku-5-5"  # second judge when the free cross-family models are rate-limited
 # judged in both orders, kept out of the ablation Bradley-Terry fit
 EXTRA_PAIRS = [("full", "full_v2"), ("full_r1", "full"), ("full_r1", "full_r6"), ("single_call", "full_v2")]
 CRITERIA = ["novelty", "plausibility", "testability", "specificity", "relevance", "overall"]
@@ -161,12 +162,12 @@ def pair_jobs():
     return jobs
 
 
-async def pairwise(cl: Client, cross: bool = False):
-    path = OUT / ("cross.jsonl" if cross else "pairwise.jsonl")
+async def pairwise(cl: Client, cross: bool = False, second: bool = False):
+    path = OUT / ("cross.jsonl" if cross else "second.jsonl" if second else "pairwise.jsonl")
     have = done_keys(path)
     jobs = [j for j in pair_jobs() if f"{j[0]}/s{j[1]}/{j[2]}>{j[3]}" not in have]
-    if cross:
-        jobs = [j for j in jobs if "full" in (j[2], j[3])]
+    if cross or second:
+        jobs = [j for j in jobs if "full" in (j[2], j[3]) and j[2] in VARIANTS and j[3] in VARIANTS]
     print(f"{'cross' if cross else 'pairwise'}: {len(jobs)} to judge")
 
     async def go(topic, seed, first, second, h1, h2):
@@ -175,6 +176,8 @@ async def pairwise(cl: Client, cross: bool = False):
         try:
             if cross:
                 r, model = await cl.openrouter(SYS_PAIR, prompt, max_tokens=1500)
+            elif second:
+                r, model = await cl.claude(SECOND, SYS_PAIR, prompt, max_tokens=1200), SECOND
             else:
                 r, model = await cl.claude(JUDGE, SYS_PAIR, prompt, max_tokens=600), JUDGE
         except Exception as e:  # noqa: BLE001
@@ -200,6 +203,8 @@ async def main_async(what: str):
             await pairwise(cl)
         elif what == "cross":
             await pairwise(cl, cross=True)
+        elif what == "second":
+            await pairwise(cl, second=True)
     finally:
         await cl.aclose()
 

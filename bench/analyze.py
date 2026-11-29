@@ -267,18 +267,31 @@ def ablation(runs, R: dict) -> None:
     ax.set_title("Fig. 2  Where the quality comes from: judge criteria by variant", loc="left")
     save(fig, "fig2_criteria")
 
-    # ---- Figure 3: quality vs cost
-    fig, ax = plt.subplots(figsize=(6.4, 4.2))
-    for r in vs:
-        c, q = r["usd_per_night"][0], r["overall_top3"]
-        ax.errorbar(c, q[0], yerr=[[q[0] - q[1]], [q[2] - q[0]]], fmt="o", ms=8, color=vcolor(r["variant"]),
-                    mec=SURF, mew=2, elinewidth=1.5, capsize=0)
-        ax.annotate(r["label"], (c, q[0]), textcoords="offset points", xytext=(7, 4), fontsize=8.5, color=INK)
-    ax.set_xscale("log")
-    ax.set_xlabel("US$ per night (Claude Haiku 5.5, log scale)")
-    ax.set_ylabel("Judge 'overall', top-3 mean")
-    ax.set_title("Fig. 3  Quality against cost", loc="left")
-    save(fig, "fig3_cost_quality")
+    # ---- Figure 3: head-to-head win rate against the full pipeline, two judges
+    second = jl(JUDGE / "second.jsonl")
+    fig, ax = plt.subplots(figsize=(7.6, 3.8))
+    abl = sorted([r for r in rows if r["variant"] != "full" and r["win_rate_vs_full"]], key=lambda r: r["win_rate_vs_full"][0])
+    for i, r in enumerate(abl):
+        m, lo, hi = r["win_rate_vs_full"]
+        ax.plot([lo * 100, hi * 100], [i, i], color=vcolor(r["variant"]) if r["variant"] == "single_call" else "#7a7a7a", lw=2, solid_capstyle="round")
+        ax.plot(m * 100, i, "o", ms=9, color=vcolor(r["variant"]) if r["variant"] == "single_call" else "#7a7a7a", mec=SURF, mew=2)
+        ws = [x["winner"] == r["variant"] for x in second if r["variant"] in (x["first"], x["second"])]
+        if ws:
+            ax.plot(np.mean(ws) * 100, i, "D", ms=6, color=VIOLET, mec=SURF, mew=1.5, label="Haiku 5.5 judge" if i == 0 else None)
+        ax.text(101, i, f"{r['usd_per_night'][0] * 100:.1f}¢/night", va="center", fontsize=8.5, color=INK2)
+    ax.plot([], [], "o", ms=9, color="#7a7a7a", label="Sonnet 5.5 judge (95% CI)")
+    ax.axvline(50, color=INK2, lw=1, ls=(0, (3, 3)))
+    ax.set_yticks(range(len(abl)), [r["label"] for r in abl])
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("% of blind head-to-heads won against the full pipeline (#1 vs #1, both orders)")
+    ax.legend(loc="lower right", fontsize=8.5)
+    ax.set_title(f"Fig. 3  Head-to-head against the full pipeline ({R_full_cost(rows)})", loc="left")
+    save(fig, "fig3_head_to_head")
+
+
+def R_full_cost(rows) -> str:
+    f = next(r for r in rows if r["variant"] == "full")
+    return f"full: {f['usd_per_night'][0] * 100:.1f}¢/night"
 
 
 def by_topic(runs, R):
@@ -544,7 +557,7 @@ def grounding(runs, R):
                       "entailment_audit": {k: dict(v) for k, v in ent_t.items()}}
     if not g:
         return
-    fig, axes = plt.subplots(1, 3, figsize=(13, 3.8), gridspec_kw={"width_ratios": [1.2, 1, 1]})
+    fig, axes = plt.subplots(1, 3, figsize=(14, 3.9), gridspec_kw={"width_ratios": [1.2, 0.8, 1.1]})
     ax = axes[0]
     nice = {k: k.replace("_", " ") for k in kinds}
     cols = [GREEN if k in ("original", "case_and_spacing", "curly_quotes_punct") else BLUE for k in kinds]
@@ -558,7 +571,10 @@ def grounding(runs, R):
     ax = axes[1]
     rs = [r for r, _ in reasons.most_common(5)]
     ax.barh(range(len(rs)), [reasons[r] for r in rs], color=NEUTRAL, height=0.6)
-    ax.set_yticks(range(len(rs)), [r[:34] for r in rs])
+    short = {"premise says something the cited sentence does not": "premise drifts from\nthe cited sentence",
+             "quote is not in the cited sentence": "quote not in\nthe sentence", "quote missing or too short to verify": "quote missing\nor too short",
+             "cited": "citation does\nnot exist", "no citation": "no citation"}
+    ax.set_yticks(range(len(rs)), [short.get(r, r[:20]) for r in rs])
     ax.invert_yaxis()
     ax.set_xlabel("Premises struck (all nights)")
     ax.set_title("b. Why real premises fail", loc="left")
@@ -636,7 +652,7 @@ def novelty(R):
     ax.set_xticks(x, short, fontsize=8.5)
     ax.set_ylim(0, 112)
     ax.set_ylabel("%")
-    ax.legend(loc="upper right", fontsize=8.5)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=8.5)
     ax.set_title("b. Precision and recall of each decision", loc="left")
     fig.suptitle(f"Fig. 8  'Already done?' check (retrieval hit@1 {res['retrieval_hit@1'] * 100:.0f}%, hit@3 {res['retrieval_hit@3'] * 100:.0f}%)",
                  x=0.01, ha="left", fontsize=11)
@@ -744,7 +760,7 @@ def cost(runs, R):
                     whiskerprops={"color": BLUE}, capprops={"color": BLUE})
     ax.set_yticks(range(1, len(order) + 1), order)
     ax.invert_yaxis()
-    ax.set_xlabel("Seconds per call, incl. queueing (p5–p95 whiskers hidden outliers)")
+    ax.set_xlabel("Seconds per call incl. queueing (whiskers 1.5×IQR, outliers hidden)")
     ax.set_title(f"b. Call latency (night wall-clock median {np.median(walls):.0f} s)", loc="left")
     fig.suptitle("Fig. 10  Cost and latency of one night (Claude Haiku 5.5, effort low)", x=0.01, ha="left", fontsize=11)
     fig.tight_layout()
@@ -753,7 +769,7 @@ def cost(runs, R):
 
 def judges(R):
     pw = jl(JUDGE / "pairwise.jsonl")
-    cross = jl(JUDGE / "cross.jsonl")
+    cross = jl(JUDGE / "cross.jsonl") or jl(JUDGE / "second.jsonl")
     if not pw:
         return
     first = np.mean([r["first_won"] for r in pw])
@@ -779,10 +795,10 @@ def judges(R):
         other = r["second"] if r["first"] == "full" else r["first"]
         cross_wr[other].append(r["winner"] == other)
     R["judges"] = {"sonnet_first_position_win_rate": float(first), "sonnet_order_consistency": float(np.mean(cons)) if cons else None,
-                   "n_swapped_pairs": len(cons), "cross_family_agreement": float(np.mean(agree)) if agree else None,
-                   "cross_family_kappa": kappa, "n_cross": len(agree),
-                   "cross_family_models": dict(Counter(r["judge"] for r in cross)),
-                   "cross_family_win_rate_vs_full": {k: float(np.mean(v)) for k, v in cross_wr.items()}}
+                   "n_swapped_pairs": len(cons), "second_judge_agreement": float(np.mean(agree)) if agree else None,
+                   "second_judge_kappa": kappa, "n_second": len(agree),
+                   "second_judge_models": dict(Counter(r["judge"] for r in cross)),
+                   "second_judge_win_rate_vs_full": {k: float(np.mean(v)) for k, v in cross_wr.items()}}
 
 
 def health(run_dir: Path) -> dict:
@@ -837,6 +853,23 @@ def scaling_and_fix(runs, R):
     fx["v2_win_rate_vs_v1"] = pair_rate("full", "full_v2")
     fx["v2_win_rate_vs_single_call"] = pair_rate("single_call", "full_v2")
     R["fix"] = fx
+    if "full" in fx and "full_v2" in fx:
+        fig, ax = plt.subplots(figsize=(8, 3.2))
+        mets = [("full_review_rate", "Hypotheses with all 3 critic reviews"), ("killtest_coverage", "Top-3 with a kill-test"),
+                ("bad_json_rate", "Calls needing a JSON repair")]
+        y = np.arange(len(mets))
+        for j, (v, col, lab) in enumerate((("full", NEUTRAL, "before (v1 caps)"), ("full_v2", BLUE, "after (v2 caps)"))):
+            vals = [fx[v][m] * 100 for m, _ in mets]
+            ax.barh(y + (j - 0.5) * 0.36, vals, 0.34, color=col, label=lab)
+            for i, x in enumerate(vals):
+                ax.text(x + 1, y[i] + (j - 0.5) * 0.36, f"{x:.1f}%", va="center", fontsize=8.5)
+        ax.set_yticks(y, [l for _, l in mets])
+        ax.invert_yaxis()
+        ax.set_xlim(0, 112)
+        ax.set_xlabel("% (18 full nights each, same topics and seeds)")
+        ax.legend(loc="lower right", fontsize=8.5)
+        ax.set_title("Fig. 12  Before and after the fixes this benchmark found", loc="left")
+        save(fig, "fig12_fix")
     if not pts:
         return
     fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.6))

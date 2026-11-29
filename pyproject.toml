@@ -18,6 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 embed = ["fastembed>=0.3"]
+bench = ["matplotlib>=3.8", "scipy>=1.11", "numpy>=1.26", "fastembed>=0.3"]
 
 [project.scripts]
 onion = "peel.cli:main"

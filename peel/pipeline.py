@@ -62,7 +62,7 @@ def title_overlap(a: str, b: str) -> float:
     return len(A & B) / len(A | B) if A and B else 0.0
 
 # Output-token caps per call. v1 caps cut current models off mid-JSON (docs/benchmarks: 59% of
-# kill-tests, 39% of six-card critic batches). Cassettes recorded with v1 caps keep replaying
+# kill-tests, 41% of six-card critic batches). Cassettes recorded with v1 caps keep replaying
 # with them, because the cap is part of each request's cassette key.
 CAPS = {
     "v1": {"generate": 2500, "evolve": 1800, "reflect": 2000, "debate": 1800, "compare": 900,
