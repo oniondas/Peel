@@ -123,7 +123,11 @@ class Literature:
         if r.get("status") != 200:
             self.s2_ok = False
             why = r.get("error") or f"HTTP {r.get('status')}"
-            self.notes.append(f"Semantic Scholar was unavailable ({why}), so I searched arXiv only.")
+            if "429" in str(why) or r.get("status") == 429:
+                plain = "it was rate-limiting requests; an S2_API_KEY raises the limit"
+            else:
+                plain = str(why).split(": {")[0][:120]  # drop the raw response body
+            self.notes.append(f"Semantic Scholar was unavailable ({plain}), so I searched arXiv only.")
             self.trace.emit("literature.fallback", to="arxiv-only", reason=why)
             return []
         self.s2_ok = True

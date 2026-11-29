@@ -143,9 +143,10 @@ separately as API-equivalent usage.
 | Live night: hallucinated citations (OpenRouter free Nemotron generates, Anthropic API Haiku 5.5 judges, live arXiv) | 43 | 103,454 + 40,805 | ₹1.77 | none |
 | Live night: 4× KV-cache compression (same setup) | 39 | 92,100 + 32,008 | ₹1.84 | none |
 | Live night: loss-free MoE load balancing (Anthropic API Haiku 5.5 for every role) | 42 | 113,389 + 42,619 | ₹2.87 | none |
+| Live night: speculative-decoding acceptance (OpenRouter free generates, Haiku 5.5 judges, Anthropic as fallback) | 42 | 92,045 + 30,138 | ₹1.76 | none |
 
 The live nights took about 3 minutes each and replay identically from
-`cassettes/live-citations.jsonl`, `cassettes/live-kv.jsonl` and `cassettes/live-moe.jsonl`
+`cassettes/live-citations.jsonl`, `cassettes/live-kv.jsonl`, `cassettes/live-moe.jsonl` and `cassettes/live-spec.jsonl`
 (`onion replay --cassette cassettes/live-kv.jsonl --check`). Their briefs are in
 [traces/live-citations](traces/live-citations/brief.md) and
 [traces/live-kv](traces/live-kv/brief.md) and [traces/live-moe](traces/live-moe/brief.md).

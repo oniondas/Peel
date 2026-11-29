@@ -162,3 +162,28 @@ def test_exact_key_name_beats_a_same_name_in_other_case(tmp_path, monkeypatch):
     monkeypatch.setenv("Openrouter_api_key", "hosted")
     monkeypatch.setenv("OPENROUTER_API_KEY", "explicit")
     assert Settings.load(tmp_path).get("OPENROUTER_API_KEY") == "explicit"
+
+
+def test_reworded_duplicate_titles_overlap():
+    from peel.pipeline import TITLE_DUP, title_overlap
+
+    assert title_overlap("Sinkhorn-normalized router logits as a cheap, loss-free balancing step",
+                         "Sinkhorn-normalized router logits as a loss-free balancer") >= TITLE_DUP
+    # an evolved child that keeps its parent's topic is not a duplicate
+    assert title_overlap("Passage-Level Entailment Filter with Abstention Cuts Unsupported Citations",
+                         "Passage-Level Entailment Verification with Calibrated Abstention for Literature Review Citations") < TITLE_DUP
+
+
+def test_a_running_night_with_a_silent_trace_shows_as_interrupted(tmp_path):
+    import os
+    import time
+
+    from peel.server import STALE_S, live_status
+
+    (tmp_path / "state.json").write_text("{}")
+    (tmp_path / "trace.jsonl").write_text("")
+    assert live_status(tmp_path, "running") == "running"
+    old = time.time() - STALE_S - 5
+    os.utime(tmp_path / "trace.jsonl", (old, old))
+    assert live_status(tmp_path, "running") == "interrupted"
+    assert live_status(tmp_path, "done") == "done"
