@@ -1,0 +1,20 @@
+Peel
+Copyright 2026 Shounak
+
+Peel is an independent implementation inspired by:
+
+  Gottweis et al., "Towards an AI co-scientist", arXiv:2502.18864 (2025).
+  The generate / reflect / rank (Elo tournament) / evolve / proximity /
+  meta-review agent loop follows the design described in that paper.
+
+The pairwise-judging prompt layout in peel/agents/prompts.py (two
+hypotheses, each with its own review, an instruction to ignore reviewers'
+numeric scores, and a single chosen idea as the answer) follows the
+structure of the ranking prompts in Kaimen-Inc/Co-Scientist
+(https://github.com/Kaimen-Inc/Co-Scientist), licensed under the Apache
+License, Version 2.0. No code was copied from that project.
+
+The demo cassette contains titles, abstracts and author lists of arXiv
+papers, retrieved through the arXiv API. Copyright of that text remains
+with the respective authors; it is included only as recorded API
+responses for reproducible replay.

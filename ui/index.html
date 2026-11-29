@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peel</title>
+<link rel="icon" href="/ui/peel.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="/ui/peel.svg" alt="" width="28" height="28">
+    <span class="word">peel</span>
+  </div>
+  <div class="run-pick">
+    <select id="run" aria-label="Run"></select>
+    <span id="status" class="chip">loading</span>
+  </div>
+  <div class="meter" id="meter" title="Metered spend against the nightly cap">
+    <div class="meter-label"><span>Tonight</span><b id="meter-val">₹0.00</b><span id="meter-cap">of ₹5</span></div>
+    <div class="meter-bar"><i id="meter-fill"></i></div>
+    <div class="meter-sub" id="meter-sub"></div>
+  </div>
+  <div class="lease" id="lease"></div>
+  <button id="kill" class="kill" type="button">Kill</button>
+</header>
+
+<section class="goal">
+  <p class="eyebrow">Research goal</p>
+  <h1 id="goal">…</h1>
+  <p id="summary" class="summary"></p>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="board" aria-selected="true">Tournament</button>
+  <button role="tab" data-tab="split">Disagreement</button>
+  <button role="tab" data-tab="brief">Morning brief</button>
+  <button role="tab" data-tab="safety">Safety</button>
+  <button role="tab" data-tab="trace">Trace</button>
+</nav>
+
+<main>
+  <section id="tab-board" class="tab on">
+    <div class="board-grid">
+      <div class="card">
+        <div class="card-h"><h2>Elo leaderboard</h2><span class="hint">click a row for evidence, reviews and veto</span></div>
+        <table class="lb" id="lb"><thead><tr><th>#</th><th>id</th><th>hypothesis</th><th class="num">Elo</th><th>trajectory</th><th class="num">W–L</th></tr></thead><tbody></tbody></table>
+      </div>
+      <aside class="card detail" id="detail"><p class="empty">Pick a hypothesis.</p></aside>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Debates</h2><span class="hint" id="match-count"></span></div>
+      <ol class="matches" id="matches"></ol>
+    </div>
+  </section>
+
+  <section id="tab-split" class="tab">
+    <div class="card">
+      <div class="card-h"><h2>Where the critics split</h2>
+        <span class="legend"><i class="dot c0"></i>methodologist <i class="dot c1"></i>skeptic <i class="dot c2"></i>novelty <i class="ring"></i>spread ≥ 2</span></div>
+      <div id="split"></div>
+    </div>
+  </section>
+
+  <section id="tab-brief" class="tab">
+    <article class="card brief" id="brief"></article>
+  </section>
+
+  <section id="tab-safety" class="tab">
+    <div class="safety-grid">
+      <div class="card"><div class="card-h"><h2>Stripped before any model saw it</h2></div><div id="stripped"></div></div>
+      <div class="card"><div class="card-h"><h2>Taint blocks</h2></div><div id="taint"></div>
+        <div class="card-h"><h2>Kill switch</h2></div><div id="halt"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-trace" class="tab">
+    <div class="card"><div class="card-h"><h2>Trace</h2><span class="hint" id="trace-count"></span></div><ol class="trace" id="trace"></ol></div>
+  </section>
+</main>
+
+<dialog id="veto-dlg">
+  <form method="dialog">
+    <h3>Strike <span id="veto-hid"></span></h3>
+    <p>The next night will avoid this idea and anything close to it, and the generator will see your reason.</p>
+    <textarea id="veto-reason" rows="3" placeholder="Why is this wrong or not worth a night?" required></textarea>
+    <div class="row"><button value="cancel" class="ghost">Cancel</button><button id="veto-go" value="ok" class="primary">Strike it</button></div>
+  </form>
+</dialog>
+<script src="/ui/app.js"></script>
+</body>
+</html>
