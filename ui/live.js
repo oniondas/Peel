@@ -121,14 +121,14 @@
   // ------------------------------------------------------------ pieces
   const clip = (t) => (String(t).length >= 400 ? String(t).replace(/\s+\S*$/, "") + "…" : t); // stored reviews are capped at 400 chars
   const authors = (p) => (p.authors || []).slice(0, 3).join(", ") + ((p.n_authors || 0) > 3 ? " et al." : "");
-  const src = (p) => (p.source === "reading-list" ? "your reading list" : esc(p.pid)) + (p.year ? " · " + p.year : "");
+  const byline = (p) => (p.source === "reading-list" ? "Your reading list" : authors(p) + (p.year ? ", " + p.year : ""));
   const avatar = (id, cls = "") => { const a = A[id] || { glyph: "?", tone: "muted" }; return `<span class="av t-${a.tone} ${cls}" aria-hidden="true">${a.glyph}</span>`; };
   const who = (id, sub) => `<div class="who">${avatar(id)}<span><b>${esc((A[id] || {}).name || id)}</b>${sub ? `<small>${sub}</small>` : ""}</span></div>`;
 
   function paperCard(p, quote) {
     if (!p) return "";
     return `<a class="pcard" href="${href(p.url)}" target="_blank" rel="noopener" title="${esc(p.abstract || "")}">
-      <span class="src">${src(p)}</span><b>${esc(p.title)}</b><span class="au">${esc(authors(p))}</span>${quote ? `<q>${esc(quote)}</q>` : ""}</a>`;
+      <b>${esc(p.title)}</b><span class="au">${esc(byline(p))}</span>${quote ? `<q>${esc(quote)}</q>` : ""}</a>`;
   }
 
   // debate transcripts come as "Advocate 1: ... Rebuttal of 1 by 2: ..." or "H1 advocate: ... H2 rebuts H1: ..."
@@ -150,12 +150,12 @@
     const e = item.ev;
     switch (item.type) {
       case "round": return `<div class="lv-round"><span>Round ${item.round}</span></div>`;
-      case "phase": return `<div class="lv-phase">${esc(PHASE[item.name])}${item.ev.n ? ` <small>${item.ev.n} in play</small>` : item.ev.players ? ` <small>${item.ev.players} players</small>` : ""}</div>`;
+      case "phase": return `<div class="lv-phase">${esc(PHASE[item.name])}</div>`;
       case "reading": return `<div class="lv-card reading">${who("generate", `read ${item.pids.length} papers before proposing anything`)}
         <div class="shelf">${item.pids.map((pid) => paperCard(m.papers[pid])).join("")}</div></div>`;
       case "hyp": {
         const op = e.origin.split(":")[1] || "";
-        const sub = e.origin.startsWith("evolve") ? `${op} of ${e.parents.join(" + ")}` : `strategy: ${op}`;
+        const sub = e.origin.startsWith("evolve") ? `refined from ${e.parents.join(" and ")}` : "";
         const prem = e.claims.map((c) => c.status === "grounded"
           ? `<div class="lv-prem">${esc(c.text)}${paperCard(c.paper, c.quote)}</div>`
           : `<div class="lv-prem struck"><span>${esc(c.text)}</span><em>struck: ${esc(c.reason)}</em></div>`).join("");
@@ -167,7 +167,7 @@
         const rows = e.reviews.map((r) => `<div class="lv-rev"><div class="lv-rh"><span class="lv-hid">${r.hid}</span><span class="verdict ${r.verdict}">${r.verdict}</span>
           <span class="bars">${DIMS.map((d) => `<i title="${d}: ${r.scores[d]}/5"><s style="width:${r.scores[d] * 20}%"></s></i>`).join("")}</span></div>
           <p class="lv-t">${esc(r.title)}</p><p><b>Concern.</b> ${esc(clip(r.concern))}</p>${r.strength ? `<p class="dim"><b>Strength.</b> ${esc(clip(r.strength))}</p>` : ""}</div>`).join("");
-        return `<div class="lv-card review c-${e.critic}">${who(e.critic, `reviewed ${e.reviews.length} hypotheses`)}<div class="lv-revs">${rows}</div></div>`;
+        return `<div class="lv-card review c-${e.critic}">${who(e.critic)}<div class="lv-revs">${rows}</div></div>`;
       }
       case "judge": {
         const el = m.matchElo[e.mid], loser = e.winner === e.first ? e.second : e.first;
@@ -175,26 +175,26 @@
         const tt = turns(e.debate);
         const side = (n) => (n === 1 ? e.first : n === 2 ? e.second : "");
         const named = (t) => esc(t).replace(/\b(?:H|Hypothesis\s?)([12])\b/g, (_, n) => `<b>${side(+n)}</b>`);
-        const act = (l) => (/rebut/i.test(l) ? "rebuttal" : /concession/i.test(l) ? "concedes" : /closing/i.test(l) ? "closing" : "opening case");
-        const conv = tt.map((t, i) => `<div class="turn s${t.side}" style="--i:${i}"><span class="tl">${esc(side(t.side) || "")}${t.label ? " · " + act(t.label) : ""}</span>${named(t.text)}</div>`).join("");
-        return `<div class="lv-card judge">${who("debate", `match ${e.mid} · ${e.mode === "debate" ? "simulated debate" : "direct comparison"}`)}
+        const act = (l) => (/rebut/i.test(l) ? "rebuts" : /concession/i.test(l) ? "concedes" : /closing/i.test(l) ? "closes" : "opens");
+        const conv = tt.map((t, i) => `<div class="turn s${t.side}" style="--i:${i}"><span class="tl">${esc(side(t.side) || "")}${t.label ? " " + act(t.label) : ""}</span>${named(t.text)}</div>`).join("");
+        return `<div class="lv-card judge">${who("debate")}
           <div class="lv-vs"><div class="${e.winner === e.first ? "won" : ""}"><span class="lv-hid">${e.first}</span>${esc(e.titles[e.first])}</div><span class="vsx">vs</span>
           <div class="${e.winner === e.second ? "won" : ""}"><span class="lv-hid">${e.second}</span>${esc(e.titles[e.second])}</div></div>
           ${conv ? `<div class="conv">${conv}</div>` : ""}
-          <div class="ruling" style="--i:${tt.length}"><b>${e.winner} wins</b>${e.decisive ? ` on ${esc(e.decisive.toLowerCase())}` : ""}${d != null ? `<span class="delta">${e.winner} +${d} · ${loser} −${d} Elo</span>` : ""}
+          <div class="ruling" style="--i:${tt.length}"><b>${e.winner} wins</b>${e.decisive ? ` on ${esc(e.decisive.toLowerCase())}` : ""}${d != null ? `<span class="delta">+${d} Elo</span>` : ""}
           <p>${named(e.rationale)}</p></div></div>`;
       }
-      case "meta": return `<div class="lv-card meta">${who("metareview", `round ${e.round}: advice for the next round`)}
+      case "meta": return `<div class="lv-card meta">${who("metareview", "advice for the next round")}
         <div class="cols"><div><h4>Winning patterns</h4><ul>${e.winning_patterns.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
         <div><h4>Recurring flaws</h4><ul>${e.recurring_flaws.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div></div>`;
-      case "prior": return `<div class="lv-card prior">${who("already_done", `${e.hid} against its nearest paper`)}
+      case "prior": return `<div class="lv-card prior">${who("already_done")}
         <p><span class="lv-hid">${e.hid}</span> ${esc(e.title)}: <b class="pv ${e.verdict}">${esc(e.verdict.replace("_", " "))}</b></p>
         ${paperCard(m.papers[e.pid] || { pid: e.pid, title: e.paper }, e.quote_verified ? e.quote : "")}<p class="dim">${esc(e.explanation)}</p></div>`;
-      case "kill": return `<div class="lv-card ktest">${who("killtest", `cheapest way to disprove ${e.hid}`)}
-        <p><span class="lv-hid">${e.hid}</span> ${esc(e.title)}</p><p class="cost">≈$${e.cost_usd} · ≈${e.time_hours} h</p>
+      case "kill": return `<div class="lv-card ktest">${who("killtest", "the cheapest way to disprove it")}
+        <p><span class="lv-hid">${e.hid}</span> ${esc(e.title)}</p><p class="cost">About $${e.cost_usd} and ${e.time_hours} hours</p>
         <p>${esc(e.experiment)}</p><p><b>Dies if</b> ${esc(e.falsified_if)}</p></div>`;
       case "sys": return `<div class="lv-sys ${item.bad ? "bad" : ""}">${esc(item.text)}</div>`;
-      case "end": return `<div class="lv-round end"><span>Night ${esc(e.status)} · ${e.cost ? e.cost.calls + " agent calls · ₹" + e.cost.metered_inr.toFixed(2) + " metered" : ""}</span></div>`;
+      case "end": return `<div class="lv-round end"><span>Night ${esc(e.status)}${e.cost ? `, cost ₹${e.cost.metered_inr.toFixed(2)}` : ""}</span></div>`;
     }
     return "";
   }
@@ -235,13 +235,13 @@
     $("#lv-bench").innerHTML = AGENTS.map((a) => {
       const s = m.agents[a.id];
       return `<li class="${s.state} ${speaking === a.id && events[vis[pos - 1]].kind.startsWith("say.") ? "speaking" : ""}">${avatar(a.id)}
-        <span><b>${a.name}</b><small>${s.state === "working" ? "working" : a.does}</small></span><em>${s.calls || ""}</em></li>`;
+        <span><b>${a.name}</b>${s.state === "working" ? "<small>working</small>" : ""}</span></li>`;
     }).join("");
 
     // the desk: most recently cited papers float to the top
     const desk = $("#lv-desk"), before = new Map([...desk.children].map((c) => [c.dataset.pid, c.getBoundingClientRect().top]));
     const papers = Object.values(m.papers).sort((a, b) => b.hot - a.hot || b.cites - a.cites || a.pid.localeCompare(b.pid)).slice(0, 7);
-    desk.innerHTML = papers.map((p) => `<div class="dk ${p.hot && p.hot === lastHot(m) ? "hot" : ""}" data-pid="${esc(p.pid)}">${paperCard(p)}<span class="cites">${p.cites ? "cited ×" + p.cites : "not cited yet"}</span></div>`).join("")
+    desk.innerHTML = papers.map((p) => `<div class="dk ${p.hot && p.hot === lastHot(m) ? "hot" : ""}" data-pid="${esc(p.pid)}">${paperCard(p)}${p.cites ? `<span class="cites">cited ${p.cites === 1 ? "once" : p.cites + " times"}</span>` : ""}</div>`).join("")
       || `<p class="empty">No papers yet.</p>`;
     if (animate) [...desk.children].forEach((c) => {
       const t0 = before.get(c.dataset.pid); if (t0 == null) return;
@@ -266,12 +266,11 @@
     // transport
     const n = vis.length;
     $("#lv-scrub").max = n; $("#lv-scrub").value = pos;
-    $("#lv-pos").textContent = `${pos} / ${n}`;
-    $("#lv-where").textContent = (m.round ? `Round ${m.round} · ` : "") + (PHASE[m.phase] || "Waiting to start");
+    $("#lv-where").textContent = (m.round ? `Round ${m.round}, ` : "") + (PHASE[m.phase] || "Waiting to start");
     $("#lv-play").textContent = playing ? "Pause" : pos >= n && n ? "Replay" : "Play";
     $("#lv-play").setAttribute("aria-pressed", playing);
     const chip = $("#lv-mode");
-    chip.textContent = runStatus === "running" && following ? "live" : playing ? `replay ${speed}×` : pos < n ? "paused" : "recorded";
+    chip.textContent = "live"; chip.hidden = !(runStatus === "running" && following);
     chip.className = "chip " + (runStatus === "running" && following ? "running" : playing ? "playing" : "");
     if (newest) {
       // bring the newest card into view; a tall card is shown from its top so you can read it

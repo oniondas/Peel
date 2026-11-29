@@ -23,11 +23,11 @@
     if (stage) return;
     const wrap = $("#lv-table");
     wrap.innerHTML = `<div class="tb-stage" style="width:${W}px;height:${H}px">
-      <div class="tb-seats">${SEATS.map(([id, name, g, tone]) => `<div class="tb-seat" data-a="${id}" style="left:${seatX(id) - 40}px"><span class="av t-${tone}">${g}</span><b>${name}</b><i></i></div>`).join("")}</div>
-      <div class="tb-zone" style="left:22px;top:92px;width:${PW + 12}px;height:${PH + 40}px"><span>Deck</span></div>
-      <div class="tb-zone" style="left:22px;top:252px;width:${PW + 12}px;height:${PH + 40}px"><span>Read</span></div>
-      <div class="tb-zone" style="left:1094px;top:92px;width:178px;height:${CH + 90}px"><span>Discard</span></div>
-      <div class="tb-zone felt" style="left:200px;top:368px;width:886px;height:336px"><span>Standings · by Elo</span></div>
+      <div class="tb-seats">${SEATS.map(([id, name, g, tone]) => `<div class="tb-seat" data-a="${id}" style="left:${seatX(id) - 40}px"><span class="av t-${tone}">${g}</span><b>${name}</b></div>`).join("")}</div>
+      <div class="tb-zone" style="left:22px;top:92px;width:${PW + 12}px;height:${PH + 40}px"></div>
+      <div class="tb-zone" style="left:22px;top:252px;width:${PW + 12}px;height:${PH + 40}px"></div>
+      <div class="tb-zone" style="left:1094px;top:92px;width:178px;height:${CH + 90}px"></div>
+      <div class="tb-zone felt" style="left:200px;top:368px;width:886px;height:336px"></div>
       <div class="tb-vs" id="tb-vs">vs</div>
       <div class="tb-caption" id="tb-caption"></div>
     </div>`;
@@ -64,14 +64,13 @@
     el.classList.toggle("mid", (p.s || 1) > 1 && (p.s || 1) <= 1.3);
   }
 
-  const paperFace = (p) => `<span class="src">${p.source === "reading-list" ? "your reading list" : esc(p.pid)}${p.year ? " · " + p.year : ""}</span>
-    <b>${esc(p.title)}</b><span class="au">${esc((p.authors || []).slice(0, 2).join(", "))}${(p.n_authors || 0) > 2 ? " et al." : ""}</span>`;
+  const paperFace = (p) => `<b>${esc(p.title)}</b><span class="au">${p.source === "reading-list" ? "Your reading list"
+    : esc((p.authors || []).slice(0, 2).join(", ")) + ((p.n_authors || 0) > 2 ? " et al." : "") + (p.year ? ", " + p.year : "")}</span>`;
   const verdictMark = { accept: "✓", revise: "~", reject: "✕" };
-  const hypFace = (h, rank) => `<div class="tc-top"><span class="hid">${h.hid}</span>${rank ? `<span class="rk">#${rank}</span>` : ""}${h.origin.startsWith("evolve") ? `<span class="evo">${esc(h.origin.split(":")[1])}</span>` : ""}<span class="elo">${Math.round(h.elo)}</span></div>
+  const hypFace = (h, rank) => `<div class="tc-top"><span class="hid">${h.hid}</span><span class="elo">${Math.round(h.elo)}</span></div>
     <b>${esc(h.title)}</b>
     <div class="tc-bot"><span class="stamps">${h.stamps.map((s) => `<i class="st ${CRIT[s.critic] || ""} ${s.verdict}" title="${esc(s.critic)}: ${s.verdict}">${verdictMark[s.verdict] || ""}</i>`).join("")}</span>
-    ${h.kt ? `<span class="kt">≈$${esc(h.kt.cost_usd)}</span>` : ""}
-    <span class="wl">${h.w}–${h.l}</span></div>${h.why ? `<div class="tc-why">${esc(h.why)}</div>` : ""}`;
+    ${h.kt ? `<span class="kt">$${esc(h.kt.cost_usd)} to test</span>` : ""}</div>${h.why ? `<div class="tc-why">${esc(h.why)}</div>` : ""}`;
 
   function paint(m, cur, animate, events) {
     ensureStage();
@@ -147,14 +146,13 @@
       s.classList.toggle("working", a.state === "working");
       s.classList.toggle("speaking", !!focus && (focus.kind === "say.review" ? focus.critic : focus.kind === "say.judge" ? "debate"
         : focus.kind === "say.hypothesis" ? (focus.origin.startsWith("evolve") ? "evolve" : "generate") : { "say.metareview": "metareview", "say.already_done": "already_done", "say.killtest": "killtest" }[focus.kind]) === s.dataset.a);
-      $("i", s).textContent = a.calls || "";
     });
     $("#tb-vs").classList.toggle("on", !!arena);
-    const cap = arena ? `Match ${arena.mid}${arena.mode === "debate" ? " · debate" : ""}: <b>${arena.winner}</b> wins${arena.decisive ? " on " + esc(arena.decisive.toLowerCase()) : ""}`
+    const cap = arena ? `Match ${arena.mid}: <b>${arena.winner}</b> wins${arena.decisive ? " on " + esc(arena.decisive.toLowerCase()) : ""}`
       : focus && focus.kind === "say.hypothesis" ? `${focus.hid} dealt${(m.hyps[focus.hid]?.cites || []).length ? `, citing ${m.hyps[focus.hid].cites.length} paper${m.hyps[focus.hid].cites.length > 1 ? "s" : ""}` : ""}`
       : focus && focus.kind === "say.review" ? `${esc(focus.critic)} stamps ${focus.reviews.length} cards`
-      : focus && focus.kind === "say.killtest" ? `${focus.hid}: cheapest way to kill it, ≈$${esc(focus.cost_usd)} and ${esc(focus.time_hours)} h`
-      : focus && focus.kind === "say.already_done" ? `${focus.hid} against ${esc(focus.pid)}: ${esc(focus.verdict.replace("_", " "))}`
+      : focus && focus.kind === "say.killtest" ? `${focus.hid}: the cheapest test that could kill it costs about $${esc(focus.cost_usd)}`
+      : focus && focus.kind === "say.already_done" ? `${focus.hid}: ${esc(focus.verdict.replace("_", " "))}`
       : shuffling ? "Shuffling the standings" : reading ? `Reading ${Object.keys(m.papers).length} papers` : "";
     const capEl = $("#tb-caption");
     if (capEl.dataset.h !== cap) { capEl.dataset.h = cap; capEl.innerHTML = cap; capEl.classList.remove("in"); void capEl.offsetWidth; capEl.classList.add("in"); }

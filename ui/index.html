@@ -21,7 +21,6 @@
   <div class="meter" id="meter" title="Metered spend against the nightly cap">
     <div class="meter-label"><span>Tonight</span><b id="meter-val">₹0.00</b><span id="meter-cap">of ₹5</span></div>
     <div class="meter-bar"><i id="meter-fill"></i></div>
-    <div class="meter-sub" id="meter-sub"></div>
   </div>
   <div class="lease" id="lease"></div>
   <button id="theme" class="theme" type="button" aria-label="Switch to dark mode" title="Light / dark"></button>
@@ -29,7 +28,6 @@
 </header>
 
 <section class="goal">
-  <p class="eyebrow">Research goal</p>
   <h1 id="goal">…</h1>
   <p id="summary" class="summary"></p>
 </section>
@@ -47,13 +45,13 @@
   <section id="tab-board" class="tab on">
     <div class="board-grid">
       <div class="card">
-        <div class="card-h"><h2>Elo leaderboard</h2><span class="hint">click a row for evidence, reviews and veto</span></div>
-        <table class="lb" id="lb"><thead><tr><th>#</th><th>id</th><th>hypothesis</th><th class="num">Elo</th><th>trajectory</th><th class="num">W–L</th></tr></thead><tbody></tbody></table>
+        <div class="card-h"><h2>Leaderboard</h2></div>
+        <table class="lb" id="lb"><thead><tr><th></th><th>Hypothesis</th><th class="num">Elo</th><th></th><th class="num">Record</th></tr></thead><tbody></tbody></table>
       </div>
       <aside class="card detail" id="detail"><p class="empty">Pick a hypothesis.</p></aside>
     </div>
     <div class="card">
-      <div class="card-h"><h2>Debates</h2><span class="hint" id="match-count"></span></div>
+      <div class="card-h"><h2>Debates</h2></div>
       <ol class="matches" id="matches"></ol>
     </div>
   </section>
@@ -71,7 +69,7 @@
         <button type="button" data-s="1">1×</button><button type="button" data-s="2">2×</button><button type="button" data-s="4">4×</button><button type="button" data-s="16">16×</button><button type="button" data-s="64">64×</button>
       </div>
       <input id="lv-scrub" type="range" min="0" max="0" value="0" aria-label="Position in the night">
-      <div class="lv-meta"><span id="lv-mode" class="chip">recorded</span><span id="lv-where"></span><span id="lv-pos" class="mono"></span></div>
+      <div class="lv-meta"><span id="lv-mode" class="chip">recorded</span><span id="lv-where"></span></div>
     </div>
     <div class="lv-views" role="tablist">
       <button type="button" data-v="table" aria-selected="true">Card table</button><button type="button" data-v="transcript" aria-selected="false">Transcript</button>
@@ -82,8 +80,8 @@
     </div>
     <div class="lv-grid" id="lv-transcript" hidden>
       <aside class="lv-side">
-        <div class="card"><div class="card-h"><h2>The bench</h2><span class="hint">calls</span></div><ul class="lv-bench" id="lv-bench"></ul></div>
-        <div class="card"><div class="card-h"><h2>On the desk</h2><span class="hint">latest cited first</span></div><div class="lv-desk" id="lv-desk"></div></div>
+        <div class="card"><div class="card-h"><h2>The bench</h2></div><ul class="lv-bench" id="lv-bench"></ul></div>
+        <div class="card"><div class="card-h"><h2>On the desk</h2></div><div class="lv-desk" id="lv-desk"></div></div>
       </aside>
       <div class="card lv-feedwrap"><div class="lv-feed" id="lv-feed"><div id="lv-now"></div></div></div>
     </div>
@@ -110,7 +108,7 @@
   </section>
 
   <section id="tab-trace" class="tab">
-    <div class="card"><div class="card-h"><h2>Trace</h2><span class="hint" id="trace-count"></span></div><ol class="trace" id="trace"></ol></div>
+    <div class="card"><div class="card-h"><h2>Trace</h2></div><ol class="trace" id="trace"></ol></div>
   </section>
 </main>
 

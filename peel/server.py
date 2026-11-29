@@ -20,7 +20,7 @@ from .safety.killswitch import read_kill, request_kill
 UI_DIR = Path(__file__).resolve().parent.parent / "ui"
 RUN_ID = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-         ".svg": "image/svg+xml", ".json": "application/json", ".png": "image/png"}
+         ".svg": "image/svg+xml", ".woff2": "font/woff2", ".json": "application/json", ".png": "image/png"}
 
 
 def make_handler(s: Settings, port: int):
