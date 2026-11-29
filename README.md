@@ -10,6 +10,12 @@ The design follows Google's AI co-scientist paper
 cheap: ₹0 of tooling, local or free models where they're good enough, a hard
 ₹5 nightly cap on anything metered, and a replay mode that needs no keys at all.
 
+![Walkthrough: goal, night, tournament, strike, kill, morning brief](docs/walkthrough.gif)
+
+A 2½-minute captioned walkthrough is in
+[docs/walkthrough.mp4](docs/walkthrough.mp4) (re-record it with
+`node scripts/walkthrough/record.mjs`).
+
 ## One-command demo (replay, zero keys)
 
 ```bash
