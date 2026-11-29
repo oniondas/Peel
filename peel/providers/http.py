@@ -103,21 +103,35 @@ class OpenRouterProvider(_HTTPProvider):
         if not api_key:
             raise ProviderError("OPENROUTER_API_KEY is not set")
         self.api_key = api_key
-        self.billing = "free" if model.endswith(":free") else "metered"
+        self.models = [m.strip() for m in model.split(",") if m.strip()]
+        # Free only if every model in the fallback chain is free.
+        self.billing = "free" if all(m.endswith(":free") for m in self.models) else "metered"
 
     async def complete(self, req: LLMRequest) -> LLMResponse:
         body = {
-            "model": self.model,
+            "model": self.models[0],
             "messages": [{"role": "system", "content": req.system}, {"role": "user", "content": req.prompt}],
             "temperature": req.temperature,
             "max_tokens": req.max_tokens,
         }
+        if len(self.models) > 1:
+            body["models"] = self.models[1:]  # OpenRouter tries these if the first errors
         if req.json:
             body["response_format"] = {"type": "json_object"}
         data = await self._post(safe_url("openrouter.chat"), body, {"Authorization": f"Bearer {self.api_key}", "X-Title": "Peel"})
-        usage = data.get("usage", {})
-        text = data["choices"][0]["message"].get("content") or ""
-        return LLMResponse(text, self.name, self.model, self.billing, usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
+        if data.get("error"):  # OpenRouter can answer 200 with an upstream error
+            err = data["error"]
+            code = err.get("code") if isinstance(err, dict) else None
+            raise ProviderError(f"openrouter: {str(err)[:200]}", retryable=code in (429, 502, 503))
+        choices = data.get("choices") or []
+        if not choices:
+            raise ProviderError(f"openrouter returned no choices: {str(data)[:200]}", retryable=True)
+        usage = data.get("usage") or {}
+        text = choices[0].get("message", {}).get("content") or ""
+        served = data.get("model") or self.models[0]
+        cost = usage.get("cost")
+        return LLMResponse(text, self.name, served, self.billing, usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0),
+                           notional_usd=float(cost) if cost is not None else None)
 
 
 class AnthropicProvider(_HTTPProvider):

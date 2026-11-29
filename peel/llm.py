@@ -28,14 +28,25 @@ from .trace import Tracer
 CONCURRENCY = {"ollama": 1, "claude-cli": 3, "codex-cli": 2, "gemini": 2, "openrouter": 2, "anthropic": 4, "replay": 8}
 
 
+# OpenRouter's free roster changes often (llama-3.3-70b:free was withdrawn).
+# A comma-separated list is sent as OpenRouter's `models` fallback chain, so
+# one model being rate-limited or retired doesn't stop the night.
+OPENROUTER_FREE_DEFAULT = ",".join([
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "baidu/ernie-5.5-flash-preview:free",
+])
+
+
 def default_model(settings: Settings, provider: str, role: str) -> str:
     strong = role in ("reflect", "debate", "metareview", "already_done")
     g = settings.get
     return {
         "ollama": g("ONION_OLLAMA_MODEL", "qwen2.5:7b-instruct"),
         "gemini": g("ONION_GEMINI_MODEL", "gemini-2.5-flash"),
-        "openrouter": g("ONION_OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free"),
-        "anthropic": g("ONION_ANTHROPIC_MODEL", "claude-opus-5-5"),
+        "openrouter": g("ONION_OPENROUTER_MODEL", OPENROUTER_FREE_DEFAULT),
+        # Haiku by default: one Opus call can use most of the ₹5 nightly cap.
+        "anthropic": (g("ONION_ANTHROPIC_STRONG_MODEL") or g("ONION_ANTHROPIC_MODEL", "claude-haiku-5-5")) if strong else g("ONION_ANTHROPIC_MODEL", "claude-haiku-5-5"),
         "claude-cli": g("ONION_CLAUDE_CLI_STRONG_MODEL", "claude-sonnet-5-5") if strong else g("ONION_CLAUDE_CLI_MODEL", "claude-haiku-5-5"),
         "codex-cli": g("ONION_CODEX_CLI_MODEL", ""),
     }.get(provider, "")
