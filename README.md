@@ -89,6 +89,29 @@ flowchart LR
 
 [SAFETY.md](SAFETY.md) lists the file and line for each guard, plus the honest limits.
 
+## The jury
+
+Nine agents share the table each night. Three critics score every hypothesis on
+plausibility, novelty, testability and grounding without seeing each other's
+scores, a judge settles the head-to-heads, and the rest generate, refine and
+check. Their portraits are the ones the app draws on the card table.
+
+| | Juror | Job | Character | Model, temperature |
+|---|---|---|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/jury/generate-dark.png"><img src="docs/jury/generate.png" width="56" height="56" alt="Generator"></picture> | **Generator** | Proposes the first batch of hypotheses from the papers it reads. | The bold one. Goes past the literature, but must back every premise with a word-for-word quote or it gets struck. | Cheap, 0.9 |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/jury/methodologist-dark.png"><img src="docs/jury/methodologist.png" width="56" height="56" alt="Methodologist"></picture> | **Methodologist** | Critic: can it be tested? | The careful one. Wants a clean experiment and an effect that is specific and measurable. | Strong, 0.3 |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/jury/skeptic-dark.png"><img src="docs/jury/skeptic.png" width="56" height="56" alt="Skeptic"></picture> | **Skeptic** | Critic: is it wrong? | The doubter. Hunts for confounds, broken mechanisms and evidence that says otherwise. | Strong, 0.3 |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/jury/novelty-dark.png"><img src="docs/jury/novelty.png" width="56" height="56" alt="Novelty critic"></picture> | **Novelty critic** | Critic: is it new? | The one who has read everything. Marks down anything that restates a known result. | Strong, 0.3 |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/jury/debate-dark.png"><img src="docs/jury/debate.png" width="56" height="56" alt="Judge"></picture> | **Judge** | Runs the pairwise debates that set the Elo ranking. | The court. Weighs correctness, novelty, testability and grounding, and ignores the critics' numbers. | Strong, 0.2 |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/jury/evolve-dark.png"><img src="docs/jury/evolve.png" width="56" height="56" alt="Evolver"></picture> | **Evolver** | Rewrites the winners in later rounds. | The gardener. Fixes the flaws reviewers found, simplifies or combines ideas, and never settles for a paraphrase. | Cheap, 0.8 |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/jury/metareview-dark.png"><img src="docs/jury/metareview.png" width="56" height="56" alt="Meta-reviewer"></picture> | **Meta-reviewer** | Reads every review and debate after each round. | The coach. Spots what makes ideas win or lose and turns it into advice for the next round. | Strong, 0.3 |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/jury/already_done-dark.png"><img src="docs/jury/already_done.png" width="56" height="56" alt="Prior-art check"></picture> | **Prior-art check** | Asks whether a finalist is already published. | The librarian. Compares each finalist with paper abstracts, and a kill only counts if its quote is really in the abstract. | Strong, 0.0 |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/jury/killtest-dark.png"><img src="docs/jury/killtest.png" width="56" height="56" alt="Kill-tester"></picture> | **Kill-tester** | Designs the cheapest experiment that could disprove each finalist. | The demolition crew. Prefers open models and datasets to new training, and states the time in hours. | Cheap, 0.4 |
+
+*Strong* roles run on `ONION_STRONG_PROVIDER` when it is set; *cheap* roles stay on
+`ONION_PROVIDER`. A separate dedupe judge (temperature 0) checks each new
+hypothesis against tonight's earlier ones, so reworded repeats are dropped before the critics see them.
+
 ## Results
 
 [docs/benchmarks](docs/benchmarks/README.md) is a paper-style evaluation: 210
