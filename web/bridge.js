@@ -145,11 +145,11 @@
         <label class="byok-check"><input id="byok-remember" type="checkbox"> Remember the key on this device</label>
       </div>
       <label>Model<input id="byok-model" spellcheck="false"></label>
-      <label>Research goal<textarea id="byok-goal" rows="3" required placeholder="What should Peel think about tonight?"></textarea></label>
+      <label>Research goal<textarea id="byok-goal" rows="3" placeholder="What should Peel think about tonight?"></textarea></label>
       <label>Search terms for papers (optional)<input id="byok-query" placeholder="defaults to the goal"></label>
       <label>Rounds<select id="byok-rounds"><option>1</option><option>2</option><option>3</option></select></label>
       <p id="byok-note" class="byok-note" role="status"></p>
-      <div class="row"><button value="cancel" class="ghost">Close</button><button id="byok-go" type="button" class="primary">Start the night</button></div>
+      <div class="row"><button value="cancel" class="ghost" formnovalidate>Close</button><button id="byok-go" type="button" class="primary">Start the night</button></div>
     </form>`;
     document.body.appendChild(dlg);
     const sel = $("#byok-provider", dlg);
@@ -214,9 +214,24 @@
       if (!r.ok || !d.key) throw new Error(d.error?.message || `HTTP ${r.status}`);
       store.set("peel.key.openrouter", d.key, false);
       $("#byok-provider", dlg).onchange();
-      setNote("Connected to OpenRouter. Write a goal and start the night.");
+      try { const g = sessionStorage.getItem("peel.goal"); if (g) { $("#byok-goal", dlg).value = g; sessionStorage.removeItem("peel.goal"); } } catch (e) {}
+      setNote("Connected to OpenRouter. Check the goal and start the night.");
     } catch (e) { setNote(`OpenRouter sign-in failed: ${e.message}`, true); }
   }
+
+  // Used by web/landing.js and by WebMCP tools.
+  window.PeelHosted = {
+    openRun(goal, provider) {
+      const dlg = $("#byok");
+      if (provider && PROVIDERS[provider]) { $("#byok-provider", dlg).value = provider; $("#byok-provider", dlg).onchange(); }
+      if (goal) $("#byok-goal", dlg).value = goal;
+      if (!dlg.open) dlg.showModal();
+      ($("#byok-key", dlg).value ? $("#byok-goal", dlg) : $("#byok-key", dlg)).focus();
+    },
+    connectOpenRouter(goal) { try { if (goal) sessionStorage.setItem("peel.goal", goal); } catch (e) {} startOAuth(); },
+    hasKey() { return Object.keys(PROVIDERS).some((k) => store.get("peel.key." + k)); },
+    listAll, route,
+  };
 
   document.addEventListener("DOMContentLoaded", () => {
     const dlg = panel();

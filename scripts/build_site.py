@@ -56,7 +56,7 @@ def index_html() -> str:
     t = t.replace('<link rel="stylesheet" href="ui/style.css">',
                   '<link rel="stylesheet" href="ui/style.css">\n<link rel="stylesheet" href="web/hosted.css">\n'
                   '<meta name="description" content="Peel, an overnight research co-scientist. Watch recorded nights, or run one in your browser with your own key.">')
-    t = t.replace('<script src="ui/avatars.js"></script>', '<script src="web/bridge.js"></script>\n<script src="ui/avatars.js"></script>')
+    t = t.replace('<script src="ui/avatars.js"></script>', '<script src="web/bridge.js"></script>\n<script src="web/landing.js"></script>\n<script src="ui/avatars.js"></script>')
     assert "web/bridge.js" in t and "web/hosted.css" in t, "ui/index.html changed shape; update build_site.py"
     # vercel.json's Content-Security-Policy allows inline scripts only by hash
     csp = json.dumps(json.loads((REPO / "vercel.json").read_text(encoding="utf-8"))["headers"])
@@ -73,7 +73,7 @@ def main(out: Path) -> None:
     shutil.copytree(REPO / "ui", out / "ui")
     (out / "index.html").write_text(index_html(), encoding="utf-8")
     (out / "web").mkdir()
-    for f in ("bridge.js", "worker.js", "hosted.css"):
+    for f in ("bridge.js", "landing.js", "worker.js", "hosted.css"):
         shutil.copy(REPO / "web" / f, out / "web" / f)
     (out / "py").mkdir()
     shutil.copy(REPO / "web" / "httpx_browser.py", out / "py" / "httpx_browser.py")
