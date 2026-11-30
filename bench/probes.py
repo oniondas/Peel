@@ -4,6 +4,7 @@
     python -m bench.probes entail      # does a 'grounded' premise really follow from its sentence? (Sonnet audit)
     python -m bench.probes novelty     # "already done?" check on restated vs mutated published ideas
     python -m bench.probes dedupe      # proximity filter on paraphrase / different-idea pairs
+    python -m bench.probes dedupe_judge  # the two-stage check (shortlist + judge) on the same pairs
     python -m bench.probes elo         # full round-robin re-judging of each topic's pool
 """
 
@@ -243,6 +244,41 @@ async def dedupe_probe(per_run: int = 8) -> None:
     print(f"dedupe: {len(rows)} pairs")
 
 
+async def dedupe_judge_probe() -> None:
+    """Stage two of the pipeline's duplicate check (prompts.same_idea) on every
+    dedupe.json pair: the rewrite is the new idea, the original is the earlier one."""
+    from peel.pipeline import SEMANTIC_SHORTLIST
+
+    rows = json.loads((OUT / "dedupe.json").read_text())
+    cl = Client("probe:dedupe_judge", concurrency=8)
+
+    def as_card(text: str) -> str:
+        title, _, rest = text.partition(". ")
+        return f"Title: {title}\nHypothesis: {rest}"
+
+    async def judge(r):
+        try:
+            out = await cl.claude(HAIKU, prompts.SYSTEM["dedupe"], prompts.same_idea(as_card(r["b"]), [("h01", as_card(r["a"]))]), max_tokens=600)
+            r["judge_same"] = str(out.get("same_as", "none")).strip() == "h01"
+        except Exception:  # noqa: BLE001
+            r["judge_same"] = None
+        r["shortlist_hash"] = r["hash_sim"] >= SEMANTIC_SHORTLIST["hash"]
+        if "bge_sim" in r:
+            r["shortlist_bge"] = r["bge_sim"] >= SEMANTIC_SHORTLIST["fastembed"]
+        return r
+
+    rows = await asyncio.gather(*(judge(r) for r in rows))
+    await cl.aclose()
+    write("dedupe_judge", rows)
+    ok = [r for r in rows if r["judge_same"] is not None]
+    for name, key in (("judge alone", None), ("hash shortlist + judge", "shortlist_hash"), ("bge shortlist + judge", "shortlist_bge")):
+        hit = lambda r: r["judge_same"] and (key is None or r.get(key, False))
+        for kind in ("paraphrase", "different_mechanism", "other_pipeline_hypothesis"):
+            g = [r for r in ok if r["kind"] == kind]
+            print(f"{name:24s} {kind:26s} flagged {sum(map(hit, g))}/{len(g)}")
+    print(f"dedupe_judge: {len(ok)}/{len(rows)} judged")
+
+
 # ----------------------------------------------------------------------- elo
 async def elo_probe(orders: int = 2) -> None:
     """Every pair of each topic's seed-1 `full` pool judged by the pipeline's
@@ -283,4 +319,4 @@ if __name__ == "__main__":
     if what == "grounding":
         grounding_probe()
     else:
-        asyncio.run({"entail": entail_probe, "novelty": novelty_probe, "dedupe": dedupe_probe, "elo": elo_probe}[what]())
+        asyncio.run({"entail": entail_probe, "novelty": novelty_probe, "dedupe": dedupe_probe, "dedupe_judge": dedupe_judge_probe, "elo": elo_probe}[what]())

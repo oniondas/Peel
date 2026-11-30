@@ -45,6 +45,11 @@ SYSTEM = {k: Trusted(v + "\n" + UNTRUSTED_NOTE) for k, v in {
         "DISPROVE it. Prefer existing open models, datasets and checkpoints over new training. Estimate cost "
         "in US dollars of compute and time in hours realistically."
     ),
+    "dedupe": (
+        "You check whether a new research hypothesis is the same idea as one proposed earlier tonight, "
+        "only reworded. Same idea means the same mechanism and the same testable prediction. A different "
+        "mechanism or prediction for the same goal is a different idea, even if the wording overlaps."
+    ),
     "already_done": (
         "You check whether a hypothesis has already been published. You compare it with one paper abstract "
         "and decide if the abstract already reports the same idea."
@@ -174,6 +179,22 @@ Design the single cheapest experiment that would most likely DISPROVE this hypot
 
 Return JSON:
 {{"experiment": "what to run, concretely", "falsified_if": "the observation that kills it", "cost_usd": 12.5, "time_hours": 6, "resources": "models, datasets, hardware", "why_cheapest": "one sentence"}}"""
+
+
+def same_idea(card, earlier: list[tuple[str, str]]) -> str:
+    others = "\n\n".join(f'<hypothesis id="{hid}">\n{c}\n</hypothesis>' for hid, c in earlier)
+    return f"""New hypothesis:
+<hypothesis id="new">
+{card}
+</hypothesis>
+
+Earlier hypotheses:
+{others}
+
+Is the new hypothesis the same idea as one of the earlier ones, only reworded? Answer with the id of that earlier hypothesis, or "none" if it proposes a different mechanism, a different prediction, or a materially different test from all of them.
+
+Return JSON:
+{{"same_as": "none", "explanation": "one sentence"}}"""
 
 
 def already_done(card, pid, title, abstract) -> str:

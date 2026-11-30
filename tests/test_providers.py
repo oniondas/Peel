@@ -187,3 +187,69 @@ def test_a_running_night_with_a_silent_trace_shows_as_interrupted(tmp_path):
     os.utime(tmp_path / "trace.jsonl", (old, old))
     assert live_status(tmp_path, "running") == "interrupted"
     assert live_status(tmp_path, "done") == "done"
+
+
+def _fake_gemini(tmp_path, monkeypatch, reply: str):
+    import os
+    import stat
+
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    log = tmp_path / "gemini.log"
+    script = bindir / "gemini"
+    script.write_text(f"""#!/usr/bin/env python3
+import json, os, sys
+stdin = sys.stdin.read()
+cwd = os.getcwd()
+json.dump({{"argv": sys.argv[1:], "stdin": stdin, "cwd": cwd,
+           "settings": json.load(open(os.path.join(cwd, ".gemini", "settings.json"))),
+           "system": open(os.environ["GEMINI_SYSTEM_MD"]).read(),
+           "trust": os.environ.get("GEMINI_CLI_TRUST_WORKSPACE")}}, open({str(log)!r}, "w"))
+print("Warning: 256-color support not detected.")
+print({reply!r})
+""")
+    script.chmod(script.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ['PATH']}")
+    return log
+
+
+def test_gemini_cli_runs_tool_less_with_the_prompt_on_stdin(tmp_path, monkeypatch):
+    from peel.providers.cli import GeminiCLIProvider
+
+    reply = json.dumps({"response": '{"ok": 1}', "stats": {"models": {"gemini-3-flash": {"tokens": {"prompt": 120, "candidates": 7, "thoughts": 3}}}}})
+    log = _fake_gemini(tmp_path, monkeypatch, reply)
+    r = asyncio.run(GeminiCLIProvider("").complete(LLMRequest(role="generate", system="SYS", prompt="secret prompt", json=True)))
+    seen = json.loads(log.read_text())
+    assert r.text == '{"ok": 1}' and r.model == "gemini-3-flash" and r.billing == "subscription"
+    assert (r.input_tokens, r.output_tokens) == (120, 10)
+    assert seen["stdin"] == "secret prompt" and "secret prompt" not in " ".join(seen["argv"])
+    assert seen["settings"]["tools"]["core"] == ["peel_no_tools"] and seen["settings"]["mcp"]["allowed"] == ["peel_no_servers"]
+    assert seen["system"].startswith("SYS") and "JSON" in seen["system"]
+    assert "--approval-mode" in seen["argv"] and seen["argv"][seen["argv"].index("--approval-mode") + 1] == "plan"
+    assert seen["trust"] == "true"
+
+
+def test_gemini_cli_quota_error_is_retryable(tmp_path, monkeypatch):
+    from peel.providers.cli import GeminiCLIProvider
+
+    _fake_gemini(tmp_path, monkeypatch, json.dumps({"error": {"type": "Error", "message": "Quota exceeded (429)", "code": 429}}))
+    with pytest.raises(ProviderError) as e:
+        asyncio.run(GeminiCLIProvider("gemini-3-pro").complete(LLMRequest(role="debate", system="S", prompt="p")))
+    assert e.value.retryable
+
+
+def test_plan_clis_default_to_the_plan_model(tmp_path):
+    s = Settings.load(tmp_path)
+    assert default_model(s, "gemini-cli", "generate") == "" and default_model(s, "codex-cli", "debate") == ""
+    s.env["ONION_GEMINI_CLI_STRONG_MODEL"] = "gemini-3-pro"
+    assert default_model(s, "gemini-cli", "debate") == "gemini-3-pro"
+    assert default_model(s, "gemini-cli", "generate") == ""
+
+
+def test_a_signed_out_plan_cli_stops_the_night_with_the_login_command(tmp_path, monkeypatch):
+    from peel.providers.base import ProviderFatal
+    from peel.providers.cli import GeminiCLIProvider
+
+    _fake_gemini(tmp_path, monkeypatch, json.dumps({"error": {"type": "Error", "message": "Invalid auth method selected.", "code": 41}}))
+    with pytest.raises(ProviderFatal, match="run `gemini` once"):
+        asyncio.run(GeminiCLIProvider("").complete(LLMRequest(role="debate", system="S", prompt="p")))

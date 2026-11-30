@@ -52,7 +52,8 @@ cost meter, backoff, canary scanning, taint marking and tracing.
 | `openrouter` | any `:free` model, or paid models (metered) | free / metered |
 | `anthropic` | Messages API; best kept for the strong roles only | metered, counts against the cap |
 | `claude-cli` | `claude -p` headless on your Claude subscription | subscription (shown, not capped) |
-| `codex-cli` | `codex exec` headless on your ChatGPT subscription | subscription |
+| `codex-cli` | `codex exec` headless on your ChatGPT plan (Plus, Pro, Team) | subscription |
+| `gemini-cli` | `gemini` headless on your Google account (free Gemini Code Assist tier or a Google AI plan) | subscription |
 | `orchestrate` | generator CLI for cheap roles, judge CLI for strong roles (`ONION_ORCH_GENERATOR`, `ONION_ORCH_JUDGE`) | subscription |
 
 Split roles with `ONION_STRONG_PROVIDER`, for example
@@ -87,10 +88,11 @@ what happens next.
 |---|---|---|
 | Network | `Gateway.http_get` and providers only, to the fixed endpoints in `ENDPOINTS` | `safe_url` (`peel/safety/taint.py`) |
 | Files written | `runs/<id>/`, `library/`, `.peel/`, cassettes | names are minted ids; `safe_path` |
-| Processes | `claude` and `codex` CLIs only, prompt via stdin | `safe_argv`; `--tools ""`, `--strict-mcp-config`, read-only sandbox |
+| Processes | `claude`, `codex` and `gemini` CLIs only, prompt via stdin | `safe_argv`; `--tools ""`, `--strict-mcp-config`, read-only sandbox |
 | Outgoing messages | none by default; `safe_message` guards any notifier you add | taint check |
 | Claude CLI | text only: `--tools "" --strict-mcp-config --no-session-persistence`, empty temp cwd | `peel/providers/cli.py` |
-| Codex CLI | `--sandbox read-only`, empty temp cwd, prompt says no commands; see SAFETY.md for the limit | `peel/providers/cli.py` |
+| Codex CLI | `--sandbox read-only --ephemeral --ignore-user-config`, empty temp cwd, prompt says no commands; see SAFETY.md for the limit | `peel/providers/cli.py` |
+| Gemini CLI | no built-in tools, no MCP servers, `--approval-mode plan`, Peel's system prompt replaces the agent prompt, empty temp cwd | `peel/providers/cli.py` |
 
 ## Files a run produces
 

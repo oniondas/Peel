@@ -25,7 +25,7 @@ from .safety.killswitch import KillSwitch
 from .safety.taint import Tainted, safe_url, taint
 from .trace import Tracer
 
-CONCURRENCY = {"ollama": 1, "claude-cli": 3, "codex-cli": 2, "gemini": 2, "openrouter": 2, "anthropic": 4, "replay": 8}
+CONCURRENCY = {"ollama": 1, "claude-cli": 3, "codex-cli": 2, "gemini-cli": 2, "gemini": 2, "openrouter": 2, "anthropic": 4, "replay": 8}
 
 
 # OpenRouter's free roster changes often (llama-3.3-70b:free was withdrawn).
@@ -49,6 +49,8 @@ def default_model(settings: Settings, provider: str, role: str) -> str:
         "anthropic": (g("ONION_ANTHROPIC_STRONG_MODEL") or g("ONION_ANTHROPIC_MODEL", "claude-haiku-5-5")) if strong else g("ONION_ANTHROPIC_MODEL", "claude-haiku-5-5"),
         "claude-cli": g("ONION_CLAUDE_CLI_STRONG_MODEL", "claude-sonnet-5-5") if strong else g("ONION_CLAUDE_CLI_MODEL", "claude-haiku-5-5"),
         "codex-cli": g("ONION_CODEX_CLI_MODEL", ""),
+        # empty lets the CLI pick the plan's default model
+        "gemini-cli": g("ONION_GEMINI_CLI_STRONG_MODEL") or g("ONION_GEMINI_CLI_MODEL", "") if strong else g("ONION_GEMINI_CLI_MODEL", ""),
     }.get(provider, "")
 
 
@@ -68,6 +70,8 @@ def make_provider(name: str, model: str, settings: Settings, client: httpx.Async
         return cli.ClaudeCLIProvider(model, procs)
     if name == "codex-cli":
         return cli.CodexCLIProvider(model, procs)
+    if name == "gemini-cli":
+        return cli.GeminiCLIProvider(model, procs)
     if name == "scripted":  # tests only
         from .devtools import ScriptedProvider
 

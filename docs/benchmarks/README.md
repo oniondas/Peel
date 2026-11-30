@@ -12,7 +12,7 @@ The main findings:
 2. **Meta-review and the tournament carry the quality.** Removing meta-review drops the head-to-head win rate to 28% [14, 44]. Removing the Elo tournament drops it to 33% [19, 50]. Removing evolution, dedupe, reflection or the grounding check made no difference we could detect at n = 18 nights.
 3. **More rounds help up to about four.** Six rounds beat one round in 83% of head-to-heads [67, 96]. The rubric score peaks at four rounds, while cost grows linearly (1.5¢ → 9.4¢ per night).
 4. **The benchmark found real bugs, and we fixed them.** With the original output-token caps, 40% of hypotheses silently lost one or more critic reviews: a six-card critic batch was cut off mid-JSON and parsed as a single review. 59% of kill-tests were also truncated. A provider error in meta-review ended the whole night (2 of 192 nights). After the fix, 100% of hypotheses get all three reviews and no call needs a JSON repair. Old cassettes still replay identically.
-5. **The deterministic guards work, with two caveats.** The citation check caught 100% of fabricated quotes, wrong citations and dropped words, and never struck a valid quote (7,070 perturbations). An independent judge rated 64% of "grounded" premises fully supported and 35% partially supported, so the check verifies the quote but not everything the premise adds. The default **hash embedder never catches a reworded duplicate** at its 0.72 threshold (0% recall). bge-small catches 38% at zero false positives.
+5. **The deterministic guards work, with two caveats.** The citation check caught 100% of fabricated quotes, wrong citations and dropped words, and never struck a valid quote (7,070 perturbations). An independent judge rated 64% of "grounded" premises fully supported and 35% partially supported, so the check verifies the quote but not everything the premise adds. The default **hash embedder never catches a reworded duplicate** at its 0.72 threshold (0% recall). bge-small catches 38% at zero false positives. **Fixed after the study** with a two-stage check (similarity shortlist, then a judge call): 96% of paraphrases caught, 0 of 48 different-mechanism rewrites flagged (§9).
 6. **A night costs 4.3¢ (₹3.8) on Haiku 5.5, under the ₹5 cap.** The tournament accounts for 39% of the spend.
 
 Total API spend for the whole study: **$15.22** (pipeline nights $8.02, judging $6.68, probes $0.47). OpenRouter's free models were also planned as a cross-family judge, but the account had used up its daily free quota.
@@ -187,6 +187,16 @@ This probe is the easy case: the restatement is written from the very abstract i
 
 The default hash embedder only catches near-verbatim copies. Its highest paraphrase similarity was 0.54, far below 0.72, and no threshold separates paraphrases from different ideas cleanly: at 0.35 it catches 38% but flags 21% of hard negatives. bge-small separates them much better. Recommendation: use `ONION_EMBEDDER=fastembed` (`pip install peel[embed]`) for real nights. bge-small downloads from Hugging Face on first use. We left the default as it is because the bundled cassettes were recorded with it. This also explains why the dedupe ablation shows no effect: with the hash embedder, dedupe almost never fires.
 
+**Fix: shortlist, then judge (30 November).** Similarity cannot tell "reworded" from "different idea on the same topic", so it now only builds a shortlist. Every earlier active hypothesis with similarity at or above a low floor (hash 0.20, bge 0.80) or title overlap of 0.4 or more goes on it, up to three per new hypothesis. One strong-role call (`prompts.same_idea`) then decides whether the new idea is one of them, only reworded. An evolved child is never checked against its own parent, because refining a parent is the evolver's job and the tournament decides between them. We re-ran the same 168 pairs through the judge prompt on Haiku 5.5 (`python -m bench.probes dedupe_judge`, $0.03):
+
+| Check | Paraphrases caught | Different mechanism flagged | Other same-night pairs flagged |
+|---|---|---|---|
+| hash at 0.72 (before) | 0 / 48 | 0 / 48 | 0 / 72 |
+| hash shortlist (0.20) + judge | **46 / 48** | **0 / 48** | 6 / 70 |
+| bge shortlist (0.80) + judge | 46 / 48 | 0 / 48 | 8 / 70 |
+
+Of the six flagged same-night pairs, two are an evolved child and its parent, which the pipeline never compares. Two are siblings evolved from the same parent, and two are independent ideas that propose closely overlapping designs, so none is a clear false positive. In a live 2-round night on the SAE goal, the check made 7 calls (about 1,400 input tokens each, ₹0.12 in total) and set aside two reworded repeats at hash similarity 0.46 and 0.42, which the old filter would have kept. Cassettes recorded before the fix replay without it (`semantic_dedupe` defaults to off for them).
+
 ## 10. Cost and latency
 
 ![Fig. 10](figures/fig10_cost.png)
@@ -212,7 +222,7 @@ python -m bench.run_matrix --seeds 2 --variants full_r1 full_r2 full_r4 full_r6
 python -m bench.run_matrix --seeds 3 --variants full_v2
 python -m bench.judge rubric && python -m bench.judge pairwise && python -m bench.judge second
 python -m bench.probes grounding        # free
-python -m bench.probes entail && python -m bench.probes novelty && python -m bench.probes dedupe && python -m bench.probes elo
+python -m bench.probes entail && python -m bench.probes novelty && python -m bench.probes dedupe && python -m bench.probes dedupe_judge && python -m bench.probes elo
 python -m bench.analyze                 # figures (PNG + PDF), results.json
 ```
 

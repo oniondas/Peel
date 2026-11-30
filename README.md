@@ -131,9 +131,29 @@ onion replay --cassette cassettes/<run>.jsonl --check
 ```
 
 Providers (`ONION_PROVIDER`): `replay`, `ollama`, `gemini`, `openrouter`,
-`anthropic`, `claude-cli`, `codex-cli`, `orchestrate`. Put cheap roles on a
+`anthropic`, `claude-cli`, `codex-cli`, `gemini-cli`, `orchestrate`. Put cheap roles on a
 local model and judging on a strong one with `ONION_STRONG_PROVIDER`. Details,
 terms of use and rate limits are in [AGENT.md](AGENT.md).
+
+### On your ChatGPT or Gemini plan
+
+Peel can run on a plan you already pay for instead of an API key. It drives
+the official CLI headless, text only, with no tools, and usage counts against
+the plan's limits, not the rupee cap.
+
+| Plan | Install and sign in once | Then |
+|---|---|---|
+| ChatGPT (Plus, Pro, Team) | `npm i -g @openai/codex` then `codex login` | `ONION_PROVIDER=codex-cli` |
+| Google (Gemini Code Assist free tier or a Google AI plan) | `npm i -g @google/gemini-cli` then run `gemini` and choose "Sign in with Google" | `ONION_PROVIDER=gemini-cli` |
+| Claude (Pro, Max) | install Claude Code, then run `claude` | `ONION_PROVIDER=claude-cli` |
+
+Mix them with `ONION_PROVIDER=orchestrate`, for example
+`ONION_ORCH_GENERATOR=gemini-cli ONION_ORCH_JUDGE=codex-cli`, or put one on
+the judging roles only with `ONION_STRONG_PROVIDER`. If a CLI is signed out the
+night stops at once and says which login command to run; with
+`ONION_FALLBACK_PROVIDER` set, the night moves to that provider instead.
+Plans have rolling usage windows, so a long night can hit them; Peel backs off
+and retries.
 
 A sensible ₹0 setup: `ONION_PROVIDER=ollama` (Qwen 2.5 7B) for generation,
 evolution and kill-tests, `ONION_STRONG_PROVIDER=claude-cli` or `gemini` for
