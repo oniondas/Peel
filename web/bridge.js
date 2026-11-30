@@ -47,7 +47,7 @@
   async function route(url, opts) {
     const path = url.split("?")[0];
     if (path === "/api/runs") return json(await listAll());
-    if (path === "/api/status") return json({ lease: { valid: false, reason: "no lease (hosted)", remaining_s: 0 }, kill: liveId ? null : null });
+    if (path === "/api/status") return json({ lease: { valid: false, reason: "no lease (hosted)", remaining_s: 0 }, kill: null });
     if (path === "/api/kill") { if (liveId) await ask({ type: "kill" }); return json({ ok: true }); }
     if (path === "/api/veto") return json({ ok: true });
     const m = path.match(/^\/api\/run\/([^/]+)(\/brief|\/events)?$/);
