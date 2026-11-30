@@ -355,8 +355,9 @@
   window.PeelLive = {
     meter() { paint(false); },
     reset(status) {
-      window.PeelTable?.reset();
-      pause(); events = []; vis = []; pos = 0; runStatus = status || ""; following = runStatus === "running";
+      events = []; vis = []; pos = 0;   // clear first: pause() repaints, and must not redraw the old night's cards
+      pause(); window.PeelTable?.reset();
+      runStatus = status || ""; following = runStatus === "running";
       built.forEach((n) => n.remove()); built.clear(); paint(false);
     },
     status(s) { const was = runStatus; runStatus = s; if (was === "running" && s !== "running") following = false; },

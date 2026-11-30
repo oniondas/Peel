@@ -145,6 +145,21 @@
     node.classList.remove("caret");
   }
 
+  function live(stage, text, done) {
+    const l = $("#ld-live", stage); if (!l) return;
+    $("span", l).textContent = text; l.classList.toggle("done", !!done);
+  }
+  async function count(node, to, ms, token, from = 0) {
+    const t0 = performance.now();
+    for (;;) {
+      if (token !== sampleToken) return false;
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      node.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 2)));
+      if (k >= 1) return true;
+      await wait(30);
+    }
+  }
+
   async function sample(step) {
     const token = ++sampleToken;
     $(".ld-home", el).hidden = true;
@@ -162,16 +177,80 @@
       stage.innerHTML = `<h2>1. You describe an idea</h2><p class="ld-sub">One or two sentences, the way you'd say it to a colleague.</p><div class="ld-typed" id="ld-typed"></div>`;
       await type($("#ld-typed", stage), st.goal, token);
     } else if (step === 1) {
-      const papers = st.papers.slice(0, 6);
-      stage.innerHTML = `<h2>2. Peel reads the papers</h2><p class="ld-sub">${st.papers.length} papers found. Hidden text and prompt injections are stripped before any model sees them.</p><ul class="ld-list">${papers.map((p) => `<li><b>${esc(p.title)}</b><span>${esc((p.authors || []).slice(0, 2).join(", "))}${p.year ? " · " + p.year : ""}</span></li>`).join("")}</ul>`;
-      stage.querySelectorAll(".ld-list li").forEach((li, i) => (li.style.animationDelay = i * 140 + "ms"));
+      const all = st.papers, show = all.slice(0, innerWidth < 720 ? 4 : 6);
+      const srcs = [...new Set(all.map((x) => ({ arxiv: "arXiv", s2: "Semantic Scholar", openalex: "OpenAlex" }[x.source] || x.source)))].join(" and ");
+      stage.innerHTML = `<h2>2. Peel reads the papers</h2>
+        <p class="ld-live" id="ld-live"><i></i><span>Searching ${esc(srcs)}</span></p>
+        <p class="ld-counts"><span><mark id="ld-n1">0</mark> papers found</span></p>
+        <ul class="ld-list ld-feed" id="ld-feed"></ul>
+        <p class="ld-sub ld-after" id="ld-after" hidden></p>`;
+      if (!(await count($("#ld-n1", stage), all.length, 1100, token))) return;
+      live(stage, "Reading every abstract, stripping hidden text and prompt injections");
+      const feed = $("#ld-feed", stage);
+      let prev = null;
+      for (const x of show) {
+        if (prev) prev.classList.add("ok");
+        const li = document.createElement("li");
+        li.innerHTML = `<b>${esc(x.title)}</b><span class="ld-st"><i class="r">reading</i><i class="d">read</i></span>`;
+        feed.appendChild(li); prev = li; li.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        await wait(420); if (token !== sampleToken) return;
+      }
+      prev.classList.add("ok");
+      const more = document.createElement("li"); more.className = "ld-more"; more.innerHTML = `<b>and ${all.length - show.length} more</b>`; feed.appendChild(more);
+      live(stage, "Done reading", true);
+      const stripped = (st.safety?.stripped || []).length;
+      $(".ld-counts", stage).insertAdjacentHTML("beforeend", `<span class="ld-pop"><mark>${st.evidence.length}</mark> quotes kept as evidence</span><span class="ld-pop"><mark>${stripped}</mark> prompt injections found</span>`);
     } else if (step === 2) {
-      const H = Object.fromEntries(st.hypotheses.map((h) => [h.hid, h]));
-      const top = st.leaderboard.slice(0, 4).map((id) => H[id]);
-      stage.innerHTML = `<h2>3. Agents argue it out</h2><p class="ld-sub">A generator drafts ${st.hypotheses.length} hypotheses. Three critics score each one, and a judge runs ${st.matches.length} head-to-head debates to rank them.</p><ol class="ld-list ld-rank">${top.map((h, i) => `<li><b><em>#${i + 1}</em> ${esc(h.title)}</b><span>Elo ${Math.round(h.elo)}</span></li>`).join("")}</ol>`;
-      stage.querySelectorAll(".ld-list li").forEach((li, i) => (li.style.animationDelay = i * 160 + "ms"));
+      const hs = st.hypotheses, show = hs.slice(0, 5), crit = hs.reduce((n, h) => n + (h.reviews || []).length, 0);
+      stage.innerHTML = `<h2>3. Agents argue it out</h2>
+        <p class="ld-live" id="ld-live"><i></i><span>The generator is drafting hypotheses from the evidence</span></p>
+        <p class="ld-counts"><span><mark id="ld-n1">0</mark> hypotheses</span></p>
+        <ol class="ld-list ld-feed ld-rank" id="ld-feed"></ol>`;
+      const feed = $("#ld-feed", stage), n1 = $("#ld-n1", stage);
+      for (const [i, h] of show.entries()) {
+        const li = document.createElement("li"); li.dataset.elo = h.elo;
+        li.innerHTML = `<b><em>${esc(h.hid)}</em> <span class="t"></span></b><span class="ld-st"><i class="r">drafting</i></span>`;
+        feed.appendChild(li);
+        await type($(".t", li), h.title, token, 110); if (token !== sampleToken) return;
+        n1.textContent = i + 1;
+        $(".ld-st", li).innerHTML = "";
+      }
+      if (!(await count(n1, hs.length, 500, token, show.length))) return;
+      live(stage, "Three critics review each one");
+      $(".ld-counts", stage).insertAdjacentHTML("beforeend", `<span class="ld-pop"><mark id="ld-n2">0</mark> reviews</span>`);
+      const n2 = $("#ld-n2", stage); let r = 0;
+      for (const [i, h] of show.entries()) {
+        const chips = $(".ld-st", feed.children[i]);
+        for (const rv of (h.reviews || []).slice(0, 3)) {
+          chips.insertAdjacentHTML("beforeend", `<i class="v ${esc(rv.verdict)}" title="${esc(rv.critic)}">${esc(rv.verdict)}</i>`);
+          n2.textContent = ++r;
+          await wait(170); if (token !== sampleToken) return;
+        }
+      }
+      if (!(await count(n2, crit, 500, token, r))) return;
+      live(stage, "A judge runs head-to-head debates");
+      $(".ld-counts", stage).insertAdjacentHTML("beforeend", `<span class="ld-pop"><mark id="ld-n3">0</mark> debates</span>`);
+      const n3 = $("#ld-n3", stage), byId = new Map(show.map((h, i) => [h.hid, feed.children[i]]));
+      for (const [i, m] of st.matches.entries()) {
+        n3.textContent = i + 1;
+        feed.querySelectorAll("li").forEach((li) => li.classList.remove("vs", "win"));
+        byId.get(m.a)?.classList.add("vs"); byId.get(m.b)?.classList.add("vs"); byId.get(m.winner)?.classList.add("win");
+        await wait(Math.max(60, 1800 / st.matches.length)); if (token !== sampleToken) return;
+      }
+      feed.querySelectorAll("li").forEach((li) => li.classList.remove("vs", "win"));
+      live(stage, "Ranked by Elo after the debates", true);
+      const lis = [...feed.children], first = new Map(lis.map((li) => [li, li.getBoundingClientRect().top]));
+      lis.sort((x, y) => y.dataset.elo - x.dataset.elo).forEach((li, k) => {
+        feed.appendChild(li);
+        $("em", li).textContent = "#" + (k + 1);
+        $(".ld-st", li).innerHTML = `<i class="elo">Elo ${Math.round(li.dataset.elo)}</i>`;
+      });
+      lis.forEach((li) => {
+        const dy = first.get(li) - li.getBoundingClientRect().top;
+        li.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 600, easing: "cubic-bezier(.2,.7,.2,1)" });
+      });
     } else {
-      stage.innerHTML = `<h2>4. Overnight, sped up</h2><p class="ld-sub">Watch the whole night replay on the card table: papers dealt, hypotheses stamped by critics, debated and re-ranked. Sound on.</p><p class="ld-sub">When it ends, the Morning brief tab has the ranked ideas, every claim quoting a real sentence, and the cheapest experiment that could disprove each one.</p>`;
+      stage.innerHTML = `<h2>4. Overnight, sped up</h2><p class="ld-sub">Watch the whole night replay <mark>up to 16× faster</mark> on the card table: papers dealt, hypotheses stamped by critics, debated and re-ranked. Sound on.</p><p class="ld-sub">When it ends, the Morning brief tab has the ranked ideas, every claim quoting a real sentence, and the cheapest experiment that could disprove each one.</p>`;
     }
   }
 
@@ -185,13 +264,52 @@
     document.querySelector('.tabs button[data-tab="live"]')?.click();
     document.querySelector('.lv-views button[data-v="table"]')?.click();
     $("#lv-start")?.click();
-    document.querySelector(".lv-transport")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    theater(true);
     const speed = (s) => document.querySelector(`#lv-speed button[data-s="${s}"]`)?.click();
     speed(4);
     await wait(120);
     $("#lv-play")?.click();
-    const token = ++sampleToken;
+    const token = sampleToken;
     for (const [ms, s] of [[5000, 8], [9000, 16]]) { await wait(ms); if (token !== sampleToken) return; speed(s); }
+  }
+
+  // The card table on its own, filling the screen (sideways on a phone held upright).
+  let th = null, thHome = null, thTimer = 0;
+  function theater(on) {
+    const t = $("#lv-table");
+    if (!t) return;
+    if (on) {
+      if (!th) {
+        th = document.createElement("div");
+        th.className = "th"; th.hidden = true;
+        th.innerHTML = `<div class="th-frame" role="dialog" aria-label="The night, sped up">
+            <div class="th-bar"><button type="button" class="th-play" id="th-play">Pause</button>
+              <div class="th-speed" id="th-speed">${[4, 8, 16, 64].map((x) => `<button type="button" data-s="${x}">${x}×</button>`).join("")}</div>
+              <span class="th-where" id="th-where"></span>
+              <button type="button" class="th-x" id="th-x">Close</button></div>
+            <div class="th-body" id="th-body"></div></div>`;
+        document.body.appendChild(th);
+        $("#th-play", th).onclick = () => $("#lv-play")?.click();
+        th.querySelectorAll("#th-speed button").forEach((b) => (b.onclick = () => { sampleToken++; document.querySelector(`#lv-speed button[data-s="${b.dataset.s}"]`)?.click(); }));
+        $("#th-x", th).onclick = () => theater(false);
+        document.addEventListener("keydown", (e) => { if (e.key === "Escape" && th && !th.hidden) theater(false); });
+      }
+      if (th.hidden) { thHome = [t.parentNode, t.nextSibling]; $("#th-body", th).appendChild(t); }
+      th.hidden = false; document.body.classList.add("th-on");
+      clearInterval(thTimer); thTimer = setInterval(syncBar, 200); syncBar();
+    } else {
+      if (!th || th.hidden) return;
+      sampleToken++;
+      thHome[0].insertBefore(t, thHome[1]);
+      th.hidden = true; document.body.classList.remove("th-on"); clearInterval(thTimer);
+      document.querySelector(".lv-transport")?.scrollIntoView({ block: "start" });
+    }
+    requestAnimationFrame(() => t.dispatchEvent(new Event("peel:fit")));
+  }
+  function syncBar() {
+    $("#th-play", th).textContent = $("#lv-play")?.textContent || "Play";
+    $("#th-where", th).textContent = $("#lv-where")?.textContent || "";
+    th.querySelectorAll("#th-speed button").forEach((b) => b.setAttribute("aria-pressed", document.querySelector(`#lv-speed button[data-s="${b.dataset.s}"]`)?.getAttribute("aria-pressed") === "true"));
   }
 
   // ------------------------------------------------------------ WebMCP: tools for an assistant in the browser
@@ -224,5 +342,5 @@
     if (u.searchParams.has("code") || location.hash) return;  // back from the OpenRouter sign-in, or a deep link
     open();
   });
-  window.PeelLanding = { open, close, signin };
+  window.PeelLanding = { open, close, signin, theater };
 })();
