@@ -45,6 +45,13 @@ DUP_THRESHOLD = {"hash": 0.72, "ollama": 0.92, "fastembed": 0.92}
 # Two generators often return the same idea reworded ("Sinkhorn-normalized router
 # logits as a loss-free balancer" twice); the hash embedder misses some of these.
 TITLE_DUP = 0.7
+# Embeddings alone cannot separate a reworded idea from a different idea on the same topic
+# (docs/benchmarks: hash similarity catches 0% of paraphrases at 0.72; dropping the threshold
+# far enough to catch them also merges different mechanisms). So similarity only shortlists
+# earlier hypotheses, and a judge call decides. Floors keep ~96-98% of paraphrases on the list.
+SEMANTIC_SHORTLIST = {"hash": 0.20, "ollama": 0.80, "fastembed": 0.80}
+SEMANTIC_TITLE = 0.4
+SEMANTIC_MAX_CANDIDATES = 3
 _TITLE_STOP = frozenset("a an the of for to in on with without via as by and or is are from that this using at into than its their cheap".split())
 
 
@@ -66,9 +73,9 @@ def title_overlap(a: str, b: str) -> float:
 # with them, because the cap is part of each request's cassette key.
 CAPS = {
     "v1": {"generate": 2500, "evolve": 1800, "reflect": 2000, "debate": 1800, "compare": 900,
-           "metareview": 1200, "already_done": 500, "killtest": 900},
+           "metareview": 1200, "already_done": 500, "killtest": 900, "dedupe": 600},
     "v2": {"generate": 4000, "evolve": 3000, "reflect": (800, 600), "debate": 2500, "compare": 1500,
-           "metareview": 2000, "already_done": 1000, "killtest": 2000},
+           "metareview": 2000, "already_done": 1000, "killtest": 2000, "dedupe": 600},
 }
 
 
@@ -84,6 +91,7 @@ class RunConfig:
     arxiv_max: int = 12
     seed: str = ""
     title_dedupe: bool = True  # recordings made before this existed replay without it
+    semantic_dedupe: bool = True  # same
 
     def inputs(self) -> dict:
         return {
@@ -96,6 +104,7 @@ class RunConfig:
             "evidence_k": self.evidence_k,
             "arxiv_max": self.arxiv_max,
             "title_dedupe": self.title_dedupe,
+            "semantic_dedupe": self.semantic_dedupe,
         }
 
 
@@ -115,7 +124,8 @@ class Night:
                             reading_list=[cpath.parent / Trusted(n) for n in m.get("reading_list_files", [])],
                             rounds=inp["rounds"], per_batch=inp["per_batch"], top_k=inp["top_k"],
                             evidence_k=inp["evidence_k"], arxiv_max=inp["arxiv_max"], seed=m["seed"],
-                            title_dedupe=inp.get("title_dedupe", False))
+                            title_dedupe=inp.get("title_dedupe", False),
+                            semantic_dedupe=inp.get("semantic_dedupe", False))
             self.vetoes = m.get("vetoes", [])
             self.embedder_kind = m.get("embedder", "hash")
         else:
@@ -380,6 +390,58 @@ class Night:
                                    else f"near-duplicate of {other.hid} (same title words, overlap {tsim:.2f})")
                     self.trace.emit("proximity.duplicate", hid=h.hid, of=other.hid, sim=sim, title_overlap=round(tsim, 3))
                     break
+        if self.cfg.semantic_dedupe:
+            await self._semantic_dedupe(new)
+
+    async def _semantic_dedupe(self, new: list[Hypothesis]) -> None:
+        floor = SEMANTIC_SHORTLIST.get(self.embedder_kind, 0.8)
+        jobs = []
+        for h in new:
+            if h.status != "active":
+                continue
+            cands = []
+            for other in self.hyps.values():
+                # an evolved child refines its parent on purpose; the tournament decides between them
+                if other.hid >= h.hid or other.status != "active" or other.hid in h.parents:
+                    continue
+                sim = self._sim.get(frozenset((h.hid, other.hid)), 0)
+                if sim >= floor or title_overlap(h.title, other.title) >= SEMANTIC_TITLE:
+                    cands.append((sim, other.hid))
+            cands = [hid for _, hid in sorted(cands, key=lambda x: (-x[0], x[1]))[:SEMANTIC_MAX_CANDIDATES]]
+            if cands:
+                jobs.append((h, cands))
+        if not jobs:
+            return
+        self.step("dedupe", n=len(jobs))
+
+        async def judge(h: Hypothesis, cands: list[str]):
+            earlier = [(c, self.hyps[c].card(show_struck=False)) for c in cands]
+            return await self.gw.ask_json("already_done", prompts.SYSTEM["dedupe"], prompts.same_idea(h.card(show_struck=False), earlier),
+                                          step=f"dedupe:{h.hid}", max_tokens=self.cap("dedupe"), temperature=0.0)
+
+        results = await asyncio.gather(*(judge(h, c) for h, c in jobs), return_exceptions=True)
+        failed = 0
+        # applied in hid order so live and replay agree; an earlier hypothesis that was itself just
+        # marked a duplicate points the new one at the idea it duplicates
+        for (h, cands), res in zip(jobs, results):
+            if isinstance(res, BaseException):
+                if isinstance(res, _STOP):
+                    raise res
+                failed += 1
+                continue
+            same = str(res.get("same_as", "none") if isinstance(res, dict) else "none").strip()
+            if same not in cands:
+                continue
+            root = same
+            while self.hyps[root].status == "duplicate" and self.hyps[root].dup_of:
+                root = self.hyps[root].dup_of
+            why = str(res.get("explanation", ""))[:300]
+            sim = self._sim.get(frozenset((h.hid, same)), 0)
+            h.status, h.dup_of = "duplicate", root
+            h.killed_by = f"same idea as {root}, reworded (judge: {why})" if why else f"same idea as {root}, reworded"
+            self.trace.emit("proximity.duplicate", hid=h.hid, of=root, sim=sim, judged=True, explanation=why)
+        if failed:
+            self.notes.append(f"The duplicate check failed for {failed} hypothesis(es); they stay in the pool.")
 
     # ------------------------------------------------------------- reflect
     async def reflect(self, hs: list[Hypothesis]) -> None:

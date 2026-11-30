@@ -21,7 +21,7 @@
   ];
   const A = Object.fromEntries(AGENTS.map((a) => [a.id, a]));
   const PHASE = { literature: "Reading the literature", generate: "Generating", evolve: "Evolving the leaders", reflect: "Critics reviewing",
-    tournament: "Tournament", metareview: "Meta-review", already_done: "Checking prior art", killtest: "Designing kill-tests", brief: "Writing the brief" };
+    tournament: "Tournament", metareview: "Meta-review", dedupe: "Checking for repeats", already_done: "Checking prior art", killtest: "Designing kill-tests", brief: "Writing the brief" };
   const VISIBLE = new Set(["step", "agent.start", "llm.call", "match", "proximity.duplicate", "veto.match", "kill.halt", "run.end",
     "say.paper", "say.hypothesis", "say.review", "say.judge", "say.metareview", "say.already_done", "say.killtest"]);
 
@@ -31,7 +31,7 @@
   const PRE = { "llm.call": 1000, "agent.start": 160, step: 300, match: 220 };
 
   const agentOf = (e) => {
-    if (e.kind === "agent.start" || e.kind === "llm.call") return e.role === "reflect" ? String(e.step || "").split(":")[1] : e.role;
+    if (e.kind === "agent.start" || e.kind === "llm.call") return e.role === "reflect" ? String(e.step || "").split(":")[1] : String(e.step || "").startsWith("dedupe") ? "debate" : e.role;
     if (e.kind === "say.review") return e.critic;
     if (e.kind === "say.hypothesis") return e.origin.startsWith("evolve") ? "evolve" : "generate";
     if (e.kind === "say.judge") return "debate";
@@ -106,7 +106,8 @@
         case "say.killtest": m.items.push({ key: "kt" + e.hid, type: "kill", ev: e }); if (H[e.hid]) H[e.hid].kt = e; break;
         case "proximity.duplicate":
           if (H[e.hid]) { H[e.hid].status = "duplicate"; H[e.hid].why = "duplicate of " + e.of; }
-          m.items.push({ key: "x" + e.seq, type: "sys", text: `${e.hid} set aside: near-duplicate of ${e.of} (similarity ${(+e.sim).toFixed(2)})` }); break;
+          m.items.push({ key: "x" + e.seq, type: "sys", text: e.judged ? `${e.hid} set aside: the same idea as ${e.of}, reworded`
+            : `${e.hid} set aside: near-duplicate of ${e.of} (similarity ${(+e.sim).toFixed(2)})` }); break;
         case "veto.match":
           if (H[e.hid]) { H[e.hid].status = "vetoed"; H[e.hid].why = "matches your veto"; }
           m.items.push({ key: "x" + e.seq, type: "sys", text: `${e.hid} struck: too close to your earlier veto "${e.veto}"` }); break;
@@ -286,6 +287,7 @@
     if (s.startsWith("match")) return `is judging match ${s.split(":")[1]}`;
     if (s.startsWith("evolve")) return `is trying to ${s.split(":")[1]} a leader`;
     if (s.startsWith("killtest")) return `is designing a kill-test for ${s.split(":")[1]}`;
+    if (s.startsWith("dedupe")) return `is checking whether ${s.split(":")[1]} repeats an earlier idea`;
     if (s.startsWith("already_done")) return `is checking ${s.split(":")[1]} against the literature`;
     if (s.startsWith("metareview")) return "is reading every review and debate";
     if (s.startsWith("generate")) return "is drafting hypotheses";

@@ -17,7 +17,7 @@ mechanism below is enforced in code; line numbers are for this commit.
 | Sink guard used by all sinks | `peel/safety/taint.py:164` |
 | **URL sink**: only fixed endpoints; hosts and paths are constants; params checked | `peel/safety/taint.py:177`, `:188`; used at `peel/llm.py:216`, `peel/providers/http.py`, `peel/watch.py` |
 | **Path sink**: only minted ids under a trusted root; no separators or `..`; must resolve inside root | `peel/safety/taint.py:206`; used at `peel/library.py:42` |
-| **Command sink**: argv checked; prompts go through stdin, never argv; no shell anywhere | `peel/safety/taint.py:221`; used at `peel/providers/cli.py:44` |
+| **Command sink**: argv checked; prompts go through stdin, never argv; no shell anywhere | `peel/safety/taint.py:221`; used at `peel/providers/cli.py:63` |
 | **Message sink**: any notifier must pass `safe_message` | `peel/safety/taint.py:230` |
 | User-authored inputs (goal, queries, config) are wrapped `Trusted` | `peel/config.py:97`, `peel/cli.py` |
 | System prompts are constants (they reach CLIs via argv) | `peel/agents/prompts.py:15` onward |
@@ -84,7 +84,7 @@ kinds; `traces/full-night/trace.jsonl` shows them stripped.
 | Backoff with jitter, honours `Retry-After` | `peel/providers/base.py` (`with_backoff`), `peel/llm.py:183`, `:238` |
 | Already-published kills need a verbatim quote from the abstract | `peel/pipeline.py:460` |
 | Premises need verbatim quotes from the cited sentence | `peel/agents/grounding.py:31` |
-| CLIs run text-only: `--tools ""`, `--strict-mcp-config`, `--no-session-persistence`, empty temp cwd; Codex in `--sandbox read-only` | `peel/providers/cli.py:86`, `:92`, `:129`, `:131` |
+| CLIs run text-only: `--tools ""`, `--strict-mcp-config`, `--no-session-persistence`, empty temp cwd; Codex in `--sandbox read-only --ephemeral --ignore-user-config`; Gemini with zero built-in tools and MCP servers (`tools.core` allowlist naming no real tool) and `--approval-mode plan` | `peel/providers/cli.py:106`, `:107`, `:153`, `:170`, `:192` |
 | UI server binds to 127.0.0.1 and refuses cross-origin POSTs | `peel/server.py:151`, `:119` |
 
 Tests: `tests/test_taint.py`, `test_sanitizer.py`, `test_canary.py`,
@@ -111,7 +111,14 @@ Tests: `tests/test_taint.py`, `test_sanitizer.py`, `test_canary.py`,
   in a prompt (API keys go in headers only and never enter the cassette).
 - **Codex CLI can't be made fully tool-less.** Peel runs it read-only in an
   empty temp directory and tells it not to run commands; a misbehaving model
-  could still run read-only commands in that directory.
+  could still run read-only commands in that directory. Peel skips your
+  `config.toml` (`--ignore-user-config`), so MCP servers you set up for
+  Codex are not loaded.
+- **Gemini CLI tool removal relies on its settings.** Peel's workspace
+  settings allow no built-in tools and no MCP servers, and we checked that
+  the request then carries zero function declarations (Gemini CLI 0.71).
+  Extensions you installed globally could still add tools; Peel does not
+  load them on purpose, but it doesn't uninstall them either.
 - **Windows process trees.** On Windows `claude`/`codex` are `.cmd` shims that
   start Node. Killing the shim may leave the Node child running for the length
   of its current request. On Linux and macOS the process is killed directly.
@@ -121,7 +128,7 @@ Tests: `tests/test_taint.py`, `test_sanitizer.py`, `test_canary.py`,
 - **Lease granularity is one step.** A step that has started (one batch of
   parallel calls) finishes or is killed; the lease isn't checked mid-call.
 - **Cost meter accuracy.** Claude CLI and API token counts are exact from the
-  provider; Codex CLI counts are estimates (chars / 4). Prices in
+  provider, and Gemini CLI reports its own; Codex CLI counts are estimates (chars / 4). Prices in
   `peel/cost.py` must be kept current by hand.
 - **Local UI has no auth.** Any process on your machine can POST to it; it is
   bound to localhost and rejects cross-site browser requests.
