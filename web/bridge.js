@@ -198,25 +198,23 @@
     const back = location.origin + location.pathname;
     location.href = `https://openrouter.ai/auth?callback_url=${encodeURIComponent(back)}&code_challenge=${challenge}&code_challenge_method=S256`;
   }
+  // Back from openrouter.ai: swap the code for a key quietly; the home page says when it's done.
   async function finishOAuth(dlg) {
     const u = new URL(location.href), code = u.searchParams.get("code");
     let verifier = ""; try { verifier = sessionStorage.getItem("peel.pkce") || ""; } catch (e) {}
-    if (!code || !verifier) return;
+    if (!code) return null;
     u.searchParams.delete("code"); history.replaceState(null, "", u.pathname + u.search + u.hash);
+    if (!verifier) return { ok: false, error: "the sign-in started in another tab or expired" };
     try { sessionStorage.removeItem("peel.pkce"); } catch (e) {}
-    dlg.showModal();
-    $("#byok-provider", dlg).value = "openrouter"; $("#byok-provider", dlg).onchange();
-    setNote("Finishing the OpenRouter sign-in…");
     try {
       const r = await realFetch("https://openrouter.ai/api/v1/auth/keys", { method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code, code_verifier: verifier, code_challenge_method: "S256" }) });
       const d = await r.json();
       if (!r.ok || !d.key) throw new Error(d.error?.message || `HTTP ${r.status}`);
       store.set("peel.key.openrouter", d.key, false);
-      $("#byok-provider", dlg).onchange();
-      try { const g = sessionStorage.getItem("peel.goal"); if (g) { $("#byok-goal", dlg).value = g; sessionStorage.removeItem("peel.goal"); } } catch (e) {}
-      setNote("Connected to OpenRouter. Check the goal and start the night.");
-    } catch (e) { setNote(`OpenRouter sign-in failed: ${e.message}`, true); }
+      $("#byok-provider", dlg).value = "openrouter"; $("#byok-provider", dlg).onchange();
+      return { ok: true };
+    } catch (e) { return { ok: false, error: e.message }; }
   }
 
   // Used by web/landing.js and by WebMCP tools.
@@ -246,6 +244,6 @@
       <a href="https://github.com/oniondas/Peel#install" target="_blank" rel="noopener">Install the CLI</a>`;
     $(".goal")?.before(note);
     $("#byok-open2").onclick = () => dlg.showModal();
-    finishOAuth(dlg);
+    window.PeelHosted.oauth = new URL(location.href).searchParams.has("code") ? finishOAuth(dlg) : null;
   });
 })();
