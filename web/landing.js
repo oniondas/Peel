@@ -26,6 +26,7 @@
           <textarea id="ld-goal" rows="3" placeholder="e.g. Find a cheap way to make speculative decoding accept more draft tokens on code"></textarea>
           <div class="ld-actions">
             <button type="button" class="ld-go" id="ld-go">Run it</button>
+            <span class="ld-via" id="ld-via" hidden></span>
           </div>
           <ul class="ld-routes" id="ld-routes">
             <li><button type="button" data-r="openrouter">${ARROW}<b>Sign in with OpenRouter</b><span>free models, one click</span></button></li>
@@ -131,15 +132,26 @@
     $("#ld-goal", el).focus();
   }
   function close() { sampleToken++; if (el) el.hidden = true; document.body.classList.remove("ld-on"); }
-  function showHome() { sampleToken++; $(".ld-home", el).hidden = false; $(".ld-sample", el).hidden = true; }
+  function via() {      // under Run it: which account it will use, and a way to change model or rounds
+    const v = el && $("#ld-via", el), lab = window.PeelHosted?.providerLabel?.();
+    if (!v) return;
+    v.hidden = !lab;
+    if (lab) { v.innerHTML = `Runs with your ${lab} account. <button type="button" class="linkish" id="ld-adv">Model and rounds</button>`; $("#ld-adv", v).onclick = () => { close(); window.PeelHosted.openRun(goal()); }; }
+  }
+  function showHome() {
+    via(); sampleToken++; $(".ld-home", el).hidden = false; $(".ld-sample", el).hidden = true; }
 
   function goal() { return $("#ld-goal", el).value.trim(); }
   function nudge() {
     const r = $("#ld-routes", el); r.classList.remove("nudge"); void r.offsetWidth; r.classList.add("nudge");
   }
+  function want() { $("#ld-goal", el).focus(); $("#ld-goal", el).classList.add("want"); setTimeout(() => $("#ld-goal", el).classList.remove("want"), 900); }
   function run() {
-    if (!goal()) { $("#ld-goal", el).focus(); $("#ld-goal", el).classList.add("want"); setTimeout(() => $("#ld-goal", el).classList.remove("want"), 900); return; }
-    if (window.PeelHosted?.hasKey()) { close(); window.PeelHosted.openRun(goal()); return; }
+    if (!goal()) { want(); return; }
+    if (window.PeelHosted?.hasKey()) {
+      if (goal().length < 12) { want(); return; }
+      close(); window.PeelHosted.quickRun(goal()); return;
+    }
     el.classList.add("typed");                                // no key yet: point at the way in
     signin("Sign in with OpenRouter in one tap and Peel will run this idea tonight, right here in your browser, on your own free account.") || nudge();
   }

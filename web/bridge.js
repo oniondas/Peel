@@ -179,14 +179,32 @@
     if (goal.length < 12) return setNote("Write a research goal of a sentence or so.", true);
     store.set("peel.key." + prov, key, $("#byok-remember", dlg).checked);
     store.set("peel.model." + prov, model, true);
+    try { localStorage.setItem("peel.rounds", $("#byok-rounds", dlg).value); } catch (e) {}
     $("#byok-go", dlg).disabled = true;
+    const r = await launch(prov, key, model, goal, q, +$("#byok-rounds", dlg).value);
+    $("#byok-go", dlg).disabled = false;
+    if (!r.error) dlg.close();
+  }
+
+  // Start a night in the worker and show it on the Live floor.
+  async function launch(prov, key, model, goal, q, rounds) {
+    const p = PROVIDERS[prov];
     setNote("Starting. The first night loads Python into the page, which takes 10 to 20 seconds.");
-    try { localStorage.setItem("peel.ran", "1"); } catch (e) {}
-    const env = { ONION_PROVIDER: prov, ONION_LITERATURE: "openalex", ONION_BROWSER: "1", [p.key]: key, [p.modelVar]: model };
-    const r = await ask({ type: "run", req: { env, goal, queries: q ? [q] : null, rounds: +$("#byok-rounds", dlg).value } });
-    if (r.error) { setNote(r.error, true); $("#byok-go", dlg).disabled = false; return; }
+    try { localStorage.setItem("peel.ran", "1"); localStorage.setItem("peel.provider", prov); } catch (e) {}
     document.querySelector('.tabs button[data-tab="live"]')?.click();
-    setTimeout(() => dlg.close(), 600);
+    // until the night's first state exists, show its goal on an empty floor rather than the recorded night
+    $("#goal").textContent = goal; $("#summary").textContent = "Starting your night. Agents appear on the floor as soon as Python has loaded.";
+    window.PeelLive?.reset("running");
+    const env = { ONION_PROVIDER: prov, ONION_LITERATURE: "openalex", ONION_BROWSER: "1", [p.key]: key, [p.modelVar]: model };
+    const r = await ask({ type: "run", req: { env, goal, queries: q ? [q] : null, rounds } });
+    if (r.error) setNote(r.error, true);
+    return r;
+  }
+
+  // The provider to use without asking: the last one picked if it has a key, else OpenRouter, else any with a key.
+  function readyProvider() {
+    let last = ""; try { last = localStorage.getItem("peel.provider") || ""; } catch (e) {}
+    return [last, "openrouter", ...Object.keys(PROVIDERS)].find((k) => PROVIDERS[k] && store.get("peel.key." + k)) || "";
   }
 
   // OpenRouter's PKCE flow: the visitor signs in on openrouter.ai and comes back with a key for this site.
@@ -226,6 +244,16 @@
       if (!dlg.open) dlg.showModal();
       ($("#byok-key", dlg).value ? $("#byok-goal", dlg) : $("#byok-key", dlg)).focus();
     },
+    // Run it on the home page: with a key already connected, start straight away with the saved or default settings.
+    quickRun(goal) {
+      const prov = readyProvider();
+      if (!prov) { this.openRun(goal); return true; }
+      if (String(goal || "").trim().length < 12) return false;
+      let rounds = 1; try { rounds = +localStorage.getItem("peel.rounds") || 1; } catch (e) {}
+      launch(prov, store.get("peel.key." + prov), store.get("peel.model." + prov) || PROVIDERS[prov].model, String(goal).trim(), "", rounds);
+      return true;
+    },
+    providerLabel() { const k = readyProvider(); return k ? PROVIDERS[k].label : ""; },
     connectOpenRouter(goal) { try { if (goal) sessionStorage.setItem("peel.goal", goal); } catch (e) {} startOAuth(); },
     hasKey() { return Object.keys(PROVIDERS).some((k) => store.get("peel.key." + k)); },
     listAll, route,
