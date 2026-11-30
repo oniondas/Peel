@@ -25,7 +25,7 @@ from .safety.killswitch import KillSwitch
 from .safety.taint import Tainted, safe_url, taint
 from .trace import Tracer
 
-CONCURRENCY = {"ollama": 1, "claude-cli": 3, "codex-cli": 2, "gemini-cli": 2, "gemini": 2, "openrouter": 2, "anthropic": 4, "replay": 8}
+CONCURRENCY = {"ollama": 1, "claude-cli": 3, "codex-cli": 2, "gemini-cli": 2, "gemini": 2, "openrouter": 2, "anthropic": 4, "openai": 3, "replay": 8}
 
 
 # OpenRouter's free roster changes often (llama-3.3-70b:free was withdrawn).
@@ -48,6 +48,7 @@ def default_model(settings: Settings, provider: str, role: str) -> str:
         # Haiku by default: one Opus call can use most of the ₹5 nightly cap.
         "anthropic": (g("ONION_ANTHROPIC_STRONG_MODEL") or g("ONION_ANTHROPIC_MODEL", "claude-haiku-5-5")) if strong else g("ONION_ANTHROPIC_MODEL", "claude-haiku-5-5"),
         "claude-cli": g("ONION_CLAUDE_CLI_STRONG_MODEL", "claude-sonnet-5-5") if strong else g("ONION_CLAUDE_CLI_MODEL", "claude-haiku-5-5"),
+        "openai": g("ONION_OPENAI_STRONG_MODEL") or g("ONION_OPENAI_MODEL", "gpt-5-mini") if strong else g("ONION_OPENAI_MODEL", "gpt-5-mini"),
         "codex-cli": g("ONION_CODEX_CLI_MODEL", ""),
         # empty lets the CLI pick the plan's default model
         "gemini-cli": g("ONION_GEMINI_CLI_STRONG_MODEL") or g("ONION_GEMINI_CLI_MODEL", "") if strong else g("ONION_GEMINI_CLI_MODEL", ""),
@@ -65,7 +66,10 @@ def make_provider(name: str, model: str, settings: Settings, client: httpx.Async
         return http.OpenRouterProvider(model, client, settings.get("OPENROUTER_API_KEY"), on_retry,
                                        reasoning=settings.get("ONION_OPENROUTER_REASONING", "off").lower() in ("on", "1", "true"))
     if name == "anthropic":
-        return http.AnthropicProvider(model, client, settings.get("ANTHROPIC_API_KEY"), on_retry)
+        return http.AnthropicProvider(model, client, settings.get("ANTHROPIC_API_KEY"), on_retry,
+                                      browser=settings.get("ONION_BROWSER", "") == "1")
+    if name == "openai":
+        return http.OpenAIProvider(model, client, settings.get("OPENAI_API_KEY"), on_retry)
     if name == "claude-cli":
         return cli.ClaudeCLIProvider(model, procs)
     if name == "codex-cli":

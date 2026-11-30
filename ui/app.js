@@ -243,6 +243,8 @@
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", paintTheme);
   paintTheme();
 
+  // The hosted site starts nights in the browser and asks for the new run to be shown.
+  window.PeelApp = { reload: () => { selected = null; events.length = 0; return loadRuns().then(load); } };
   loadRuns().then(load);
   status();
   setInterval(status, 5000);

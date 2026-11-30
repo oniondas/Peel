@@ -8,3 +8,4 @@ runs/
 .kill
 .pytest_cache/
 bench/out/
+dist/

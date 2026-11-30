@@ -1,4 +1,4 @@
-"""HTTP providers: ollama (local), gemini, openrouter, anthropic.
+"""HTTP providers: ollama (local), gemini, openrouter, anthropic, openai.
 
 Notes on terms and limits (check the current pages before long runs):
 - Ollama: local, no limits beyond your hardware.
@@ -9,6 +9,8 @@ Notes on terms and limits (check the current pages before long runs):
   upstream provider's terms apply and some log prompts.
 - Anthropic API: metered per token; automated use is allowed under the
   commercial terms; rate limits depend on your usage tier.
+- OpenAI API: metered per token on an API key (a ChatGPT plan is separate;
+  use the codex-cli provider for that).
 """
 
 from __future__ import annotations
@@ -148,11 +150,12 @@ class AnthropicProvider(_HTTPProvider):
     # so give each call room to think on top of the answer Peel asked for.
     extra_tokens = 1536
 
-    def __init__(self, model, client, api_key: str, on_retry=None):
+    def __init__(self, model, client, api_key: str, on_retry=None, browser: bool = False):
         super().__init__(model, client, on_retry)
         if not api_key:
             raise ProviderError("ANTHROPIC_API_KEY is not set")
         self.api_key = api_key
+        self.browser = browser  # running in the visitor's browser (the hosted site)
 
     async def complete(self, req: LLMRequest) -> LLMResponse:
         system = req.system + ("\nRespond with a single JSON object and nothing else." if req.json else "")
@@ -164,6 +167,8 @@ class AnthropicProvider(_HTTPProvider):
             "output_config": {"effort": "low"},
         }
         headers = {"x-api-key": self.api_key, "anthropic-version": "2023-06-01"}
+        if self.browser:
+            headers["anthropic-dangerous-direct-browser-access"] = "true"
         data = await self._post(safe_url("anthropic.messages"), body, headers)
         if data.get("stop_reason") == "refusal":
             raise ProviderError("anthropic refused the request")
@@ -171,3 +176,34 @@ class AnthropicProvider(_HTTPProvider):
         u = data.get("usage", {})
         inp = u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0) + u.get("cache_read_input_tokens", 0)
         return LLMResponse(text, self.name, self.model, self.billing, inp, u.get("output_tokens", 0))
+
+
+class OpenAIProvider(_HTTPProvider):
+    """OpenAI Chat Completions with an API key."""
+
+    name = "openai"
+    billing = "metered"
+
+    def __init__(self, model, client, api_key: str, on_retry=None):
+        super().__init__(model, client, on_retry)
+        if not api_key:
+            raise ProviderError("OPENAI_API_KEY is not set")
+        self.api_key = api_key
+
+    async def complete(self, req: LLMRequest) -> LLMResponse:
+        body = {
+            "model": self.model,
+            "messages": [{"role": "system", "content": req.system + ("\nRespond with a single JSON object and nothing else." if req.json else "")},
+                         {"role": "user", "content": req.prompt}],
+            # reasoning models count thinking against this limit
+            "max_completion_tokens": req.max_tokens + 2048,
+        }
+        if req.json:
+            body["response_format"] = {"type": "json_object"}
+        data = await self._post(safe_url("openai.chat"), body, {"Authorization": f"Bearer {self.api_key}"})
+        choices = data.get("choices") or []
+        if not choices:
+            raise ProviderError(f"openai returned no choices: {str(data)[:200]}", retryable=True)
+        u = data.get("usage") or {}
+        return LLMResponse(choices[0].get("message", {}).get("content") or "", self.name, data.get("model") or self.model,
+                           self.billing, u.get("prompt_tokens", 0), u.get("completion_tokens", 0))

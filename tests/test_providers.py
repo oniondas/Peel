@@ -253,3 +253,44 @@ def test_a_signed_out_plan_cli_stops_the_night_with_the_login_command(tmp_path, 
     _fake_gemini(tmp_path, monkeypatch, json.dumps({"error": {"type": "Error", "message": "Invalid auth method selected.", "code": 41}}))
     with pytest.raises(ProviderFatal, match="run `gemini` once"):
         asyncio.run(GeminiCLIProvider("").complete(LLMRequest(role="debate", system="S", prompt="p")))
+
+
+def test_openai_provider_asks_for_json_and_reads_usage():
+    from peel.providers.http import OpenAIProvider
+
+    seen = {}
+
+    def handler(req):
+        seen["auth"] = req.headers["authorization"]
+        seen.update(json.loads(req.content))
+        return httpx.Response(200, json={"model": "gpt-5-mini-2026", "choices": [{"message": {"content": "{\"a\": 1}"}}],
+                                          "usage": {"prompt_tokens": 7, "completion_tokens": 3}})
+
+    p = OpenAIProvider("gpt-5-mini", httpx.AsyncClient(transport=httpx.MockTransport(handler)), "sk-x")
+    r = asyncio.run(p.complete(LLMRequest("generate", "sys", "p")))
+    assert seen["auth"] == "Bearer sk-x" and seen["response_format"] == {"type": "json_object"}
+    assert "JSON" in seen["messages"][0]["content"]
+    assert (r.text, r.model, r.input_tokens, r.output_tokens, r.billing) == ('{"a": 1}', "gpt-5-mini-2026", 7, 3, "metered")
+
+
+def test_openai_needs_a_key():
+    from peel.providers.http import OpenAIProvider
+
+    with pytest.raises(ProviderError):
+        OpenAIProvider("gpt-5-mini", httpx.AsyncClient(), "")
+
+
+def test_openalex_rebuilds_abstracts_and_prefers_arxiv_ids():
+    from peel.literature.sources import parse_openalex
+
+    body = json.dumps({"results": [
+        {"id": "https://openalex.org/W1", "title": "A  paper", "publication_year": 2025, "doi": "https://doi.org/10.1/x",
+         "abstract_inverted_index": {"world": [1], "hello": [0]}, "authorships": [{"author": {"display_name": "Ada"}}],
+         "locations": [{"landing_page_url": "https://arxiv.org/abs/2409.14507v2"}]},
+        {"id": "https://openalex.org/W2", "title": "No arXiv", "doi": "https://doi.org/10.2/y",
+         "abstract_inverted_index": {"text": [0]}, "authorships": [], "locations": []},
+        {"id": "https://openalex.org/W3", "title": "No abstract", "abstract_inverted_index": None},
+    ]})
+    a, b = parse_openalex(body)
+    assert (a.pid, a.url, a.abstract, a.title, a.authors) == ("arXiv:2409.14507", "https://arxiv.org/abs/2409.14507", "hello world", "A paper", ["Ada"])
+    assert (b.pid, b.url) == ("OA:W2", "https://doi.org/10.2/y")

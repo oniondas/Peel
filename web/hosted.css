@@ -1,0 +1,23 @@
+/* Additions for the hosted site: the run-your-own panel and the note above the goal. */
+.byok-open { background: var(--peel); color: var(--on-accent, #fff); border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.hosted-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 18px 32px 0; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 14px; color: var(--muted); }
+.hosted-note > span { flex: 1 1 280px; }
+.hosted-note a, .linkish { color: var(--peel); font-weight: 600; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; font-size: 14px; }
+.hosted-note a:hover, .linkish:hover { text-decoration: underline; }
+#byok { max-width: 520px; }
+.byok h3 { margin: 0 0 6px; font-size: 20px; }
+.byok-lede { margin: 0 0 14px; }
+.byok label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin: 12px 0 0; }
+.byok input:not([type=checkbox]), .byok select, .byok textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 5px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--paper); font-size: 15px; font-weight: 400; color: var(--ink); }
+.byok select { max-width: none; }
+.byok-key { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 12px; }
+.byok-key .primary { background: var(--peel); padding: 8px 14px; }
+.byok-key label:first-of-type { margin-top: 10px; }
+.byok-hint { font-size: 13px !important; margin: 8px 0 0; }
+.byok-hint a { color: var(--peel); font-weight: 600; }
+.byok-check { display: flex !important; align-items: center; gap: 8px; font-weight: 400 !important; }
+.byok-note { min-height: 1.4em; margin: 12px 0 0; color: var(--muted); }
+.byok-note.bad { color: var(--rust); }
+#byok-go:disabled { opacity: .55; cursor: default; }
+@media (max-width: 720px) { .hosted-note { margin: 12px 16px 0; } .byok-open { padding: 8px 12px; } }
+.hosted-note #byok-state.bad { color: var(--rust); }
