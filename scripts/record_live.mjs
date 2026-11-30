@@ -1,4 +1,4 @@
-// Records docs/live-floor.mp4: the Live floor replaying the bundled night.
+// Records the Live floor replaying the bundled night (docs/live-floor-dark.mp4 is the published take).
 // Usage: onion replay && onion serve &   then   node scripts/record_live.mjs [out.mp4]   (PEEL_THEME=dark for dark mode)
 // Needs Playwright (Chromium) and ffmpeg. With PEEL_SOUND=1 it also logs what happens on the table
 // (deals, stamps, face-offs, shuffles, discards) and scores the video with scripts/live_sfx.py.
