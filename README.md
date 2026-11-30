@@ -1,15 +1,15 @@
-# Peel
+<p align="center"><img src="ui/peel.svg" alt="Peel logo" width="96" height="96"></p>
+
+<h1 align="center">Peel</h1>
 
 An overnight research co-scientist. Give it a research goal before bed; it
 reads arXiv, proposes hypotheses, has critics tear them apart, runs an Elo
 tournament of pairwise debates, evolves the winners, and leaves you a morning
 brief where every factual claim quotes a real sentence from a real paper.
 
-![The Live floor in dark mode: hypotheses dealt, stamped by critics, debated and re-ranked](docs/live-floor-dark.gif)
+https://github.com/user-attachments/assets/42fd3514-1c02-472b-b05d-0914de69d2b7
 
-*The Live floor replaying a recorded night. Watch it with sound on YouTube:*
-
-[![Watch the Live floor replay with sound on YouTube](https://img.youtube.com/vi/0mqA26d9ZGw/maxresdefault.jpg)](https://youtu.be/0mqA26d9ZGw)
+*The Live floor replaying a recorded night, with sound: hypotheses dealt, stamped by critics, debated and re-ranked. Also on [YouTube](https://youtu.be/0mqA26d9ZGw).*
 
 *A 2½-minute captioned walkthrough of the whole app is in [docs/walkthrough.mp4](docs/walkthrough.mp4).*
 
