@@ -22,6 +22,7 @@
         <div class="ld-home">
           <h1 id="ld-title">What should Peel think about tonight?</h1>
           <p class="ld-sub">Describe a research idea. Peel reads the papers, has agents propose and tear apart hypotheses, ranks them in a tournament of debates, and leaves you a morning brief that quotes its sources.</p>
+          <p class="ld-ok" id="ld-ok" role="status" hidden></p>
           <textarea id="ld-goal" rows="3" placeholder="e.g. Find a cheap way to make speculative decoding accept more draft tokens on code"></textarea>
           <div class="ld-actions">
             <button type="button" class="ld-go" id="ld-go">Run it</button>
@@ -110,13 +111,24 @@
   }
   function hideSignin() { if (sp) sp.hidden = true; try { sessionStorage.setItem("peel.signin.seen", "1"); } catch (e) {} }
 
-  function open() {
+  function open(quiet) {
     endTour();
     if (!el) build();
     el.hidden = false; showHome(); document.body.classList.add("ld-on"); window.scrollTo(0, 0);
     setTimeout(() => $("#ld-goal", el).focus(), 60);
-    let seen = false; try { seen = sessionStorage.getItem("peel.signin.seen") === "1"; } catch (e) {}
-    if (!seen) setTimeout(() => { if (!el.hidden && !$(".ld-home", el).hidden) signin(); }, 1400);
+    let seen = quiet === true; try { seen = seen || sessionStorage.getItem("peel.signin.seen") === "1"; } catch (e) {}
+    if (!seen) setTimeout(() => { if (!el.hidden && !$(".ld-home", el).hidden && !window.PeelHosted?.hasKey()) signin(); }, 1400);
+  }
+  // Back from the OpenRouter sign-in: stay on the home page, say so, and put the idea back.
+  function connected(r) {
+    const box = $("#ld-ok", el);
+    if (!r.ok) { box.hidden = true; signin(`The OpenRouter sign-in didn't finish (${r.error}). Try again, or use a key instead.`); return; }
+    hideSignin();
+    let g = ""; try { g = sessionStorage.getItem("peel.goal") || ""; sessionStorage.removeItem("peel.goal"); } catch (e) {}
+    if (g && !goal()) { $("#ld-goal", el).value = g; el.classList.add("typed"); }
+    box.innerHTML = `<b>Connected to OpenRouter.</b> ${goal() ? "Your idea is below. Press Run it when you're ready." : "Describe an idea and press Run it."}`;
+    box.hidden = false;
+    $("#ld-goal", el).focus();
   }
   function close() { sampleToken++; if (el) el.hidden = true; document.body.classList.remove("ld-on"); }
   function showHome() { sampleToken++; $(".ld-home", el).hidden = false; $(".ld-sample", el).hidden = true; }
@@ -436,9 +448,10 @@
     // an extension may add navigator.modelContext a moment after the page loads
     if (!webmcp()) { let n = 0; const t = setInterval(() => { if (webmcp() || ++n > 20) clearInterval(t); }, 500); }
     const brand = document.querySelector(".brand");
-    if (brand) { brand.classList.add("ld-home-link"); brand.title = "Start page"; brand.onclick = open; }
-    const u = new URL(location.href);
-    if (u.searchParams.has("code") || location.hash) return;  // back from the OpenRouter sign-in, or a deep link
+    if (brand) { brand.classList.add("ld-home-link"); brand.title = "Start page"; brand.onclick = () => open(); }
+    const oauth = window.PeelHosted?.oauth;
+    if (oauth) { open(true); oauth.then((r) => r && connected(r)); return; }   // back from the OpenRouter sign-in
+    if (location.hash) return;  // a deep link into the dashboard
     open();
   });
   window.PeelLanding = { open, close, signin, theater, tour };
