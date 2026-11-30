@@ -21,3 +21,70 @@
 #byok-go:disabled { opacity: .55; cursor: default; }
 @media (max-width: 720px) { .hosted-note { margin: 12px 16px 0; } .byok-open { padding: 8px 12px; } }
 .hosted-note #byok-state.bad { color: var(--rust); }
+
+/* ------------------------------------------------------------ landing (web/landing.js) */
+.ld { position: fixed; inset: 0; z-index: 50; display: flex; padding: 24px 16px; overflow-y: auto; box-sizing: border-box;
+  background: rgba(16, 14, 12, .62); backdrop-filter: blur(2px); animation: ld-fade .25s ease-out; }
+.ld[hidden] { display: none; }
+body.ld-on { overflow: hidden; }
+@keyframes ld-fade { from { opacity: 0; } }
+.ld-card { margin: auto; width: 100%; max-width: 640px; box-sizing: border-box; min-width: 0; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 16px;
+  padding: 32px 36px 24px; box-shadow: 0 24px 64px rgba(0, 0, 0, .35); animation: ld-rise .35s cubic-bezier(.2,.7,.2,1); }
+@keyframes ld-rise { from { transform: translateY(14px); opacity: 0; } }
+.ld-card h1 { font-size: 28px; line-height: 1.2; margin: 14px 0 8px; }
+.ld-card h2 { font-size: 21px; margin: 0 0 6px; }
+.ld-sub { color: var(--muted); font-size: 15px; margin: 0 0 16px; }
+.ld textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--paper);
+  color: var(--ink); font: 17px/1.45 var(--sans); resize: vertical; transition: border-color .2s, box-shadow .2s; }
+.ld textarea:focus { outline: none; border-color: var(--peel); box-shadow: 0 0 0 3px var(--peel-soft); }
+.ld textarea.want { animation: ld-shake .4s; border-color: var(--rust); }
+@keyframes ld-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.ld-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 14px 0 6px; }
+.ld-go { background: var(--peel); color: var(--on-accent); border: 0; border-radius: 9px; padding: 11px 22px; font-weight: 600; font-size: 15px; cursor: pointer; }
+.ld-go:hover { filter: brightness(1.06); }
+.ld-try { background: none; border: 1px solid var(--line); border-radius: 9px; padding: 10px 16px; color: var(--ink); font-size: 15px; cursor: pointer; }
+.ld-try:hover { border-color: var(--peel); color: var(--peel); }
+.ld-routes { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 2px; }
+.ld-routes button, .ld-routes a { display: grid; grid-template-columns: 22px auto 1fr; align-items: baseline; gap: 8px; width: 100%; text-align: left;
+  background: none; border: 0; border-radius: 8px; padding: 8px 10px; color: var(--ink); font-size: 15px; text-decoration: none; cursor: pointer; }
+.ld-routes button:hover, .ld-routes a:hover { background: var(--paper); }
+.ld-routes span { color: var(--muted); font-size: 14px; }
+.ld-arrow { width: 18px; height: 18px; align-self: center; color: var(--faint); transition: color .2s, transform .2s; }
+.ld-routes li:hover .ld-arrow { color: var(--peel); transform: translateX(3px); }
+.ld.typed .ld-arrow { color: var(--peel); }
+.ld-routes.nudge li .ld-arrow { animation: ld-nudge .9s ease-in-out 2; }
+.ld-routes.nudge li:nth-child(2) .ld-arrow { animation-delay: .08s; }
+.ld-routes.nudge li:nth-child(3) .ld-arrow { animation-delay: .16s; }
+.ld-routes.nudge li:nth-child(4) .ld-arrow { animation-delay: .24s; }
+@keyframes ld-nudge { 50% { transform: translateX(6px); } }
+.ld-mcp { font-size: 14px; color: var(--muted); background: var(--paper); border-radius: 8px; padding: 10px 12px; margin: 6px 0 0; }
+.ld-mcp code { font-size: 13px; background: var(--line); padding: 1px 5px; border-radius: 4px; }
+.ld-mcp a { color: var(--peel); font-weight: 600; }
+.ld-skip { display: block; margin: 18px auto 0; background: none; border: 0; color: var(--muted); font-size: 14px; cursor: pointer; }
+.ld-skip:hover { color: var(--ink); text-decoration: underline; }
+.ld-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 22px; counter-reset: s; }
+.ld-steps li { flex: 1; font-size: 13px; color: var(--faint); border-top: 3px solid var(--line); padding-top: 6px; transition: color .3s, border-color .3s; }
+.ld-steps li.done { color: var(--muted); border-color: var(--peel-soft); }
+.ld-steps li.on { color: var(--ink); border-color: var(--peel); font-weight: 600; }
+.ld-stage { min-height: 260px; }
+.ld-typed { font-size: 21px; line-height: 1.4; font-weight: 600; padding: 16px 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-height: 64px; }
+.ld-typed.caret::after { content: ""; display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -3px; background: var(--peel); animation: ld-blink 1s steps(1) infinite; }
+@keyframes ld-blink { 50% { opacity: 0; } }
+.ld-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.ld-list li { display: flex; justify-content: space-between; gap: 14px; align-items: baseline; padding: 9px 12px; background: var(--paper); border: 1px solid var(--line);
+  border-radius: 8px; opacity: 0; animation: ld-deal .4s cubic-bezier(.2,.7,.2,1) forwards; }
+.ld-list b { font-weight: 500; font-size: 15px; }
+.ld-list span { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.ld-rank em { font-style: normal; color: var(--peel); font-weight: 700; margin-right: 4px; }
+@keyframes ld-deal { from { opacity: 0; transform: translateY(8px) rotate(-1deg); } to { opacity: 1; transform: none; } }
+.ld-nav { display: flex; justify-content: space-between; margin-top: 22px; }
+.ld-back { background: none; border: 1px solid var(--line); border-radius: 9px; padding: 10px 18px; color: var(--ink); cursor: pointer; font-size: 15px; }
+.ld-home-link { cursor: pointer; }
+@media (max-width: 600px) {
+  .ld-card { padding: 24px 18px 18px; }
+  .ld-card h1 { font-size: 23px; }
+  .ld-routes button, .ld-routes a { grid-template-columns: 22px 1fr; }
+  .ld-routes span { grid-column: 2; }
+  .ld-list li { flex-direction: column; gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .ld, .ld-card, .ld-list li, .ld-routes.nudge li .ld-arrow { animation: none !important; opacity: 1; } }
