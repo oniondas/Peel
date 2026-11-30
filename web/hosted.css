@@ -104,6 +104,8 @@ body.ld-on { overflow: hidden; }
   background: var(--leaf-soft, #e3ecd6); color: var(--ink); animation: ld-deal .4s cubic-bezier(.2,.7,.2,1); }
 .ld-ok[hidden] { display: none; }
 .ld-ok b { color: var(--leaf, #5d7a3e); }
+.ld-via { font-size: 14px; color: var(--muted); }
+.ld-via .linkish { font-size: 14px; }
 .ld-skip { display: block; margin: 18px auto 0; background: none; border: 0; color: var(--muted); font-size: 14px; cursor: pointer; }
 .ld-skip:hover { color: var(--ink); text-decoration: underline; }
 .ld-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 22px; counter-reset: s; }
