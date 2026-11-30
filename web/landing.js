@@ -1,6 +1,7 @@
-/* The hosted site's front door: describe an idea, pick how to run it, or take
+/* The hosted site's home page: describe an idea, pick how to run it, or take
    the guided sample, which ends in a sped-up replay of a recorded night.
-   The dashboard sits dimmed behind it; clicking outside the card lets it through. */
+   Visitors without a key get one dimmed pop-up pointing at "Sign in with
+   OpenRouter"; clicking outside it dismisses it. */
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -15,9 +16,10 @@
     el = document.createElement("div");
     el.className = "ld";
     el.innerHTML = `
-      <div class="ld-card" role="dialog" aria-modal="true" aria-labelledby="ld-title">
+      <header class="ld-top"><span class="ld-brand"><img src="ui/peel.svg" alt="" width="26" height="26"> peel</span>
+        <button type="button" class="ld-dash" id="ld-dash">Recorded nights ${ARROW}</button></header>
+      <div class="ld-card" aria-labelledby="ld-title">
         <div class="ld-home">
-          <img src="ui/peel.svg" alt="" width="40" height="40">
           <h1 id="ld-title">What should Peel think about tonight?</h1>
           <p class="ld-sub">Describe a research idea. Peel reads the papers, has agents propose and tear apart hypotheses, ranks them in a tournament of debates, and leaves you a morning brief that quotes its sources.</p>
           <textarea id="ld-goal" rows="3" placeholder="e.g. Find a cheap way to make speculative decoding accept more draft tokens on code"></textarea>
@@ -41,17 +43,52 @@
         </div>
       </div>`;
     document.body.appendChild(el);
-    el.addEventListener("mousedown", (e) => { if (e.target === el) close(); });
     $("#ld-skip", el).onclick = close;
+    $("#ld-dash", el).onclick = close;
     $("#ld-go", el).onclick = () => run();
     $("#ld-goal", el).addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); });
     $("#ld-goal", el).addEventListener("input", () => el.classList.toggle("typed", $("#ld-goal", el).value.trim().length > 0));
     $("#ld-try", el).onclick = () => sample(0);
     el.querySelectorAll(".ld-routes button").forEach((b) => (b.onclick = () => route(b.dataset.r)));
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && el.isConnected && !el.hidden) close(); });
   }
 
-  function open() { if (!el) build(); el.hidden = false; showHome(); document.body.classList.add("ld-on"); setTimeout(() => $("#ld-goal", el).focus(), 60); }
+  // ------------------------------------------------------------ the sign-in pop-up
+  let sp = null;
+  const CURVE = '<svg class="sp-curve" viewBox="0 0 90 70" aria-hidden="true"><path d="M78 66 C 74 34, 52 14, 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 7 L 9 16 L 21 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function signin(why) {
+    if (window.PeelHosted?.hasKey()) return false;
+    if (!sp) {
+      sp = document.createElement("div");
+      sp.className = "sp";
+      sp.innerHTML = `<div class="sp-card" role="dialog" aria-modal="true" aria-labelledby="sp-title">
+          <img src="ui/peel.svg" alt="" width="44" height="44">
+          <div class="sp-body">
+            <h2 id="sp-title">Get the full experience, free</h2>
+            <p id="sp-why"></p>
+            <div class="sp-row"><button type="button" class="sp-go" id="sp-go">Sign in with OpenRouter</button>${CURVE}</div>
+            <button type="button" class="sp-alt" id="sp-alt">or use a Gemini, OpenAI or Anthropic key</button>
+          </div>
+        </div>`;
+      document.body.appendChild(sp);
+      sp.addEventListener("click", (e) => { if (e.target === sp) hideSignin(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && sp && !sp.hidden) hideSignin(); });
+      $("#sp-go", sp).onclick = () => window.PeelHosted?.connectOpenRouter(el ? goal() : "");
+      $("#sp-alt", sp).onclick = () => { hideSignin(); close(); window.PeelHosted?.openRun(el ? goal() : "", "gemini"); };
+    }
+    $("#sp-why", sp).textContent = why || "Sign in with OpenRouter in one tap: Peel runs right here in your browser on your own free account, with no key to paste.";
+    sp.hidden = false;
+    setTimeout(() => $("#sp-go", sp).focus(), 50);
+    return true;
+  }
+  function hideSignin() { if (sp) sp.hidden = true; try { sessionStorage.setItem("peel.signin.seen", "1"); } catch (e) {} }
+
+  function open() {
+    if (!el) build();
+    el.hidden = false; showHome(); document.body.classList.add("ld-on"); window.scrollTo(0, 0);
+    setTimeout(() => $("#ld-goal", el).focus(), 60);
+    let seen = false; try { seen = sessionStorage.getItem("peel.signin.seen") === "1"; } catch (e) {}
+    if (!seen) setTimeout(() => { if (!el.hidden && !$(".ld-home", el).hidden) signin(); }, 1400);
+  }
   function close() { sampleToken++; if (el) el.hidden = true; document.body.classList.remove("ld-on"); }
   function showHome() { sampleToken++; $(".ld-home", el).hidden = false; $(".ld-sample", el).hidden = true; }
 
@@ -62,7 +99,8 @@
   function run() {
     if (!goal()) { $("#ld-goal", el).focus(); $("#ld-goal", el).classList.add("want"); setTimeout(() => $("#ld-goal", el).classList.remove("want"), 900); return; }
     if (window.PeelHosted?.hasKey()) { close(); window.PeelHosted.openRun(goal()); return; }
-    el.classList.add("typed"); nudge();                       // no key yet: point at the ways in
+    el.classList.add("typed");                                // no key yet: point at the way in
+    signin("Sign in with OpenRouter in one tap and Peel will run this idea tonight, right here in your browser, on your own free account.") || nudge();
   }
   function route(r) {
     if (r === "openrouter") { window.PeelHosted?.connectOpenRouter(goal()); return; }
@@ -168,5 +206,5 @@
     if (u.searchParams.has("code") || location.hash) return;  // back from the OpenRouter sign-in, or a deep link
     open();
   });
-  window.PeelLanding = { open, close };
+  window.PeelLanding = { open, close, signin };
 })();
