@@ -110,7 +110,7 @@ check. Their portraits are the ones the app draws on the card table.
 
 *Strong* roles run on `ONION_STRONG_PROVIDER` when it is set; *cheap* roles stay on
 `ONION_PROVIDER`. A separate dedupe judge (temperature 0) checks each new
-hypothesis against tonight's earlier ones, so reworded repeats never reach the critics.
+hypothesis against tonight's earlier ones, so reworded repeats are dropped before the critics see them.
 
 ## Results
 
