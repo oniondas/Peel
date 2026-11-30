@@ -26,24 +26,21 @@
   const line = (d, extra = "") => `<path d="${d}" ${S} ${extra}/>`;
   const fill = (d, col, stroke = true) => `<path d="${d}" fill="${col}" ${stroke ? 'stroke="var(--av-ink)" stroke-width="2" stroke-linejoin="round"' : ""}/>`;
   const dot = (x, y, r = 1.7) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--av-ink)"/>`;
-  const SKIN = (c) => `color-mix(in srgb, ${c} var(--av-tint, 0%), var(--av-skin))`;
-  let tone = "var(--muted)"; // accent of the face being drawn; set by svg() before each face
-  const head = (rnd, cx = 24, cy = 27, r = 12) => fill(blob(cx, cy, r, r * 1.02, 0.06, rnd), SKIN(tone)) + cheeks(cx, cy, r);
-  const cheeks = (cx, cy, r) => `<ellipse cx="${f(cx - r * 0.6)}" cy="${f(cy + r * 0.28)}" rx="2.3" ry="1.5" fill="var(--av-blush)"/><ellipse cx="${f(cx + r * 0.6)}" cy="${f(cy + r * 0.28)}" rx="2.3" ry="1.5" fill="var(--av-blush)"/>`;
-  const tint = (c, k = 35) => `color-mix(in srgb, ${c} ${k}%, var(--av-face))`;
+  const head = (rnd, cx = 24, cy = 27, r = 12) => fill(blob(cx, cy, r, r * 1.02, 0.06, rnd), "var(--av-face)");
 
   // each face: (rnd, accent) -> svg body. Accent is the agent's tone colour.
   const FACES = {
     // a spark of an idea above a happy face
     generate: (r, c) => head(r) + dot(20, 26) + dot(28, 26) + line("M19.5 30.5q4.5 4.5 9 0") +
-      line("M24 8.5v4M15.5 11.5l2.4 3M32.5 11.5l-2.4 3", `stroke="${c}" stroke-width="2.6"`) ,
+      line("M24 8.5v4M15.5 11.5l2.4 3M32.5 11.5l-2.4 3", `stroke="${c}" stroke-width="2.6"`) +
+      `<circle cx="15" cy="30.5" r="1.8" fill="${c}" opacity=".45"/><circle cx="33" cy="30.5" r="1.8" fill="${c}" opacity=".45"/>`,
     // round spectacles and a neat flat mouth: careful, can it be tested?
-    methodologist: (r, c) => head(r) + fill("M12.6 24q-.8-10.6 11.4-10.6q11.2 0 11.4 10q-5-6.5-12.5-5.8q-6 .6-10.3 6.4Z", "var(--av-hair)") +
-      fill(blob(19.5, 26, 3.9, 3.7, 0.05, r, 7), tint(c, 30)) + fill(blob(28.5, 26, 3.9, 3.7, 0.05, r, 7), tint(c, 30)) +
+    methodologist: (r, c) => head(r) + line("M13.5 20.5q6-5.5 15-3.5", "stroke-width=\"2\"") +
+      fill(blob(19.5, 26, 3.9, 3.7, 0.05, r, 7), "var(--av-face)") + fill(blob(28.5, 26, 3.9, 3.7, 0.05, r, 7), "var(--av-face)") +
       line("M23.4 25.6q.6-.8 1.2 0") + dot(19.5, 26.3, 1.3) + dot(28.5, 26.3, 1.3) + line("M21 32.5h6") +
       line("M12.8 25.2l2.8.4M35.2 25.2l-2.8.4", `stroke="${c}"`),
     // one eyebrow up, mouth pulled sideways: hmm, is it wrong?
-    skeptic: (r, c) => head(r) + fill("M15 20q1-6.5 8-7.5q-1 2.5 1 3q2-3.5 6-3q-1.5 1.5-.5 3.5q4 0 5 4q-9-3.8-19.5 0Z", "var(--av-hair)") + line("M17 21.5l5 .8M26.5 20.5q3-3 5.5-1.5") + dot(19.5, 25.5) + dot(28.5, 25) +
+    skeptic: (r, c) => head(r) + line("M17 21.5l5 .8M26.5 20.5q3-3 5.5-1.5") + dot(19.5, 25.5) + dot(28.5, 25) +
       line("M20 32q2.5-1.2 4.5-.2t4.5-1.4") + line("M37 12.5q0-3.5 3-3.5t3 3q0 2-2.5 3t-.5 3.5", "stroke-width=\"2.2\"") + dot(40.3, 21.4, 1.5).replace("var(--av-ink)", c),
     // wide eyes and a little sparkle: is it new?
     novelty: (r, c) => head(r) + fill(blob(19.5, 25.5, 2.9, 3.2, 0.04, r, 6), "var(--av-face)") + fill(blob(28.5, 25.5, 2.9, 3.2, 0.04, r, 6), "var(--av-face)") +
@@ -70,8 +67,8 @@
       line("M24.3 22.6q1.4-1.6 3.4-1.8", 'stroke="var(--av-face)" stroke-width="1.6"'),
     // peering over an open book: is it published?
     already_done: (r, c) => head(r, 24, 24, 10.8) + line("M18.5 22.5h3M26.5 22.5h3") + dot(20, 24.6) + dot(28, 24.6) +
-      fill("M9.5 31q7.5-2 14.5 2v9.5q-7-4-14.5-2Z", tint("var(--c0)", 55)) + fill("M38.5 31q-7.5-2-14.5 2v9.5q7-4 14.5-2Z", tint("var(--c0)", 40)) +
-      line("M13 34.5q4-.6 7.5 1M28 35.5q3.5-1.6 7.5-1", `stroke="var(--av-face)" stroke-width="1.6"`),
+      fill("M9.5 31q7.5-2 14.5 2v9.5q-7-4-14.5-2Z", "var(--av-face)") + fill("M38.5 31q-7.5-2-14.5 2v9.5q7-4 14.5-2Z", "var(--av-face)") +
+      line("M13 34.5q4-.6 7.5 1M28 35.5q3.5-1.6 7.5-1", `stroke="${c}" stroke-width="1.6"`),
     // safety helmet and a determined frown: the cheapest way to disprove it
     killtest: (r, c) => head(r, 24, 28, 11) + fill("M12 23q0-11 12-11t12 11Z", c) + line("M10 23.2h28", 'stroke-width="2.6"') +
       line("M24 12.5v5", 'stroke="var(--av-face)" stroke-width="2"') + line("M18.5 26.6l3 .5M29.5 26.6l-3 .5") +
@@ -85,8 +82,7 @@
     if (cache.has(id)) return cache.get(id);
     const face = FACES[id];
     if (!face) return "";
-    const t = TONE[id], c = t === "ink" ? "var(--muted)" : `var(--${t})`, rnd = rng(hash(id));
-    tone = c;
+    const tone = TONE[id], c = tone === "ink" ? "var(--muted)" : `var(--${tone})`, rnd = rng(hash(id));
     const bg = `<path d="${blob(24, 24, 22.5, 22.5, 0.045, rnd, 10)}" fill="color-mix(in srgb, ${c} var(--av-mix, 24%), var(--av-base, var(--card)))"/>`;
     const out = `<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true" focusable="false">${bg}${face(rnd, c)}</svg>`;
     cache.set(id, out);
