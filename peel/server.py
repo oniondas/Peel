@@ -14,10 +14,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from .config import Settings
+from .resources import find
 from .safety import lease
 from .safety.killswitch import read_kill, request_kill
 
-UI_DIR = Path(__file__).resolve().parent.parent / "ui"
+UI_DIR = find("ui")
 RUN_ID = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
 # A night writes to its trace at least every few minutes (each agent call is
 # traced). A run still marked running with a trace this quiet was killed from

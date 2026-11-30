@@ -22,7 +22,7 @@ https://github.com/user-attachments/assets/42fd3514-1c02-472b-b05d-0914de69d2b7
 | Fabricated quotes caught | **100%** of 7,070 adversarial perturbations |
 | Kill switch | stopped a live night mid-tournament in **35.5 ms** |
 | Try it online | **[peel.bigdas.com](https://peel.bigdas.com)**: recorded nights with no key, or run one in your browser with your own key |
-| Try it locally | `pip install -e . && onion demo` replays a real night with zero keys |
+| Try it locally | `uvx --from git+https://github.com/oniondas/Peel onion demo` replays a real night with zero keys |
 
 ## What it is based on
 
@@ -130,10 +130,43 @@ generator, the rubric is compressed (most scores 4–6, which is why head-to-hea
 lead), and n = 18 nights per ablation cannot see effects under about 15 points.
 More in the [full report](docs/benchmarks/README.md#limitations).
 
+## Install
+
+One line, no clone (Python 3.10+):
+
+```bash
+uvx --from git+https://github.com/oniondas/Peel onion demo      # run once with uv
+pipx install git+https://github.com/oniondas/Peel               # or keep `onion` installed
+```
+
+From a clone, for development: `pip install -e .[dev]`. Then `onion demo`
+replays a night, `onion serve` opens the UI on http://127.0.0.1:8377, and
+`onion run` starts a real night (see [Running real nights](#running-real-nights)).
+
+### Use it from Claude, Cursor or Codex (MCP)
+
+`onion mcp` is an MCP server over stdio with tools to run a night, replay the
+demo, list nights, read a brief, strike a hypothesis and pull the kill switch.
+Nights use the provider in its environment, with the usual nightly cap.
+
+```bash
+claude mcp add peel -e ONION_PROVIDER=openrouter -e OPENROUTER_API_KEY=... -- onion mcp
+```
+
+For Claude Desktop or Cursor, add to the MCP config:
+
+```json
+{ "mcpServers": { "peel": { "command": "onion", "args": ["mcp"],
+  "env": { "ONION_PROVIDER": "gemini", "GEMINI_API_KEY": "..." } } } }
+```
+
+Nights write to the server's working directory; add `"--root", "/path/to/folder"`
+before `"mcp"` to choose another.
+
 ## One-command demo (replay, zero keys)
 
 ```bash
-pip install -e . && onion demo
+onion demo
 ```
 
 `onion demo` re-runs the real pipeline against `cassettes/demo.jsonl`, a
