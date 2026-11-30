@@ -18,8 +18,8 @@
     <select id="run" aria-label="Run"></select>
     <span id="status" class="chip">loading</span>
   </div>
-  <div class="meter" id="meter" title="Metered spend against the nightly cap">
-    <div class="meter-label"><span>Tonight</span><b id="meter-val">₹0.00</b><span id="meter-cap">of ₹5</span></div>
+  <div class="meter" id="meter" title="Tokens used tonight">
+    <div class="meter-label"><span>Tonight</span><b id="meter-val">0</b><span id="meter-cap">tokens</span></div>
     <div class="meter-bar"><i id="meter-fill"></i></div>
   </div>
   <div class="lease" id="lease"></div>
@@ -66,7 +66,7 @@
         <button id="lv-end" class="ghost" type="button" title="Jump to the end, or follow a running night">⏭</button>
       </div>
       <div class="lv-speed" id="lv-speed" role="group" aria-label="Playback speed">
-        <button type="button" data-s="1">1×</button><button type="button" data-s="2">2×</button><button type="button" data-s="4">4×</button><button type="button" data-s="16">16×</button><button type="button" data-s="64">64×</button>
+        <button type="button" data-s="1">1×</button><button type="button" data-s="2">2×</button><button type="button" data-s="4">4×</button><button type="button" data-s="8">8×</button><button type="button" data-s="16">16×</button><button type="button" data-s="64">64×</button>
       </div>
       <input id="lv-scrub" type="range" min="0" max="0" value="0" aria-label="Position in the night">
       <div class="lv-meta"><span id="lv-mode" class="chip">recorded</span><span id="lv-where"></span></div>

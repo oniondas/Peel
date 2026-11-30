@@ -44,8 +44,8 @@
   // ------------------------------------------------------------ model
   function model(upto) {
     const m = { items: [], agents: {}, papers: {}, order: [], phase: "", round: 0, working: {}, matchElo: {}, seq: 0,
-      hyps: {}, hstat: {}, judged: {}, lastSay: null, lastStep: null };
-    AGENTS.forEach((a) => (m.agents[a.id] = { state: "idle", calls: 0, last: "" }));
+      hyps: {}, hstat: {}, judged: {}, lastSay: null, lastStep: null, tokens: 0, calls: 0 };
+    AGENTS.forEach((a) => (m.agents[a.id] = { state: "idle", calls: 0, tokens: 0, last: "" }));
     for (let i = 0; i < upto; i++) {
       const e = events[i], who = agentOf(e);
       m.seq = e.seq;
@@ -65,7 +65,8 @@
           break;
         case "llm.call":
           if (m.working[e.step] && --m.working[e.step].n <= 0) delete m.working[e.step];
-          if (m.agents[who]) { m.agents[who].calls++; if (!Object.values(m.working).some((w) => w.who === who)) m.agents[who].state = "idle"; }
+          m.calls++; m.tokens += (e.in_tokens || 0) + (e.out_tokens || 0);
+          if (m.agents[who]) { m.agents[who].calls++; m.agents[who].tokens += (e.in_tokens || 0) + (e.out_tokens || 0); if (!Object.values(m.working).some((w) => w.who === who)) m.agents[who].state = "idle"; }
           break;
         case "say.paper": {
           m.papers[e.pid] = { ...e, cites: 0, hot: 0 };
@@ -193,10 +194,10 @@
         <p><span class="lv-hid">${e.hid}</span> ${esc(e.title)}: <b class="pv ${e.verdict}">${esc(e.verdict.replace("_", " "))}</b></p>
         ${paperCard(m.papers[e.pid] || { pid: e.pid, title: e.paper }, e.quote_verified ? e.quote : "")}<p class="dim">${esc(e.explanation)}</p></div>`;
       case "kill": return `<div class="lv-card ktest">${who("killtest", "the cheapest way to disprove it")}
-        <p><span class="lv-hid">${e.hid}</span> ${esc(e.title)}</p><p class="cost">About $${e.cost_usd} and ${e.time_hours} hours</p>
+        <p><span class="lv-hid">${e.hid}</span> ${esc(e.title)}</p><p class="cost">About ${e.time_hours} hours to run</p>
         <p>${esc(e.experiment)}</p><p><b>Dies if</b> ${esc(e.falsified_if)}</p></div>`;
       case "sys": return `<div class="lv-sys ${item.bad ? "bad" : ""}">${esc(item.text)}</div>`;
-      case "end": return `<div class="lv-round end"><span>Night ${esc(e.status)}${e.cost ? `, cost ₹${e.cost.metered_inr.toFixed(2)}` : ""}</span></div>`;
+      case "end": return `<div class="lv-round end"><span>Night ${esc(e.status)}${e.cost ? `, ${(e.cost.input_tokens + e.cost.output_tokens).toLocaleString()} tokens` : ""}</span></div>`;
     }
     return "";
   }
@@ -264,6 +265,9 @@
         : `<p class="lv-quiet">${esc(PHASE[m.phase] || "Waiting for the night to start")}${busy ? ` · ${esc((A[busy.who] || {}).name)} ${esc(thinking(busy))}` : ""}</p>`;
       sp.scrollTop = 0;
     }
+
+    // the meter follows the playhead
+    if ($("#tab-live").classList.contains("on") && events.length) window.PeelMeter?.({ tokens: m.tokens, calls: m.calls, roll: animate ? 420 / Math.sqrt(speed) : 0 });
 
     // transport
     const n = vis.length;
@@ -346,6 +350,7 @@
   // ------------------------------------------------------------ feed from app.js
   let pending = false;
   window.PeelLive = {
+    meter() { paint(false); },
     reset(status) {
       window.PeelTable?.reset();
       pause(); events = []; vis = []; pos = 0; runStatus = status || ""; following = runStatus === "running";

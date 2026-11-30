@@ -13,6 +13,7 @@
       document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
       document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === "tab-" + b.dataset.tab));
       try { localStorage.setItem("peel.tab", b.dataset.tab); } catch (e) {}
+      if (b.dataset.tab === "live") window.PeelLive?.meter(); else if (state) renderMeter();
     })
   );
   try { const t = localStorage.getItem("peel.tab"); if (t) document.querySelector(`.tabs button[data-tab="${t}"]`)?.click(); } catch (e) {}
@@ -80,16 +81,27 @@
     else if (state.leaderboard.length) renderDetail(H[state.leaderboard[0]]);
   }
 
-  function renderMeter() {
+  // The meter counts tokens. `live` is the Live floor's playhead ({tokens, calls, roll}); without it, the night's total.
+  // The bar stays the share of the nightly cap that is used.
+  let meterRaf = 0;
+  function renderMeter(live) {
+    if (!state) return;
     const c = state.cost, pct = Math.min(100, (c.metered_inr / c.cap_inr) * 100);
-    $("#meter-val").textContent = "₹" + c.metered_inr.toFixed(2);
-    $("#meter-cap").textContent = "of ₹" + String(+c.cap_inr) + " cap";
+    const tok = live ? live.tokens : c.input_tokens + c.output_tokens, calls = live ? live.calls : c.calls;
+    const el = $("#meter-val"), from = +el.dataset.v || 0;
+    cancelAnimationFrame(meterRaf);
+    if (live && live.roll && tok > from) {                       // roll the digits up while agents work
+      const t0 = performance.now(), ms = live.roll;
+      const step = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / ms)), v = Math.round(from + (tok - from) * (1 - (1 - k) ** 3));
+        el.textContent = v.toLocaleString(); el.dataset.v = v; if (k < 1) meterRaf = requestAnimationFrame(step); };
+      meterRaf = requestAnimationFrame(step);
+      el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick");
+    } else { el.textContent = tok.toLocaleString(); el.dataset.v = tok; }
+    $("#meter-cap").textContent = `tokens · ${calls} call${calls === 1 ? "" : "s"}`;
     const f = $("#meter-fill"); f.style.width = Math.max(pct, 0.8) + "%"; f.classList.toggle("warn", pct > 70);
-    const replay = c.lines.filter((l) => l.billing === "replay").reduce((a, l) => a + l.notional_usd, 0) * c.usd_inr;
-    const sub = c.subscription_notional_inr;
-    const tok = (c.input_tokens + c.output_tokens).toLocaleString();
-    $("#meter").title = `${c.calls} calls · ${tok} tokens` + (sub ? ` · subscription ≈ ₹${sub.toFixed(2)}` : "") + (replay ? ` · live it would cost ≈ ₹${replay.toFixed(2)}` : "");
+    $("#meter").title = `${c.input_tokens.toLocaleString()} tokens in, ${c.output_tokens.toLocaleString()} out over ${c.calls} calls. The bar is the share of tonight's cap used: ${pct.toFixed(0)}%.`;
   }
+  window.PeelMeter = renderMeter;
 
   function spark(h, lo, hi) {
     const pts = [[0, 1200], ...h.elo_history.map((p) => [p[0], p[1]])];
@@ -134,7 +146,7 @@
       return `<div class="prem struck"><span>${esc(c.text)}</span><em>struck: ${esc(c.reason)}</em></div>`;
     }).join("") || "<p class='empty'>No premises.</p>";
     const revs = h.reviews.map((r) => `<div class="rev"><b>${esc(r.critic)}</b><span><span class="verdict ${r.verdict}">${r.verdict}</span> ${esc(r.concern)}</span></div>`).join("") || "<p class='empty'>Not reviewed.</p>";
-    const kt = h.killtest ? `<h4>Kill-test</h4><div class="kt"><span class="cost">≈$${h.killtest.cost_usd} · ≈${h.killtest.time_hours} h</span><br>${esc(h.killtest.experiment)}<br><b>Dies if:</b> ${esc(h.killtest.falsified_if)}</div>` : "";
+    const kt = h.killtest ? `<h4>Kill-test</h4><div class="kt"><span class="cost">≈${h.killtest.time_hours} h to run</span><br>${esc(h.killtest.experiment)}<br><b>Dies if:</b> ${esc(h.killtest.falsified_if)}</div>` : "";
     const ad = h.already_done ? `<h4>Already done?</h4><p>${esc(h.already_done.verdict.replace("_", " "))} · closest ${esc(h.already_done.pid)} (sim ${h.already_done.similarity.toFixed(2)})${h.already_done.quote_verified ? `<br><q>${esc(h.already_done.quote)}</q>` : ""}</p>` : "";
     $("#detail").innerHTML = `<p class="sub">${h.hid}${h.parents.length ? ", refined from " + h.parents.join(" and ") : ""}</p>
       <h3>${esc(h.title)}</h3><p class="stmt">${esc(h.statement)}</p>
