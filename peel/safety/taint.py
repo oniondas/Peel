@@ -177,11 +177,13 @@ def assert_untainted(value: str, sink: str) -> None:
 ENDPOINTS = {
     "arxiv.search": "https://export.arxiv.org/api/query",
     "s2.search": "https://api.semanticscholar.org/graph/v1/paper/search",
+    "openalex.search": "https://api.openalex.org/works",
     "ollama.chat": "{OLLAMA_HOST}/api/chat",
     "ollama.embed": "{OLLAMA_HOST}/api/embed",
     "gemini.generate": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
     "openrouter.chat": "https://openrouter.ai/api/v1/chat/completions",
     "anthropic.messages": "https://api.anthropic.com/v1/messages",
+    "openai.chat": "https://api.openai.com/v1/chat/completions",
 }
 
 

@@ -21,7 +21,8 @@ https://github.com/user-attachments/assets/42fd3514-1c02-472b-b05d-0914de69d2b7
 | A default night | **63 calls, ~154k input + 55k output tokens**, 2–4 minutes |
 | Fabricated quotes caught | **100%** of 7,070 adversarial perturbations |
 | Kill switch | stopped a live night mid-tournament in **35.5 ms** |
-| Try it | `pip install -e . && onion demo` replays a real night with zero keys |
+| Try it online | **[peel.bigdas.com](https://peel.bigdas.com)**: recorded nights with no key, or run one in your browser with your own key |
+| Try it locally | `pip install -e . && onion demo` replays a real night with zero keys |
 
 ## What it is based on
 
@@ -235,7 +236,7 @@ onion replay --cassette cassettes/<run>.jsonl --check
 ```
 
 Providers (`ONION_PROVIDER`): `replay`, `ollama`, `gemini`, `openrouter`,
-`anthropic`, `claude-cli`, `codex-cli`, `gemini-cli`, `orchestrate`. Put cheap roles on a
+`anthropic`, `openai`, `claude-cli`, `codex-cli`, `gemini-cli`, `orchestrate`. Put cheap roles on a
 local model and judging on a strong one with `ONION_STRONG_PROVIDER`. Details,
 terms of use and rate limits are in [AGENT.md](AGENT.md).
 
@@ -262,6 +263,31 @@ and retries.
 A sensible ₹0 setup: `ONION_PROVIDER=ollama` (Qwen 2.5 7B) for generation,
 evolution and kill-tests, `ONION_STRONG_PROVIDER=claude-cli` or `gemini` for
 critics and judges, `ONION_EMBEDDER=ollama` with `nomic-embed-text`.
+
+## The hosted site
+
+[peel.bigdas.com](https://peel.bigdas.com) is the same UI as `onion serve`,
+built as static files by `scripts/build_site.py`. There is no server:
+
+- **Recorded nights** open first and need no key. They are the cassettes in
+  `cassettes/`, replayed at build time.
+- **Run your own** runs the real `peel` package inside the visitor's browser
+  (Pyodide in a Web Worker, `web/worker.js`). The visitor connects
+  OpenRouter with its sign-in, or pastes a Gemini, OpenAI or Anthropic API
+  key. The key stays in that browser and goes only to that provider; papers
+  come from OpenAlex, since arXiv can't be called from a browser. Runs are
+  kept in the browser's IndexedDB.
+- A ChatGPT, Gemini or Claude *plan* login can't be used by a website, only
+  by the official CLIs on your own machine (see above).
+
+The page's Content-Security-Policy (in `vercel.json`) lets it talk only to
+those providers, OpenAlex and the Pyodide CDN.
+
+To deploy on Vercel: import the repository as a project with the settings in
+`vercel.json` (framework "Other", root directory `./`, build command
+`.venv/bin/python scripts/build_site.py dist`, output directory `dist`), then add the
+domain under Settings → Domains. To try it locally:
+`python scripts/build_site.py dist && python -m http.server -d dist`.
 
 ## Cost per run
 

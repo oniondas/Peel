@@ -259,11 +259,18 @@ class Night:
     # ---------------------------------------------------------- literature
     async def literature(self) -> None:
         self.step("literature")
+        # ONION_LITERATURE picks the sources; the hosted site uses openalex
+        sources = [x.strip() for x in self.gw.s.get("ONION_LITERATURE", "arxiv,s2").split(",") if x.strip()]
         for q in self.cfg.queries:
-            for p in await self.lit.arxiv(q, self.cfg.arxiv_max):
-                self.corpus.add(p)
-            for p in await self.lit.s2(q):
-                self.corpus.add(p)
+            if "arxiv" in sources:
+                for p in await self.lit.arxiv(q, self.cfg.arxiv_max):
+                    self.corpus.add(p)
+            if "s2" in sources:
+                for p in await self.lit.s2(q):
+                    self.corpus.add(p)
+            if "openalex" in sources:
+                for p in await self.lit.openalex(q, self.cfg.arxiv_max):
+                    self.corpus.add(p)
         for p in self.lit.reading_list(self.cfg.reading_list):
             self.corpus.add(p)
         for p in sorted(self.corpus.papers.values(), key=lambda p: p.pid):

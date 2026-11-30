@@ -1,4 +1,4 @@
-"""arXiv and Semantic Scholar clients, plus local reading-list files.
+"""arXiv, Semantic Scholar and OpenAlex clients, plus local reading-list files.
 
 Terms and limits:
 - arXiv API: be gentle, one request every 3 seconds, single connection
@@ -6,6 +6,8 @@ Terms and limits:
 - Semantic Scholar Graph API: shared unauthenticated pool, roughly 1 req/s
   and frequent 429s; an API key raises the limit. If S2 fails, Peel goes on
   with arXiv only and says so in the brief.
+- OpenAlex API: free, no key, CORS-enabled, so the hosted (in-browser)
+  Peel uses it in place of arXiv, which browsers can't call directly.
 """
 
 from __future__ import annotations
@@ -83,6 +85,30 @@ def parse_s2(body: str) -> list[Paper]:
     return out
 
 
+def parse_openalex(body: str) -> list[Paper]:
+    if not body.strip():
+        return []
+    out = []
+    for w in json.loads(body).get("results", []):
+        inv = w.get("abstract_inverted_index") or {}
+        if not inv:
+            continue
+        slots = sorted((i, word) for word, idxs in inv.items() for i in idxs)
+        abstract = " ".join(word for _, word in slots)
+        ids = w.get("ids") or {}
+        doi = (w.get("doi") or "").replace("https://doi.org/", "")
+        m = re.search(r"arxiv\.org/abs/(\d{4}\.\d{4,5})", json.dumps(w.get("locations") or []))
+        if m:
+            pid, url = f"arXiv:{m.group(1)}", f"https://arxiv.org/abs/{m.group(1)}"
+        else:
+            oid = str(ids.get("openalex") or w.get("id") or "").rsplit("/", 1)[-1]
+            pid, url = f"OA:{oid}", (f"https://doi.org/{doi}" if doi else f"https://openalex.org/{oid}")
+        authors = [(a.get("author") or {}).get("display_name", "") for a in w.get("authorships", [])]
+        out.append(Paper(pid, " ".join((w.get("title") or "").split()), " ".join(abstract.split()), authors,
+                         w.get("publication_year"), url, "openalex"))
+    return out
+
+
 class Literature:
     def __init__(self, gw, sanitizer: Sanitizer, tracer):
         self.gw = gw
@@ -132,6 +158,18 @@ class Literature:
             return []
         self.s2_ok = True
         return [self._clean(p) for p in parse_s2(r["text"])]
+
+    async def openalex(self, query: Trusted, limit: int = 12) -> list[Paper]:
+        r = await self.gw.http_get(
+            "openalex.search",
+            {"search": query, "per-page": str(limit), "filter": "has_abstract:true",
+             "select": "id,ids,doi,title,publication_year,authorships,abstract_inverted_index,locations"},
+            min_interval_s=0.2, step="literature",
+        )
+        if r.get("status") != 200:
+            self.notes.append(f"OpenAlex query failed ({r.get('error') or r.get('status')}); fewer papers than planned.")
+            return []
+        return [self._clean(p) for p in parse_openalex(r["text"])]
 
     def reading_list(self, paths: list[Path]) -> list[Paper]:
         out = []
