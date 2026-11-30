@@ -445,6 +445,7 @@ p.lv-hid { margin: 0 0 2px; }
 .prem a { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Phones: nothing may widen the page (a wide page zooms out and shifts fixed overlays). */
 @media (max-width: 720px) {
+  .top { position: static; }   /* the header wraps to several rows on a phone; pinned, it would hide a third of the screen */
   .tabs { overflow-x: auto; padding: 12px 16px 0; scrollbar-width: none; }
   .tabs button { white-space: nowrap; flex: none; }
   main { padding: 16px 16px 48px; }

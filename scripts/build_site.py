@@ -25,15 +25,15 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 # Recorded nights shown on the site, first is the default.
 NIGHTS = [
-    ("demo", "sae-absorption"),
-    ("live-kv", "kv-cache"),
-    ("live-citations", "citations"),
-    ("live-moe", "moe-routing"),
-    ("live-spec", "speculative-decoding"),
+    ("demo", "sae-absorption", "Sparse autoencoders"),
+    ("live-kv", "kv-cache", "Long-context memory"),
+    ("live-citations", "citations", "Honest citations"),
+    ("live-moe", "moe-routing", "Mixture-of-experts routing"),
+    ("live-spec", "speculative-decoding", "Speculative decoding"),
 ]
 
 
-def replay(cassette: Path, run_id: str, dest: Path) -> dict:
+def replay(cassette: Path, run_id: str, topic: str, dest: Path) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run([sys.executable, "-m", "peel", "--root", tmp, "replay", "--cassette", str(cassette)],
                        check=True, cwd=REPO, stdout=subprocess.DEVNULL)
@@ -46,8 +46,11 @@ def replay(cassette: Path, run_id: str, dest: Path) -> dict:
         assert state["status"] == "done", f"{cassette.name} replayed as {state['status']}: {state.get('notes')}"
         state["run_id"] = run_id
         (out / "state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    titles = {h["hid"]: h["title"] for h in state["hypotheses"]}
     return {"id": run_id, "status": state["status"], "goal": state["goal"], "mode": "recorded",
-            "n": len(state["hypotheses"]), "inr": 0}
+            "n": len(state["hypotheses"]), "inr": 0, "topic": topic, "papers": len(state["papers"]),
+            "debates": len(state["matches"]),
+            "top": [titles[h] for h in state["leaderboard"][:3] if h in titles]}
 
 
 def index_html() -> str:
@@ -81,10 +84,10 @@ def main(out: Path) -> None:
         for f in sorted((REPO / "peel").rglob("*.py")):
             z.write(f, f.relative_to(REPO).as_posix())
     runs = []
-    for stem, rid in NIGHTS:
+    for stem, rid, topic in NIGHTS:
         cas = REPO / "cassettes" / f"{stem}.jsonl"
         if cas.exists():
-            runs.append(replay(cas, f"recorded-{rid}", out / "data" / "runs"))
+            runs.append(replay(cas, f"recorded-{rid}", topic, out / "data" / "runs"))
     (out / "data" / "runs.json").write_text(json.dumps(runs, ensure_ascii=False), encoding="utf-8")
     size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
     print(f"site: {out} ({size / 1e6:.1f} MB, {len(runs)} recorded nights)")

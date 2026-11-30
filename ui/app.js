@@ -31,8 +31,13 @@
     sel.onchange = () => { runId = sel.value; selected = null; events.length = 0; load(); };
   }
 
+  let loadSeq = 0;
   async function load() {
-    try { state = await j(`/api/run/${encodeURIComponent(runId)}`); } catch (e) { return; }
+    const my = ++loadSeq;   // a slower, older load must not connect after a newer one
+    let st;
+    try { st = await j(`/api/run/${encodeURIComponent(runId)}`); } catch (e) { return; }
+    if (my !== loadSeq) return;
+    state = st;
     render();
     loadBrief();
     connect();

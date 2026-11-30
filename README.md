@@ -172,6 +172,16 @@ replays a night, `onion serve` opens the UI on http://127.0.0.1:8377, and
 demo, list nights, read a brief, strike a hypothesis and pull the kill switch.
 Nights use the provider in its environment, with the usual nightly cap.
 
+No install needed with [uv](https://docs.astral.sh/uv/); the hosted site's
+"Use it from your AI assistant" panel has one-click buttons for Cursor and
+VS Code and copies these for Claude:
+
+```bash
+claude mcp add peel -- uvx --from git+https://github.com/oniondas/Peel onion mcp
+```
+
+With Peel installed and a provider key for real nights:
+
 ```bash
 claude mcp add peel -e ONION_PROVIDER=openrouter -e OPENROUTER_API_KEY=... -- onion mcp
 ```

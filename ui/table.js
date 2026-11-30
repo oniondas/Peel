@@ -40,8 +40,14 @@
       el._far = false;
       if (+el.style.opacity) fx($(".tc-in", el), "land");
     });
-    const fit = () => { const s = Math.min(1.2, wrap.clientWidth / W); stage.style.transform = `scale(${s})`; wrap.style.height = H * s + "px"; };
+    const fit = () => {      // fill the width; in the full-screen view, fit the height too and centre it
+      const box = wrap.closest(".th-body"), cw = wrap.clientWidth;
+      const s = Math.min(1.2, cw / W, box ? box.clientHeight / H : Infinity);
+      stage.style.transform = `scale(${s})`; stage.style.left = Math.max(0, (cw - W * s) / 2) + "px"; wrap.style.height = H * s + "px";
+    };
     new ResizeObserver(fit).observe(wrap);
+    window.addEventListener("resize", fit);
+    wrap.addEventListener("peel:fit", fit);
     fit();
   }
 
