@@ -30,6 +30,7 @@
   --mono: var(--sans);
   --code: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace; /* only for raw logs and stripped payloads */
   --av-ink: #1d1b17; --av-face: #fffdf8; --av-glass: color-mix(in srgb, var(--c0) 18%, var(--av-face)); /* agent portraits */
+  --av-skin: #f6d6b4; --av-tint: 0%; --av-hair: #4a3b30; --av-blush: rgba(226, 120, 100, .35);
   color-scheme: light;
 }
 /* dark: warm charcoal, not inverted. The table is the darkest surface and the cards sit on it like paper under a lamp. */
