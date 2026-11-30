@@ -18,7 +18,7 @@
       if (m.type === "reply") { const p = pending.get(m.rid); pending.delete(m.rid); if (p) p(m); return; }
       if (m.type === "progress") return setNote(m.text + "…");
       if (m.type === "ready") return setNote("");
-      if (m.type === "started") { liveId = m.id; setNote("Night running. Watch it on the Live floor."); window.PeelApp?.reload(); }
+      if (m.type === "started") { liveId = m.id; setNote("Night running. Watch it on the Live floor."); showWhenReady(m.id); }
       if (m.type === "done") {
         liveId = null;
         setNote(m.error ? `The night stopped: ${m.error}` : m.status === "done" ? "Night finished. The brief is ready." : `The night ended: ${m.status}.`, !!m.error);
@@ -27,6 +27,12 @@
       listeners.forEach((fn) => fn(m));
     };
     return worker;
+  }
+  // The worker announces a night before its state.json exists; switch the UI to it once it does.
+  async function showWhenReady(id, tries = 60) {
+    const r = await ask({ type: "file", id, name: "state.json" });
+    if (r.text != null || tries <= 0) return window.PeelApp?.reload();
+    setTimeout(() => showWhenReady(id, tries - 1), 250);
   }
   const ask = (msg) => new Promise((ok) => { const id = ++rid; pending.set(id, ok); w().postMessage({ ...msg, rid: id }); });
   const hasLocal = () => { try { return localStorage.getItem("peel.ran") === "1"; } catch (e) { return false; } };
