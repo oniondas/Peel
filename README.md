@@ -65,8 +65,8 @@ onion serve               # then the Live floor tab
 ```
 
 A 50-second recording of the card table replaying the bundled night, fast-forwarded in places:
-[docs/live-floor.mp4](docs/live-floor.mp4) (dark: [docs/live-floor-dark.mp4](docs/live-floor-dark.mp4)). To record it again, run `onion replay && onion serve &`, then
-`PEEL_SOUND=1 node scripts/record_live.mjs`. This needs Playwright, ffmpeg and numpy. The sound is synthesized by `scripts/live_sfx.py`: paper flicks, cards landing on felt, rubber stamps, a riffle shuffle and a small marimba that climbs as ideas are dealt. Every sound is timed to what happens on the table. `node scripts/shoot_docs.mjs` re-takes the stills below.
+[docs/live-floor-dark.mp4](docs/live-floor-dark.mp4). To record it again, run `onion replay && onion serve &`, then
+`PEEL_THEME=dark PEEL_SOUND=1 node scripts/record_live.mjs docs/live-floor-dark.mp4`. This needs Playwright, ffmpeg and numpy. The sound is synthesized by `scripts/live_sfx.py`. It is a slow 92 bpm groove made of card-table sounds: soft riffles on the off-beats, a felt-padded pulse and a quiet kalimba walking through four chords. Every deal, stamp, debate and shuffle lands on that beat, and its note comes from the chord that is playing. `node scripts/shoot_docs.mjs` re-takes the stills below.
 
 The UI uses one typeface, IBM Plex Sans, which ships with the app in `ui/fonts/` under the SIL Open Font License (`ui/fonts/OFL.txt`), so nothing loads from a font CDN.
 

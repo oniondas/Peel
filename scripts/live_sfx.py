@@ -3,11 +3,16 @@
     python3 scripts/live_sfx.py cues.json out.wav [video_seconds]
 
 cues.json is what scripts/record_live.mjs logs while the replay plays: a list of
-{t: seconds into the video, k: kind, ...}. Every sound is built here from noise,
-sines and simple filters: paper flicks off the deck, cards sliding onto felt,
-rubber stamps, a riffle shuffle, a coin for the kill-test price, and a small
-marimba that plays up a D-major pentatonic as hypotheses are dealt, so the
-night builds into a tune. Needs only numpy.
+{t: seconds into the video, k: kind, ...}.
+
+The score is a slow, cozy groove made only of card-table sounds: a soft
+riffle on the off-beats like brushes, a felt-padded pulse, a quiet kalimba
+walking through Dmaj9, Bm9, Gmaj7 and A. Everything the table does lands on
+that grid (snapped to the nearest sixteenth): cards slide in and their note
+comes from the chord that is playing, critics press stamps softly, debates
+slap two cards down on the beat, and shuffles are a real riffle and bridge.
+Every hit is generated fresh with small random changes, so nothing repeats
+exactly. The top end is rolled off so nothing is sharp. Needs only numpy.
 """
 import json
 import sys
@@ -16,7 +21,12 @@ import wave
 import numpy as np
 
 SR = 48000
-rng = np.random.default_rng(7)
+BPM = 92
+BEAT = 60 / BPM
+SIX = BEAT / 4                     # a sixteenth
+BAR = BEAT * 4
+rng = np.random.default_rng(11)
+rnd = lambda a, b: a + (b - a) * rng.random()
 
 
 # ------------------------------------------------------------------ building blocks
@@ -24,13 +34,12 @@ def t_(dur):
     return np.arange(int(dur * SR)) / SR
 
 
-def env(dur, attack=0.002, tau=0.05):
+def env(dur, attack=0.003, tau=0.05):
     t = t_(dur)
     return np.minimum(t / attack, 1.0) * np.exp(-np.maximum(t - attack, 0) / tau)
 
 
 def onepole(x, cutoff, high=False):
-    """One-pole low/high-pass. cutoff may be an array (a sweep)."""
     c = np.broadcast_to(np.asarray(cutoff, float), x.shape)
     a = np.exp(-2 * np.pi * c / SR)
     y, z = np.empty_like(x), 0.0
@@ -40,8 +49,8 @@ def onepole(x, cutoff, high=False):
     return x - y if high else y
 
 
-def band(x, lo, hi):
-    return onepole(onepole(x, hi), lo, high=True)
+def lp(x, c):                      # two poles: soft, no hiss
+    return onepole(onepole(x, c), c)
 
 
 def noise(dur):
@@ -53,11 +62,6 @@ def sine(f, dur, phase=0.0):
     return np.sin(2 * np.pi * np.cumsum(f) / SR + phase)
 
 
-def norm(x, peak=1.0):
-    m = np.max(np.abs(x)) or 1.0
-    return x / m * peak
-
-
 def mix(*parts):
     n = max(len(p) for p in parts)
     out = np.zeros(n)
@@ -67,209 +71,248 @@ def mix(*parts):
 
 
 def at(x, delay):
-    return np.concatenate([np.zeros(int(delay * SR)), x])
+    return np.concatenate([np.zeros(int(max(delay, 0) * SR)), x])
 
 
-# ------------------------------------------------------------------ instruments
-PENTA = [0, 2, 4, 7, 9]  # D major pentatonic, from D4
+# ------------------------------------------------------------------ harmony
+def hz(midi):
+    return 440 * 2 ** ((midi - 69) / 12)
+
+# one bar each: Dmaj9, Bm9, Gmaj7, A(add9). Tones low to high, as MIDI numbers.
+CHORDS = [[50, 57, 61, 64, 66, 69, 73, 76], [47, 54, 57, 61, 62, 66, 69, 73],
+          [43, 50, 54, 57, 62, 66, 69, 74], [45, 52, 57, 59, 61, 64, 69, 71]]
 
 
-def note(step, octave=0):
-    k, o = step % 5, step // 5 + octave
-    return 293.66 * 2 ** ((PENTA[k] + 12 * o) / 12)
+def chord_at(t):
+    return CHORDS[int(t // BAR) % 4]
 
 
-def marimba(f, dur=0.9, bright=1.0):
-    """Wooden bar: fundamental, a fast 4th partial, and a soft mallet tick."""
-    body = sine(f, dur) * env(dur, 0.002, 0.32) + 0.35 * bright * sine(f * 3.93, dur) * env(dur, 0.001, 0.05)
-    body += 0.12 * sine(f * 9.2, dur) * env(dur, 0.0005, 0.012) * bright
-    tick = band(noise(0.02), 1500, 5000) * env(0.02, 0.0005, 0.004) * 0.25
-    return mix(body, tick)
+# ------------------------------------------------------------------ instruments (every call is a fresh take)
+def kalimba(f, dur=1.1, vel=1.0):
+    """Soft tine: rounded attack, warm body, a faint upper ring that dies fast."""
+    d = dur * rnd(0.9, 1.1)
+    body = sine(f, d, rnd(0, 6)) * env(d, 0.004, rnd(0.32, 0.42))
+    ring = 0.18 * sine(f * rnd(5.9, 6.1), d) * env(d, 0.002, 0.04)
+    thumb = lp(noise(0.03), 900) * env(0.03, 0.001, 0.006) * 0.5
+    return lp(mix(body + ring, thumb), 3800) * vel
 
 
-def felt_tap(dur=0.09, pitch=180):
-    """A card landing on cloth: a soft low thump with almost no click."""
-    thump = sine(pitch * np.exp(-t_(dur) * 18), dur) * env(dur, 0.001, 0.02)
-    cloth = onepole(onepole(noise(dur), 700), 700) * env(dur, 0.001, 0.012) * 3.5
-    return mix(thump * 0.8, cloth)
+def felt_pat(vel=1.0, pitch=None):
+    """A card pressed onto cloth: a cushioned low pat, no click."""
+    d = 0.14
+    p = pitch or rnd(120, 160)
+    body = sine(p * np.exp(-t_(d) * rnd(10, 16)) + 40, d) * env(d, 0.004, rnd(0.03, 0.045))
+    cloth = lp(noise(d), rnd(500, 750)) * env(d, 0.002, 0.02) * 3.0
+    return (body * 0.5 + cloth) * vel
 
 
-def swish(dur, f0, f1, tau=None):
-    """Air pushed by a moving card: noise through a sweeping low-pass."""
-    cut = np.geomspace(f0, f1, int(dur * SR))
-    shape = np.sin(np.pi * np.clip(t_(dur) / dur, 0, 1)) ** 1.5
-    return onepole(onepole(noise(dur), cut), cut) * shape * 2.6
+def brush(vel=1.0):
+    """A thumb run along a deck edge: a short, soft burst of paper, like a brush on a snare."""
+    d = rnd(0.05, 0.09)
+    shape = np.sin(np.pi * t_(d) / d) ** rnd(1.2, 2.2)
+    return lp(onepole(noise(d), 350, high=True), rnd(2200, 3400)) * shape * vel * 0.9
 
 
-def flick(bright=4200):
-    """Paper edge snapping off a deck."""
-    return band(noise(0.035), bright * 0.6, bright * 1.6) * env(0.035, 0.0008, 0.007)
+def card_slap(vel=1.0):
+    """A card laid down with a little intent: paper snap through a soft filter plus a pat."""
+    d = 0.09
+    snap = lp(noise(d), rnd(1600, 2400)) * env(d, 0.002, rnd(0.012, 0.02)) * 2.2
+    return mix(snap, felt_pat(0.6)) * vel
 
 
-def stamp(verdict):
-    """Rubber stamp: a weighty thump, the pad's soft 'pomf', and a tiny peel as it lifts."""
-    d = 0.28
-    thump = sine(95 * np.exp(-t_(d) * 9) + 40, d) * env(d, 0.0015, 0.06)
-    pomf = band(noise(d), 300, 1400) * env(d, 0.001, 0.025) * 0.9
-    peel = at(band(noise(0.03), 2500, 7000) * env(0.03, 0.002, 0.008) * 0.25, 0.11)
-    base = mix(thump * 1.1, pomf, peel)
-    if verdict == "accept":
-        ding = at(marimba(note(9), 0.5, 0.6) * 0.32, 0.05)          # bright B5
-        return mix(base, ding)
-    if verdict == "reject":
-        knock = at(marimba(note(0, -1), 0.35, 0.3) * 0.35, 0.03)    # low D3, muted
-        return mix(base * 1.15, knock)
-    return mix(base, at(marimba(note(5), 0.4, 0.4) * 0.2, 0.05))  # revise: neutral D5
+def slide(dur=None, vel=1.0, down=False):
+    """A card pushed across felt: a hush that opens and closes."""
+    d = dur or rnd(0.16, 0.24)
+    cut = np.geomspace(*(rnd(2400, 3000), rnd(600, 900)) if down else (rnd(900, 1200), rnd(2200, 2900)), int(d * SR))
+    shape = np.sin(np.pi * t_(d) / d) ** 1.6
+    return lp(noise(d), cut) * shape * 2.4 * vel
 
 
-def riffle():
-    """Two half-decks interleaving: a run of tiny ticks that speeds up, then the deck squared twice."""
-    out = np.zeros(int(1.1 * SR))
-    n, t = 34, 0.0
+def flick(vel=1.0):
+    d = 0.03
+    return lp(onepole(noise(d), 700, high=True), rnd(2000, 2800)) * env(d, 0.001, 0.006) * 1.6 * vel
+
+
+def riffle(beats=4):
+    """Riffle shuffle on the grid: two half-decks ticking through on 32nds, a soft bridge, then the deck squared."""
+    n = int(beats * 8)
+    out = np.zeros(int((beats * BEAT + 1.0) * SR))
     for i in range(n):
-        gap = 0.028 - 0.016 * np.sin(np.pi * i / n)                # fast in the middle
-        t += gap * (0.85 + 0.3 * rng.random())
-        c = band(noise(0.006), 2200 + 1500 * rng.random(), 7000) * env(0.006, 0.0003, 0.0012) * (0.6 + 0.4 * rng.random())
+        t = max(0.0, i * SIX / 2 + rnd(-0.004, 0.004))
+        v = (0.45 + 0.55 * np.sin(np.pi * (i + 0.5) / n)) * rnd(0.7, 1.0)
+        d = rnd(0.008, 0.014)
+        c = lp(onepole(noise(d), 600, high=True), rnd(2000, 3000)) * env(d, 0.0005, 0.003) * v * 1.5
         s = int(t * SR); out[s: s + len(c)] += c
-    out = mix(out, at(swish(0.25, 1200, 4000) * 0.15, 0.02))
-    tail = mix(at(felt_tap(0.08, 220) * 0.7, t + 0.08), at(felt_tap(0.08, 200) * 0.55, t + 0.2))
-    return mix(out, tail)
+    bridge = at(slide(BEAT * 0.9, 0.7), beats * BEAT - BEAT * 0.5)
+    squared = mix(at(felt_pat(0.8), beats * BEAT + SIX * 2), at(felt_pat(0.6), beats * BEAT + SIX * 3))
+    return mix(out, bridge, squared)
 
 
-def coin():
-    """A small coin set down on the table: inharmonic ring with one bounce."""
-    def ring(level, dur):
-        f = 2350
-        parts = [(1.0, 0.18), (2.76, 0.09), (5.40, 0.05), (8.93, 0.03)]
-        return level * sum(a * sine(f * r, dur, rng.random() * 6) * env(dur, 0.0005, tau) for (r, tau), a in zip(parts, [1, .6, .35, .2]))
-    return mix(ring(0.5, 0.6), at(ring(0.22, 0.4), 0.11), at(felt_tap(0.05, 300) * 0.4, 0.0))
+def page(vel=1.0):
+    d = 0.3
+    rust = lp(onepole(noise(d), 500, high=True), 2600) * (0.55 + 0.45 * np.abs(np.sin(2 * np.pi * rnd(16, 24) * t_(d)))) * np.sin(np.pi * t_(d) / d) ** 2
+    return rust * 1.4 * vel
 
 
-def page_flip():
-    d = 0.32
-    rustle = band(noise(d), 1200, 6000) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 23 * t_(d)))) * np.sin(np.pi * t_(d) / d) ** 2
-    return mix(rustle * 0.8, at(flick(3000) * 0.8, d - 0.04))
-
-
-def insight():
-    """Meta-review finds a pattern: a soft two-note bell, D6 and F#6."""
-    return mix(marimba(note(10), 1.2, 0.3) * 0.5, at(marimba(note(12), 1.2, 0.3) * 0.45, 0.12))
-
-
-def faceoff():
-    """Two cards slapped into the arena, left then right, with air rising between them."""
-    L = mix(swish(0.16, 5000, 1500) * 0.5, at(felt_tap(0.09, 160), 0.13))
-    R = at(mix(swish(0.16, 5000, 1500) * 0.5, at(felt_tap(0.09, 150), 0.13)), 0.09)
-    rise = band(noise(0.55), 300, 1800) * np.linspace(0, 1, int(0.55 * SR)) ** 2 * np.exp(-np.linspace(0, 1, int(0.55 * SR)) * 0.5) * 0.18
-    return (L, R, at(rise, 0.2))
-
-
-def win(m=0):
-    """Winner's chime: a rising pair that climbs the scale match by match."""
-    return mix(marimba(note(5 + m % 5), 0.9) * 0.45, at(marimba(note(8 + m % 5), 1.0) * 0.5, 0.1))
-
-
-def bed(dur):
-    """A barely-there felt-room pad (D, A, F#) that breathes slowly under everything."""
-    t = t_(dur)
-    pad = sum(a * sine(f, dur, i) for i, (f, a) in enumerate([(146.83, 1), (220.0, .7), (369.99, .35), (146.83 * 1.003, .5)]))
-    swell = 0.6 + 0.4 * np.sin(2 * np.pi * t / 9.0)
-    fade = np.minimum(1, t / 2.5) * np.minimum(1, (dur - t) / 2.5)
-    return onepole(pad, 900) * swell * fade
-
-
-def discard():
-    """Card flicked off toward the discard pile: a falling swish and a soft drop."""
-    return mix(flick(3600) * 0.6, at(swish(0.3, 3500, 500) * 0.55, 0.02), at(felt_tap(0.12, 120) * 0.8, 0.28))
-
-
-def finale():
-    notes = [(0, 0), (2, .11), (3, .22), (5, .34), (7, .5), (10, .7)]
-    return mix(*[at(marimba(note(s), 1.6, 0.7) * 0.42, d) for s, d in notes])
+def chips(vel=1.0):
+    """Two clay poker chips set down: a warm little clack, then a second."""
+    def clack():
+        d = 0.06
+        f = rnd(1100, 1400)
+        return lp(sine(f, d, rnd(0, 6)) * env(d, 0.0008, 0.012) + lp(noise(d), 2500) * env(d, 0.0005, 0.004), 3000)
+    return mix(clack(), at(clack() * 0.7, SIX * 0.5)) * vel
 
 
 # ------------------------------------------------------------------ score
 def main(cue_path, out_path, length=None):
     cues = sorted(json.load(open(cue_path)), key=lambda c: c["t"])
     end = float(length) if length else max([c["t"] for c in cues] + [1]) + 3.0
-    L = np.zeros(int(end * SR)); R = np.zeros_like(L)
-    last, deals, matches = {}, 0, 0
-    min_gap = {"paper": 0.045, "stamp": 0.055, "deal": 0.07, "discard": 0.12, "shuffle": 1.2, "faceoff": 0.6, "coin": 0.3}
+    n = int(end * SR)
+    L = np.zeros(n); R = np.zeros(n)
 
     def put(x, t, pan=0.0, gain=1.0):
         s = int(t * SR)
-        if s < 0 or s >= len(L):
+        if s < 0 or s >= n:
             return
-        x = x[: len(L) - s] * gain
+        x = x[: n - s] * gain
         L[s: s + len(x)] += x * np.sqrt((1 - pan) / 2)
         R[s: s + len(x)] += x * np.sqrt((1 + pan) / 2)
 
-    # a few takes of each sound, so repeats are never identical
-    takes = {"paper": [flick(2600 + 500 * i) for i in range(4)], "tap": [felt_tap(0.09, 170 + 15 * i) for i in range(4)],
-             "deal": [swish(0.17, 6000, 1400) for _ in range(4)]}
-    pick = lambda k: takes[k][rng.integers(len(takes[k]))]
+    first = max(0.0, min(c["t"] for c in cues) - BEAT) if cues else 0.0
+    finale = next((c["t"] for c in cues if c["k"] == "end"), end)
+    grid0 = first                                   # the groove starts a beat before the first thing happens
+    snap = lambda t: grid0 + round((t - grid0) / SIX) * SIX
+    groove_end = snap(finale) + BAR
+
+    # ---- the groove
+    swing = SIX * 0.12
+    t, i = grid0, 0
+    while t < min(groove_end, end - 0.5):
+        step = i % 16
+        fade = min(1.0, (t - grid0) / (BAR * 0.75) + 0.25)
+        st = t + (swing if step % 2 else 0) + rnd(-0.004, 0.004)
+        if step % 2 == 1:                                    # off-sixteenths: soft brushes
+            put(brush(rnd(0.10, 0.16)), st, rnd(-0.3, 0.3), fade)
+        if step % 4 == 2:                                    # off-beats a touch stronger
+            put(brush(rnd(0.2, 0.26)), st, rnd(-0.2, 0.2), fade)
+        if step in (0, 8) or (step == 10 and rng.random() < 0.35):
+            put(felt_pat(rnd(0.32, 0.4), rnd(70, 85)), st, 0, fade)        # padded pulse on 1 and 3
+        if step in (4, 12):
+            put(card_slap(rnd(0.16, 0.22)), st, rnd(-0.1, 0.1), fade)       # a card laid down on 2 and 4
+        if step % 4 == 0:                                    # quiet kalimba walking the chord
+            ch = chord_at(t - grid0)
+            pick = [0, 3, 1, 4][(step // 4)] if rng.random() < 0.8 else rng.integers(2, 6)
+            put(kalimba(hz(ch[pick] + 12), 1.2, rnd(0.07, 0.1)), st + 0.01, rnd(-0.25, 0.25), fade)
+        t += SIX; i += 1
+    # a warm bed under it: the chord's low tones, very quiet, breathing with the bar
+    for b in range(int((groove_end - grid0) / BAR) + 1):
+        tb = grid0 + b * BAR
+        if tb >= end - 0.5:
+            break
+        ch = chord_at(tb - grid0 + 0.01)
+        d = min(BAR + 0.6, end - tb)
+        pad = sum(sine(hz(m), d, rnd(0, 6)) * a for m, a in zip(ch[:3], (1, .6, .4)))
+        pad = lp(pad, 700) * np.sin(np.pi * np.clip(t_(d) / d, 0, 1)) ** 0.8 * 0.035
+        put(pad, tb, 0)
+
+    # ---- the table, on the grid
+    used = {}                                                  # one sound of a kind per sixteenth
+    deals, matches = 0, 0
+
+    def slot(t, kind, spread=2):
+        s = snap(t)
+        for k in range(spread + 1):
+            key = (kind, round((s + k * SIX - grid0) / SIX))
+            if key not in used:
+                used[key] = True
+                return s + k * SIX
+        return None
 
     for c in cues:
         k, t = c["k"], c["t"]
         if t < 0:
             continue
-        if t - last.get(k, -9) < min_gap.get(k, 0):
-            continue
-        last[k] = t
-        # quieter when the replay is racing (many cues close together)
-        busy = sum(1 for d in cues if abs(d["t"] - t) < 0.4)
-        g = 1.0 if busy < 6 else 6 / busy
+        busy = sum(1 for d in cues if abs(d["t"] - t) < 0.5)
+        g = 1.0 if busy < 5 else (5 / busy) ** 0.7
         if k == "paper":
-            put(pick("paper") * 0.35, t, -0.55, g)
+            s = slot(t, "paper", 1)
+            if s is not None:
+                put(flick(rnd(0.3, 0.45)), s, rnd(-0.7, -0.4), g)
         elif k == "deal":
-            pan = 0.35 if c.get("evolved") else -0.45
-            put(pick("deal") * 0.45, t, pan, g)
-            put(pick("tap") * 0.8, t + 0.16, pan * 0.4, g)
-            n = note(deals % 11, 1 if c.get("evolved") else 0)
-            put(marimba(n, 0.9, 0.8) * 0.33, t + 0.17, pan * 0.3, g)
+            s = slot(t, "deal", 3)
+            if s is None:
+                continue
+            pan = 0.35 if c.get("evolved") else -0.4
+            put(slide(None, 0.55), s - 0.12, pan, g)
+            put(felt_pat(0.55), s, pan * 0.5, g)
+            ch = chord_at(s - grid0)
+            tone = ch[3 + deals % 5] + (12 if c.get("evolved") else 0)
+            put(kalimba(hz(tone), 1.3, 0.42), s + 0.005, pan * 0.4, g)
             deals += 1
         elif k == "stamp":
-            put(stamp(c.get("v")) * 0.55, t + 0.04, rng.uniform(-0.2, 0.2), g)
+            s = slot(t + c.get("j", 0) * SIX, "stamp", 2)
+            if s is None:
+                continue
+            ch = chord_at(s - grid0)
+            tone = {"accept": ch[6], "reject": ch[1], "revise": ch[4]}.get(c.get("v"), ch[4])
+            put(felt_pat(rnd(0.5, 0.65)), s, rnd(-0.25, 0.25), g)
+            put(kalimba(hz(tone), 0.9, 0.24 if c.get("v") != "reject" else 0.3), s + 0.004, rnd(-0.2, 0.2), g)
         elif k == "faceoff":
-            l, r, rise = faceoff()
-            put(l * 0.8, t, -0.5); put(r * 0.8, t, 0.5); put(rise, t, 0)
-            put(win(matches), t + 0.95, 0.0, 0.9 * g)
+            s = slot(t, "faceoff", 4)
+            if s is None:
+                continue
+            put(card_slap(0.75), s, -0.5, g); put(card_slap(0.75), s + SIX * 2, 0.5, g)
+            ch = chord_at(s + BEAT - grid0)
+            up = matches % 3
+            put(kalimba(hz(ch[4 + up]), 1.2, 0.36), s + BEAT * 2, 0, g)
+            put(kalimba(hz(ch[5 + up]), 1.3, 0.34), s + BEAT * 2 + SIX, 0, g)
             matches += 1
         elif k == "shuffle":
-            put(riffle() * 0.7, t, 0.0, g)
+            s = slot(t, "shuffle", 0)
+            put(riffle(4) * 0.85, s, 0, 1.0)
         elif k == "discard":
-            put(discard() * 0.7, t, 0.6, g)
+            s = slot(t, "discard", 2)
+            if s is not None:
+                put(slide(0.26, 0.6, down=True), s - 0.1, 0.6, g); put(felt_pat(0.6, 110), s + SIX, 0.6, g)
         elif k == "coin":
-            put(coin() * 0.55, t + 0.1, 0.2)
+            s = slot(t, "coin", 2)
+            if s is not None:
+                put(chips(0.42), s, 0.25)
         elif k == "prior":
-            put(page_flip() * 0.5, t, 0.3)
+            s = slot(t, "prior", 2)
+            if s is not None:
+                put(page(0.6), s - 0.08, 0.3)
         elif k == "insight":
-            put(insight() * 0.6, t, 0.0)
+            s = slot(t, "insight", 4)
+            if s is not None:
+                ch = chord_at(s - grid0)
+                for j, m in enumerate(ch[4:8]):
+                    put(kalimba(hz(m), 1.2, 0.26), s + j * SIX, rnd(-0.3, 0.3))
         elif k == "end":
-            put(finale(), t + 0.2, 0.0)
+            s = snap(t)
+            for j, m in enumerate([62, 66, 69, 73, 74, 78]):     # a last Dmaj9 run
+                put(kalimba(hz(m), 1.8, 0.4), s + j * SIX * 1.5, (j - 2.5) * 0.12)
+            put(felt_pat(0.6, 75), s, 0)
 
-    b = bed(len(L) / SR)
-    L += b * 0.035; R += b * 0.035
-
-    # small warm room: convolve with a short decaying noise tail
-    ir_t = t_(0.45)
-    ir = onepole(noise(0.45), 3500) * np.exp(-ir_t / 0.11)
+    # small warm room
+    ir = lp(noise(0.5), 2500) * np.exp(-t_(0.5) / 0.13)
     ir /= np.sqrt(np.sum(ir ** 2))
     def room(x):
-        n = len(x) + len(ir)
-        return np.fft.irfft(np.fft.rfft(x, n) * np.fft.rfft(ir, n), n)[: len(x)]
-    L, R = L + 0.16 * room(L), R + 0.16 * room(R)
+        m = len(x) + len(ir)
+        return np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(ir, m), m)[: len(x)]
+    L, R = L + 0.22 * room(L), R + 0.22 * room(R)
 
-    # round off the top end so nothing hisses, then gentle bus compression
-    L, R = onepole(onepole(L, 8000), 8000), onepole(onepole(R, 8000), 8000)
-    # gentle bus compression and a ceiling just under full scale
+    # roll off rumble below ~65 Hz and everything sharp above ~5 kHz, then level to about -18 LUFS-ish RMS
+    L, R = [lp(onepole(onepole(x, 65, high=True), 65, high=True), 5200) for x in (L, R)]
     st = np.stack([L, R], 1)
-    peak = np.max(np.abs(st)) or 1
-    st = np.tanh(st / peak * 1.6) / np.tanh(1.6) * 0.89
+    loud = np.sqrt(np.mean(st[np.abs(st).max(1) > 1e-4] ** 2)) or 1
+    st *= 0.09 / loud
+    st = np.tanh(st * 1.2) / 1.2                                # only touches the rare peak
+    st = np.clip(st, -0.95, 0.95)
     with wave.open(out_path, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((st * 32767).astype("<i2").tobytes())
-    print(f"{len(cues)} cues -> {out_path} ({len(L) / SR:.1f}s)")
+    print(f"{len(cues)} cues on a {BPM} bpm grid -> {out_path} ({n / SR:.1f}s)")
 
 
 if __name__ == "__main__":
