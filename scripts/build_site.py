@@ -46,9 +46,11 @@ def replay(cassette: Path, run_id: str, topic: str, dest: Path) -> dict:
         assert state["status"] == "done", f"{cassette.name} replayed as {state['status']}: {state.get('notes')}"
         state["run_id"] = run_id
         (out / "state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    titles = {h["hid"]: h["title"] for h in state["hypotheses"]}
     return {"id": run_id, "status": state["status"], "goal": state["goal"], "mode": "recorded",
             "n": len(state["hypotheses"]), "inr": 0, "topic": topic, "papers": len(state["papers"]),
-            "debates": len(state["matches"])}
+            "debates": len(state["matches"]),
+            "top": [titles[h] for h in state["leaderboard"][:3] if h in titles]}
 
 
 def index_html() -> str:

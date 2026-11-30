@@ -12,49 +12,30 @@
 
   let el = null, sampleToken = 0;
 
-  const NUM = (n) => String(n).padStart(2, "0");
-
   function build() {
     el = document.createElement("div");
     el.className = "ld";
     el.innerHTML = `
-      <header class="ld-top">
-        <span class="ld-brand"><img src="ui/peel.svg" alt="" width="30" height="30">peel</span>
-        <span class="ld-tag">an overnight research co-scientist</span>
-        <button type="button" class="ld-dash" id="ld-dash">Recorded nights ${ARROW}</button>
-      </header>
-      <main class="ld-main">
+      <header class="ld-top"><span class="ld-brand"><img src="ui/peel.svg" alt="" width="26" height="26"> peel</span>
+        <button type="button" class="ld-dash" id="ld-dash">Recorded nights ${ARROW}</button></header>
+      <div class="ld-card" aria-labelledby="ld-title">
         <div class="ld-home">
-          <section class="ld-hero">
-            <div class="ld-ask">
-              <p class="ld-kicker">01 / Your idea</p>
-              <h1 id="ld-title">What should Peel think about tonight?</h1>
-              <textarea id="ld-goal" rows="3" placeholder="e.g. Find a cheap way to make speculative decoding accept more draft tokens on code"></textarea>
-              <div class="ld-actions"><button type="button" class="ld-go" id="ld-go">Run it ${ARROW}</button>
-                <span class="ld-note">Peel reads the papers, has agents propose and tear apart hypotheses, ranks them in a tournament of debates, and leaves you a morning brief that quotes its sources.</span></div>
-            </div>
-            <aside class="ld-peel" aria-hidden="true">
-              <svg class="ld-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M16 5.5a10.5 10.5 0 1 1-9.6 6.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M16 10.5a5.5 5.5 0 1 1-5 3.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>
-              <dl>
-                <div><dt>81%</dt><dd>of blind head-to-heads won against a single model call</dd></div>
-                <div><dt>63</dt><dd>agent calls in a night, 2 to 4 minutes</dd></div>
-                <div><dt>100%</dt><dd>of fabricated quotes caught</dd></div>
-              </dl>
-            </aside>
-          </section>
-          <section class="ld-samples">
-            <p class="ld-kicker">02 / Try a sample, no key needed</p>
-            <div class="ld-cards" id="ld-cards"></div>
-          </section>
-          <section class="ld-ways">
-            <p class="ld-kicker">03 / Ways to run it</p>
-            <ul class="ld-routes" id="ld-routes">
-              <li><button type="button" data-r="openrouter"><em>A</em><b>Sign in with OpenRouter</b><span>Free models, one tap, no key to paste.</span>${ARROW}</button></li>
-              <li><button type="button" data-r="key"><em>B</em><b>Use your own AI key</b><span>Gemini, OpenAI or Anthropic. It stays in your browser.</span>${ARROW}</button></li>
-              <li><button type="button" data-r="mcp"><em>C</em><b>From your AI assistant</b><span>WebMCP on this page, or MCP on your computer.</span>${ARROW}</button></li>
-              <li><a href="${README}#install" target="_blank" rel="noopener"><em>D</em><b>Install it yourself</b><span>Full power: arXiv, your PDFs, nights that run while you sleep.</span>${ARROW}</a></li>
-            </ul>
-            <p class="ld-mcp" id="ld-mcp" hidden>In a browser with WebMCP, your assistant can call Peel's tools on this page (start a night, read a brief). For Claude Desktop, Claude Code, Cursor or Codex, install Peel and add <code>onion mcp</code> as a server. <a href="${README}#use-it-from-claude-cursor-or-codex-mcp" target="_blank" rel="noopener">How to set it up</a></p>
+          <h1 id="ld-title">What should Peel think about tonight?</h1>
+          <p class="ld-sub">Describe a research idea. Peel reads the papers, has agents propose and tear apart hypotheses, ranks them in a tournament of debates, and leaves you a morning brief that quotes its sources.</p>
+          <textarea id="ld-goal" rows="3" placeholder="e.g. Find a cheap way to make speculative decoding accept more draft tokens on code"></textarea>
+          <div class="ld-actions">
+            <button type="button" class="ld-go" id="ld-go">Run it</button>
+          </div>
+          <ul class="ld-routes" id="ld-routes">
+            <li><button type="button" data-r="openrouter">${ARROW}<b>Sign in with OpenRouter</b><span>free models, one click</span></button></li>
+            <li><button type="button" data-r="key">${ARROW}<b>Use your own AI key</b><span>Gemini, OpenAI or Anthropic</span></button></li>
+            <li><button type="button" data-r="mcp">${ARROW}<b>Use it from your AI assistant</b><span>WebMCP on this page, or MCP on your computer</span></button></li>
+            <li><a href="${README}#install" target="_blank" rel="noopener">${ARROW}<b>Install it yourself</b><span>full power: arXiv, your PDFs, nights that run while you sleep</span></a></li>
+          </ul>
+          <p class="ld-mcp" id="ld-mcp" hidden>In a browser with WebMCP, your assistant can call Peel's tools on this page (start a night, read a brief). For Claude Desktop, Claude Code, Cursor or Codex, install Peel and add <code>onion mcp</code> as a server. <a href="${README}#use-it-from-claude-cursor-or-codex-mcp" target="_blank" rel="noopener">How to set it up</a></p>
+          <section class="ld-samples" aria-labelledby="ld-samples-h">
+            <div class="ld-samples-head"><h2 id="ld-samples-h">Try a sample, no key needed</h2><button type="button" class="ld-all" id="ld-skip">View all</button></div>
+            <div class="ld-row" id="ld-cards"></div>
           </section>
         </div>
         <div class="ld-sample" hidden>
@@ -62,25 +43,30 @@
           <div id="ld-stage" class="ld-stage" aria-live="polite"></div>
           <div class="ld-nav"><button type="button" class="ld-back" id="ld-back">Back</button><button type="button" class="ld-go" id="ld-next">Next</button></div>
         </div>
-      </main>
-      <footer class="ld-foot"><span>Peel</span><a href="${README}" target="_blank" rel="noopener">Source on GitHub</a><span>Apache-2.0</span></footer>`;
+      </div>`;
     document.body.appendChild(el);
+    $("#ld-skip", el).onclick = close;
     $("#ld-dash", el).onclick = close;
     $("#ld-go", el).onclick = () => run();
     $("#ld-goal", el).addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); });
     $("#ld-goal", el).addEventListener("input", () => el.classList.toggle("typed", $("#ld-goal", el).value.trim().length > 0));
-    el.querySelectorAll(".ld-routes button").forEach((b) => (b.onclick = () => route(b.dataset.r)));
     cards();
+    el.querySelectorAll(".ld-routes button").forEach((b) => (b.onclick = () => route(b.dataset.r)));
   }
 
   async function cards() {
-    let runs = [];
-    try { runs = await (await fetch("data/runs.json")).json(); } catch (e) { return; }
     const box = $("#ld-cards", el);
-    box.innerHTML = runs.map((r, i) => `<button type="button" class="ld-card-s" data-id="${esc(r.id)}">
-        <span class="ld-num">${NUM(i + 1)}</span><b>${esc(r.topic || r.id)}</b><span class="ld-goal-s">${esc(r.goal)}</span>
-        <span class="ld-stats">${r.papers ?? "?"} papers · ${r.n} ideas · ${r.debates ?? "?"} debates</span>${ARROW}</button>`).join("");
-    box.querySelectorAll("button").forEach((b) => (b.onclick = () => { sampleRun = b.dataset.id; sampleData = null; sample(0); }));
+    let runs = [];
+    try { runs = (await (await fetch("data/runs.json")).json()).filter((r) => r.topic); } catch (e) { return; }
+    box.innerHTML = runs.map((r, i) => `
+      <button type="button" class="ld-sc" data-id="${esc(r.id)}">
+        <span class="ld-thumb t${i % 5}" aria-hidden="true">
+          <span class="ld-thumb-doc">${(r.top || []).slice(0, 3).map((t, k) => `<span class="ld-thumb-row"><em>${k + 1}</em><span>${esc(t)}</span></span>`).join("")}</span>
+        </span>
+        <span class="ld-sc-title">${esc(r.topic)}</span>
+        <span class="ld-sc-meta">${r.n} ideas · ${r.debates} debates</span>
+      </button>`).join("");
+    box.querySelectorAll(".ld-sc").forEach((b) => (b.onclick = () => { sampleRun = b.dataset.id; sample(0); }));
   }
 
   // ------------------------------------------------------------ the sign-in pop-up
@@ -142,8 +128,9 @@
   // ------------------------------------------------------------ the guided sample
   let sampleData = null;
   async function loadSample() {
-    if (sampleData) return sampleData;
-    const st = await (await fetch(`/api/run/${encodeURIComponent(sampleRun)}`)).json();
+    if (sampleData && sampleData.run_id === sampleRun) return sampleData;
+    const st = await (await fetch(`/api/run/${sampleRun}`)).json();
+    st.run_id = sampleRun;
     return (sampleData = st);
   }
 
@@ -161,7 +148,7 @@
   async function sample(step) {
     const token = ++sampleToken;
     $(".ld-home", el).hidden = true;
-    $(".ld-sample", el).hidden = false; window.scrollTo(0, 0); el.scrollTo?.(0, 0);
+    $(".ld-sample", el).hidden = false;
     el.querySelectorAll("#ld-steps li").forEach((li, i) => { li.classList.toggle("on", i === step); li.classList.toggle("done", i < step); });
     $("#ld-back", el).onclick = () => (step ? sample(step - 1) : showHome());
     $("#ld-next", el).textContent = step === 3 ? "Watch the night" : "Next";
