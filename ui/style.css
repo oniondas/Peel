@@ -29,6 +29,7 @@
   --serif: var(--sans);
   --mono: var(--sans);
   --code: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace; /* only for raw logs and stripped payloads */
+  --av-ink: #1d1b17; --av-face: #fffdf8; --av-glass: color-mix(in srgb, var(--c0) 18%, var(--av-face)); /* agent portraits */
   color-scheme: light;
 }
 /* dark: warm charcoal, not inverted. The table is the darkest surface and the cards sit on it like paper under a lamp. */
@@ -41,6 +42,7 @@
     --shadow-2: 0 2px 4px rgba(0, 0, 0, .4), 0 12px 26px rgba(0, 0, 0, .45);
     --shadow-3: 0 4px 12px rgba(0, 0, 0, .45), 0 24px 48px rgba(0, 0, 0, .55);
     --backdrop: rgba(0, 0, 0, .55); color-scheme: dark;
+  --av-face: #f3ecdf; --av-base: #d8ccb8; --av-mix: 34%; /* portraits sit like light stickers on the dark table */
   }
 }
 :root[data-theme="dark"] {
@@ -51,6 +53,7 @@
   --shadow-2: 0 2px 4px rgba(0, 0, 0, .4), 0 12px 26px rgba(0, 0, 0, .45);
   --shadow-3: 0 4px 12px rgba(0, 0, 0, .45), 0 24px 48px rgba(0, 0, 0, .55);
   --backdrop: rgba(0, 0, 0, .55); color-scheme: dark;
+  --av-face: #f3ecdf; --av-base: #d8ccb8; --av-mix: 34%; /* portraits sit like light stickers on the dark table */
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -239,6 +242,8 @@ dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12
 .lv-bench li.speaking { background: var(--peel-soft); transform: translateX(4px); }
 .av { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font: 700 13px var(--serif); color: var(--paper); flex: none; }
 .t-peel { background: var(--peel); } .t-c0 { background: var(--c0); } .t-c1 { background: var(--c1); } .t-c2 { background: var(--c2); }
+.av.pic { background: none; }
+.av.pic svg { display: block; overflow: visible; }
 .t-ink { background: var(--ink); } .t-leaf { background: var(--leaf); } .t-muted { background: var(--muted); } .t-rust { background: var(--rust); }
 
 .lv-desk { display: flex; flex-direction: column; gap: 8px; }
@@ -350,6 +355,7 @@ p.lv-hid { margin: 0 0 2px; }
 .tb-seat b { font-weight: 600; white-space: nowrap; }
 .tb-seat i { position: absolute; right: 12px; top: -2px; font: 10px var(--mono); color: var(--faint); font-style: normal; }
 .tb-seat .av { width: 34px; height: 34px; font-size: 14px; box-shadow: 0 0 0 3px var(--card); transition: box-shadow .3s; }
+.tb-seat .av.pic { width: 38px; height: 38px; border-radius: 50%; }
 .tb-seat.working .av { animation: lv-bob calc(.9s * var(--lv-spd)) ease-in-out infinite; box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--line); }
 .tb-seat.working b { color: var(--peel); }
 .tb-seat.speaking { transform: translateY(4px); }

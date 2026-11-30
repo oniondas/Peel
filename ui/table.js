@@ -23,7 +23,7 @@
     if (stage) return;
     const wrap = $("#lv-table");
     wrap.innerHTML = `<div class="tb-stage" style="width:${W}px;height:${H}px">
-      <div class="tb-seats">${SEATS.map(([id, name, g, tone]) => `<div class="tb-seat" data-a="${id}" style="left:${seatX(id) - 40}px"><span class="av t-${tone}">${g}</span><b>${name}</b></div>`).join("")}</div>
+      <div class="tb-seats">${SEATS.map(([id, name, g, tone]) => `<div class="tb-seat" data-a="${id}" style="left:${seatX(id) - 40}px">${window.PeelAvatars && PeelAvatars.svg(id) ? `<span class="av pic" aria-hidden="true">${PeelAvatars.svg(id)}</span>` : `<span class="av t-${tone}">${g}</span>`}<b>${name}</b></div>`).join("")}</div>
       <div class="tb-zone" style="left:22px;top:92px;width:${PW + 12}px;height:${PH + 40}px"></div>
       <div class="tb-zone" style="left:22px;top:252px;width:${PW + 12}px;height:${PH + 40}px"></div>
       <div class="tb-zone" style="left:1094px;top:92px;width:178px;height:${CH + 90}px"></div>

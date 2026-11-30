@@ -123,7 +123,8 @@
   const clip = (t) => (String(t).length >= 400 ? String(t).replace(/\s+\S*$/, "") + "…" : t); // stored reviews are capped at 400 chars
   const authors = (p) => (p.authors || []).slice(0, 3).join(", ") + ((p.n_authors || 0) > 3 ? " et al." : "");
   const byline = (p) => (p.source === "reading-list" ? "Your reading list" : authors(p) + (p.year ? ", " + p.year : ""));
-  const avatar = (id, cls = "") => { const a = A[id] || { glyph: "?", tone: "muted" }; return `<span class="av t-${a.tone} ${cls}" aria-hidden="true">${a.glyph}</span>`; };
+  const avatar = (id, cls = "") => { const a = A[id] || { glyph: "?", tone: "muted" }, pic = window.PeelAvatars && PeelAvatars.svg(id);
+    return pic ? `<span class="av pic ${cls}" aria-hidden="true">${pic}</span>` : `<span class="av t-${a.tone} ${cls}" aria-hidden="true">${a.glyph}</span>`; };
   const who = (id, sub) => `<div class="who">${avatar(id)}<span><b>${esc((A[id] || {}).name || id)}</b>${sub ? `<small>${sub}</small>` : ""}</span></div>`;
 
   function paperCard(p, quote) {
