@@ -124,7 +124,7 @@ const until = async (re, maxSeconds = 40) => { for (let i = maxSeconds * FPS; i 
 const press = (sel, kind) => p.evaluate(([s, k]) => { document.querySelector(s).click(); window.__cue(k); }, [sel, kind]);
 const speed = (s) => press(`#lv-speed button[data-s="${s}"]`, "switch");
 
-// The night. It opens already moving and the pace climbs quickly, 4x to 8x to 16x to 64x, then eases for the ending.
+// The night. It opens already moving and the pace climbs quickly, 4x to 8x to 16x, then eases for the ending.
 await p.evaluate(() => document.querySelector('#lv-speed button[data-s="4"]').click());
 await hold(0.1);
 await press("#lv-play", "switch");
@@ -134,7 +134,7 @@ await speed(8); await until(/Tournament/);      // the rest are dealt, three cri
 await hold(2.2);                                // the first debates: two cards face off
 await speed(16); await until(/Round 2/);        // the rest of round one
 await until(/Tournament/);                      // evolved cards dealt and stamped
-await speed(64); await until(/prior art/i);     // round two's twelve debates in a flurry
+await speed(16); await until(/prior art/i);     // round two's twelve debates, the standings re-sorting after each
 await speed(8); await until(/kill-tests/i);     // the prior-art check sends a card to the discard pile
 await speed(4); await until(/brief/i);          // kill-tests tag the leaders
 for (let i = 0; i < 20 * FPS && playLabel === "Pause"; i++) await frame();

@@ -78,31 +78,26 @@ def at(x, delay):
 
 
 # ------------------------------------------------------------------ the sounds (every call is a fresh take)
-def pat(weight=1.0, paper=False, pile=False, snap=1.0):
-    """A card settling: a cushioned thump from the felt under a soft paper slap."""
-    d = 0.16
-    f0 = rnd(92, 124) * (1.3 if paper else 1.0) * (1.15 if pile else 1.0)
-    thump = tone(f0, d, drop=rnd(0.5, 0.9), rate=rnd(45, 70)) * env(d, 0.004, rnd(0.03, 0.046) * snap)
-    slap = band(d, *((700, 3400) if pile else (320, rnd(1900, 2500)))) * env(d, 0.0015, rnd(0.011, 0.02) * snap)
-    cloth = band(d, 140, 650) * env(d, 0.006, rnd(0.03, 0.05) * snap)
-    return (thump * (0.5 if pile else 0.85) + slap * (0.34 if pile else 0.26) + cloth * 0.22) * weight * (0.8 if paper else 1.0)
+def pat(weight=1.0, paper=False, pile=False, snap=1.0, body=1.0):
+    """A card set down on felt: the soft give of the cloth and the paper meeting it. No kick, no boom:
+    the low part barely moves in pitch and dies in a few centiseconds. body=0 leaves only cloth and paper."""
+    d = 0.14
+    f0 = rnd(150, 190) * (1.15 if paper else 1.0)
+    give = tone(f0, d, drop=rnd(0.08, 0.16), rate=60) * env(d, 0.005, rnd(0.016, 0.024) * snap)
+    paper_ = band(d, rnd(380, 460), rnd(1500, 1900) * (1.2 if pile else 1.0)) * env(d, 0.002, rnd(0.008, 0.013) * snap)
+    cloth = band(d, 160, 700) * env(d, 0.004, rnd(0.022, 0.032) * snap)
+    return (give * 0.32 * body + paper_ * 0.3 + cloth * 0.34) * weight * (0.85 if paper else 1.0)
 
 
 def drag(dur, dist, paper=False):
-    """A card pulled over felt for exactly as long as it moves. Loudness follows the card's speed
-    (fast off the hand, slowing to a stop); the grain is fibre, not air, and the tone does not sweep."""
+    """A single card pushed over felt for exactly as long as it moves: a low, close brush of fibre that
+    fades with the card's speed. Kept dark and quiet so it never reads as air rushing past."""
     n = int(dur * SR)
-    x = band(dur, rnd(520, 680), rnd(2300, 2900) * (1.15 if paper else 1.0))
-    grain = 1 + 0.75 * lowpass(rng.standard_normal(n), rnd(90, 150))[:n] * 6
+    x = band(dur, rnd(240, 300), rnd(1100, 1400) * (1.1 if paper else 1.0))
+    grain = 1 + lowpass(rng.standard_normal(n), rnd(40, 70))[:n] * 9   # fibre catching, slow and uneven
     u = np.arange(n) / n
-    speed = (1 - u) ** 1.1                                       # the card's ease-out: velocity falls in a line
-    return x[:n] * np.clip(grain, 0.15, 2.2) * speed * np.minimum(u * dur / 0.012, 1.0) * min(1.0, dist / 0.35) ** 0.6
-
-
-def lift():
-    """The edge of a card leaving the table."""
-    d = 0.02
-    return band(d, 1300, rnd(3600, 4600)) * env(d, 0.001, rnd(0.003, 0.005))
+    speed = (1 - u) ** 1.4
+    return x[:n] * np.clip(grain, 0.2, 1.8) * speed * np.minimum(u * dur / 0.02, 1.0) * min(1.0, dist / 0.35) ** 0.5
 
 
 def flick(snap=1.0):
@@ -237,17 +232,21 @@ def main(cue_path, out_path, length=None):
             dur = e["t"] - t
             if dist < 0.03 or dur < 0.03:
                 continue                                          # the pile breathing, not a card travelling
-            put(lift(), t, x, 0.1 * g)
-            if dur > 0.11:
-                put(drag(dur, dist, c.get("paper")), t, (x + e["x"]) / 2, 0.085 * g)
+            # Only a card moving on its own gets a slide. When several move together (dealing, re-sorting),
+            # each is heard only as it is set down, so a group never turns into a wash of noise.
+            solo = not any(d["k"] == "move" and d is not c and abs(d["t"] - t) < 0.15 and d["id"] in ends
+                           and np.hypot(ends[d["id"]]["x"] - d["x"], ends[d["id"]]["y"] - d["y"]) > 0.03 for d in cues)
+            if solo and dur > 0.12:
+                put(drag(dur, dist, c.get("paper")), t, (x + e["x"]) / 2, 0.06 * soft)
         elif k == "land":
             pile = x < 0.14 or x > 0.86
-            put(pat(1.0, c.get("paper"), pile, snap), t, x, 0.5 * g)
+            near = sum(1 for d in cues if d["k"] == "land" and abs(d["t"] - t) < 0.3)
+            put(pat(1.0, c.get("paper"), pile, snap, body=1.0 if near < 3 else 0.35), t, x, 0.5 * g / max(1, near) ** 0.45)
         elif k == "flip":
             put(flick(snap), t + c["dur"] / 1000 * 0.42, x, 0.2 * g)   # the card is edge-on just before half way
         elif k == "stamp":
             hit = t + c["dur"] / 1000 * 0.4                        # tb-stamp meets the card at its 40% keyframe
-            put(stamp(c.get("verdict"), 1.0, snap), hit, x, 0.62 * g)
+            put(stamp(c.get("verdict"), 1.0, snap), hit, x, 0.46 * g)
             put(unstick(), hit + c["dur"] / 1000 * 0.26, x, 0.09 * g)
         elif k == "win":
             put(knock(snap), t, x, 0.3 * g)
@@ -278,7 +277,7 @@ def main(cue_path, out_path, length=None):
     L, R = L + 0.16 * room(L), R + 0.16 * room(R)
 
     st = np.stack([lowpass(x, 7500, lo=45) for x in (L, R)], 1)
-    st *= 0.5 / np.quantile(np.abs(st[np.abs(st).max(1) > 1e-5]), 0.9995)
+    st *= 0.56 / np.quantile(np.abs(st[np.abs(st).max(1) > 1e-5]), 0.9995)
     # room tone, so the gaps are quiet rather than digitally empty
     hush = np.stack([lowpass(rng.standard_normal(n), 420, lo=60) for _ in range(2)], 1)
     fade = np.minimum(1, np.minimum(np.arange(n), n - np.arange(n)) / (0.4 * SR))[:, None]

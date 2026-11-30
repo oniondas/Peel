@@ -216,6 +216,8 @@ dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12
 :root { --lv-spd: 1; }
 .lv-transport { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 12px 16px; position: sticky; top: 70px; z-index: 4; }
 .lv-btns { display: flex; gap: 6px; }
+#lv-sound { min-width: 96px; padding: 6px 12px; }
+#lv-sound[aria-pressed="false"] { color: var(--faint); }
 .lv-btns .ghost { min-width: 38px; padding: 6px 12px; }
 #lv-play { background: var(--peel); min-width: 84px; }
 #lv-play[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -389,6 +391,10 @@ p.lv-hid { margin: 0 0 2px; }
 .tc.hyp b { font: 600 13px/1.27 var(--serif); color: var(--ink); letter-spacing: -.005em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .tc-top { display: flex; align-items: baseline; gap: 6px; font: 10.5px var(--mono); color: var(--faint); }
 .tc-top .rk { color: var(--peel); font-weight: 700; }
+.tc-top .rk:empty { display: none; }
+.tc-top .mv { font: 700 10.5px var(--sans); opacity: 0; }
+.tc-top .mv.up { color: var(--leaf); } .tc-top .mv.down { color: var(--rust); }
+.tc-top .mv.show { animation: tb-mv calc(1.8s * var(--lv-spd)) ease-out both; }
 .tc-top .elo { margin-left: auto; font: 700 13px var(--mono); color: var(--ink); }
 .tc-bot { margin-top: auto; display: flex; align-items: center; gap: 5px; font: 10px var(--mono); color: var(--muted); }
 .tc-bot .wl { margin-left: auto; }
@@ -426,12 +432,13 @@ p.lv-hid { margin: 0 0 2px; }
 @keyframes tb-pop { from { transform: scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes tb-why { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes tb-nod { 0% { rotate: 0deg; scale: 1; } 30% { rotate: -9deg; scale: 1.12; } 65% { rotate: 5deg; scale: 1.04; } 100% { rotate: 0deg; scale: 1; } }
+@keyframes tb-mv { 0% { opacity: 0; translate: 0 3px; } 12% { opacity: 1; translate: 0 0; } 75% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes tb-tick { 0% { color: var(--peel); } }
 
 .lv-speech { margin-top: 16px; max-height: 360px; overflow-y: auto; padding: 0; border: 0; background: none; }
 .lv-speech > .lv-item { margin: 0; }
 .lv-quiet { color: var(--muted); font-family: var(--serif); font-size: 16px; margin: 4px 2px; }
-@media (prefers-reduced-motion: reduce) { .tc, .tc-in, .st, .st::after, .tb-caption.in, .tc-top .elo, .tc-bot .kt, .tc-why, .tb-seat .av, .tk, #meter-val { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .tc, .tc-in, .st, .st::after, .tb-caption.in, .tc-top .elo, .tc-top .mv, .tc-bot .kt, .tc-why, .tb-seat .av, .tk, #meter-val { transition: none !important; animation: none !important; } }
 @media (max-width: 900px) { .lv-table { border-radius: 12px; } .lv-speech { max-height: none; } }
 .detail .sub { color: var(--muted); font-size: 13px; margin: 0 0 4px; }
 .lb .t .hid { color: var(--faint); margin-right: 8px; font-size: 13px; }

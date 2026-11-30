@@ -64,9 +64,11 @@ onion replay --pace 2 &   # ~2 s per agent call, same ranking as the recording
 onion serve               # then the Live floor tab
 ```
 
-A 20-second recording of the card table replaying the bundled night, speeding up as it goes:
+A 23-second recording of the card table replaying the bundled night, speeding up as it goes:
 [docs/live-floor-dark.mp4](docs/live-floor-dark.mp4). To render it again, run `onion replay && onion serve &`, then
 `PEEL_THEME=dark node scripts/record_live.mjs docs/live-floor-dark.mp4`. This needs Playwright, ffmpeg and numpy. The page's clock is stepped one frame at a time, so the video is exact, and every movement on the table is listed with the moment it starts and ends. `scripts/live_sfx.py` synthesizes the sound from that list: close-up table foley with no music, one small sound on the frame of each movement (a card dragging over felt, the pat as it settles, a stamp hitting a card, a soft knock for a ruling, counter ticks for Elo and tokens). `node scripts/shoot_docs.mjs` re-takes the stills below.
+
+The app plays the same table sounds while a finished night replays on the Live floor, made live in the browser by `ui/sound.js` with Web Audio (nothing is downloaded). It stays silent while following a live night, and the Sound button in the transport mutes it.
 
 The UI uses one typeface, IBM Plex Sans, which ships with the app in `ui/fonts/` under the SIL Open Font License (`ui/fonts/OFL.txt`), so nothing loads from a font CDN.
 
