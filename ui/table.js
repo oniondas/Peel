@@ -18,6 +18,7 @@
   const jitter = (id, amp) => (hash(id) - 0.5) * 2 * amp;
 
   let stage, cards = new Map(), lastKey = "";
+  const lastRank = new Map(), lastSlot = new Map();   // where each card stood at the previous paint
 
   function ensureStage() {
     if (stage) return;
@@ -82,10 +83,10 @@
   const verdictMark = { accept: "✓", revise: "~", reject: "✕" };
   // A hypothesis card is updated in place, so a new stamp, an Elo change or a kill-test tag animates once
   // and nothing else on the card restarts. k staggers the stamps across the cards a critic reviews.
-  function hypSync(el, h, animate, k) {
+  function hypSync(el, h, animate, k, rank) {
     const face = $(".tc-face", el), q = (sel) => $(sel, face);
     if (!h) { if (face.firstChild) face.innerHTML = ""; return; }
-    if (!face.firstChild) face.innerHTML = `<div class="tc-top"><span class="hid">${esc(h.hid)}</span><span class="elo"></span></div><b></b>
+    if (!face.firstChild) face.innerHTML = `<div class="tc-top"><span class="rk"></span><span class="hid">${esc(h.hid)}</span><span class="mv"></span><span class="elo"></span></div><b></b>
       <div class="tc-bot"><span class="stamps"></span><span class="kt" hidden></span></div><div class="tc-why" hidden></div>`;
     if (q("b").textContent !== h.title) q("b").textContent = h.title;
     const elo = q(".elo"), v = Math.round(h.elo), was = elo.textContent === "" ? null : +elo.textContent;
@@ -93,6 +94,15 @@
       elo.textContent = v; elo.classList.remove("up", "down");
       if (animate && was != null) { void elo.offsetWidth; elo.classList.add(v > was ? "up" : "down"); }
     }
+    // standing on the table, and how far it just moved
+    const rk = q(".rk"), rkText = rank ? "#" + rank : "", was0 = lastRank.get(h.hid);
+    if (rk.textContent !== rkText) rk.textContent = rkText;
+    lastRank.set(h.hid, rank);
+    const mv = q(".mv");
+    if (animate && rank && was0 && was0 !== rank) {
+      mv.textContent = (rank < was0 ? "▲" : "▼") + Math.abs(rank - was0);
+      mv.className = "mv " + (rank < was0 ? "up" : "down"); void mv.offsetWidth; mv.classList.add("show");
+    } else if (!animate) { mv.className = "mv"; mv.textContent = ""; }
     const st = q(".stamps");
     if (st.children.length > h.stamps.length) st.innerHTML = "";
     for (let j = st.children.length; j < h.stamps.length; j++) {
@@ -122,7 +132,8 @@
     }
     const focus = m.lastSay && (!m.lastStep || m.lastSay.seq > m.lastStep.seq) ? m.lastSay : null;
     const reading = m.phase === "literature" || (!m.lastSay && Object.keys(m.papers).length && !Object.keys(m.hyps).length);
-    const shuffling = cur && cur.kind === "step" && (cur.name === "tournament" || cur.name === "round" && cur.round > 1);
+    const sorting = cur && cur.kind === "step" && cur.name === "tournament";
+    const spd = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--lv-spd")) || 1;
 
     // standings: active cards ranked by Elo
     const active = Object.values(m.hyps).filter((h) => h.status === "active").sort((a, b) => b.elo - a.elo || a.hid.localeCompare(b.hid));
@@ -130,6 +141,9 @@
     const cols = active.length > 10 ? Math.ceil(active.length / 2) : 5, sc = Math.min(1, 5 / cols);
     const slot = (i) => ({ x: 214 + (i % cols) * (876 / cols) + (876 / cols - CW * sc) / 2 - (CW - CW * sc) / 2, y: 392 + Math.floor(i / cols) * (CH * sc + 30) - (CH - CH * sc) / 2, s: sc });
     const dead = Object.values(m.hyps).filter((h) => h.status !== "active");
+    // cards whose place in the standings changed are re-sorted one after another, top of the table first
+    const inArena = (hid) => focus && focus.kind === "say.judge" && (hid === focus.first || hid === focus.second);
+    const movers = active.filter((h, i) => !inArena(h.hid) && lastSlot.has(h.hid) && lastSlot.get(h.hid) !== i).map((h) => h.hid);
 
     // ---------------- papers
     const readOrder = Object.values(m.papers).sort((a, b) => (a.hot || 0) - (b.hot || 0) || a.seq - b.seq);
@@ -159,7 +173,7 @@
     allHyps.forEach((e, i) => {
       const h = m.hyps[e.hid];
       const el = card("h:" + e.hid, "hyp", null);
-      hypSync(el, h, animate, reviewed && reviewed.has(e.hid) ? Math.max(0, active.indexOf(h)) : 0);
+      hypSync(el, h, animate, reviewed && reviewed.has(e.hid) ? Math.max(0, active.indexOf(h)) : 0, rank[e.hid]);
       let pos;
       if (!h) pos = { x: seatX(e.origin.startsWith("evolve") ? "evolve" : "generate") - CW / 2, y: 20, s: 0.3, o: 0, z: 1 };
       else if (arena && (e.hid === arena.first || e.hid === arena.second)) {
@@ -169,13 +183,12 @@
       else if (h.status !== "active") {
         const k = dead.indexOf(h);
         pos = { x: 1100 + jitter(e.hid, 4), y: 110 + k * 16, r: jitter(e.hid + "r", 9), z: 60 + k, o: 0.9 };
-      } else if (shuffling) {
-        const k = active.indexOf(h);
-        pos = { x: 560 + jitter(e.hid, 70), y: 440 + jitter(e.hid + "y", 24) - k * 2, r: jitter(e.hid + "s", 18), z: 100 + k, d: k * 35 };
       } else {
-        const k = active.indexOf(h);
-        pos = { ...slot(k), z: 50 + k, d: animate ? k * 25 : 0, hot: reviewed && reviewed.has(e.hid) };
+        const k = active.indexOf(h), j = movers.indexOf(e.hid);
+        pos = { ...slot(k), z: j >= 0 ? 150 + j : 50 + k, d: animate && j >= 0 ? Math.round(j * 90 * spd) : 0, hot: reviewed && reviewed.has(e.hid) };
       }
+      if (h && h.status === "active" && !inArena(e.hid) && spot !== e.hid) lastSlot.set(e.hid, active.indexOf(h));
+      else lastSlot.delete(e.hid);
       place(el, pos);
     });
 
@@ -193,11 +206,11 @@
       : focus && focus.kind === "say.review" ? `${esc(focus.critic)} stamps ${focus.reviews.length} cards`
       : focus && focus.kind === "say.killtest" ? `${focus.hid}: the cheapest test that could kill it takes about ${esc(focus.time_hours)} hours`
       : focus && focus.kind === "say.already_done" ? `${focus.hid}: ${esc(focus.verdict.replace("_", " "))}`
-      : shuffling ? "Shuffling the standings" : reading ? `Reading ${Object.keys(m.papers).length} papers` : "";
+      : sorting ? "Tournament: cards debate in pairs, and the table re-sorts by Elo after each" : reading ? `Reading ${Object.keys(m.papers).length} papers` : "";
     const capEl = $("#tb-caption");
     if (capEl.dataset.h !== cap) { capEl.dataset.h = cap; capEl.innerHTML = cap; capEl.classList.remove("in"); void capEl.offsetWidth; capEl.classList.add("in"); }
     if (!animate) { void stage.offsetWidth; stage.classList.remove("jump"); }
   }
 
-  window.PeelTable = { paint, reset() { if (stage) { cards.forEach((c) => c.remove()); cards.clear(); } } };
+  window.PeelTable = { paint, reset() { lastRank.clear(); lastSlot.clear(); if (stage) { cards.forEach((c) => c.remove()); cards.clear(); } } };
 })();
