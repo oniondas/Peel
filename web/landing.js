@@ -32,7 +32,17 @@
             <li><button type="button" data-r="mcp">${ARROW}<b>Use it from your AI assistant</b><span>WebMCP on this page, or MCP on your computer</span></button></li>
             <li><a href="${README}#install" target="_blank" rel="noopener">${ARROW}<b>Install it yourself</b><span>full power: arXiv, your PDFs, nights that run while you sleep</span></a></li>
           </ul>
-          <p class="ld-mcp" id="ld-mcp" hidden>In a browser with WebMCP, your assistant can call Peel's tools on this page (start a night, read a brief). For Claude Desktop, Claude Code, Cursor or Codex, install Peel and add <code>onion mcp</code> as a server. <a href="${README}#use-it-from-claude-cursor-or-codex-mcp" target="_blank" rel="noopener">How to set it up</a></p>
+          <div class="ld-mcp" id="ld-mcp" hidden>
+            <p class="ld-mcp-state" id="ld-mcp-state"></p>
+            <p class="ld-mcp-h">On your computer: one click adds Peel to your assistant (it runs with <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a>).</p>
+            <div class="ld-mcp-btns">
+              <a class="ld-mcp-b" id="ld-mcp-cursor">Add to Cursor</a>
+              <a class="ld-mcp-b" id="ld-mcp-vscode">Add to VS Code</a>
+              <button type="button" class="ld-mcp-b" data-copy="claude">Copy for Claude Code</button>
+              <button type="button" class="ld-mcp-b" data-copy="json">Copy for Claude Desktop</button>
+            </div>
+            <p class="ld-mcp-note" id="ld-mcp-note">The demo works straight away. For real nights, set ONION_PROVIDER and its key in the server's environment. <a href="${README}#use-it-from-claude-cursor-or-codex-mcp" target="_blank" rel="noopener">Details</a></p>
+          </div>
           <section class="ld-samples" aria-labelledby="ld-samples-h">
             <div class="ld-samples-head"><h2 id="ld-samples-h">Try a sample, no key needed</h2><button type="button" class="ld-all" id="ld-skip">View all</button></div>
             <div class="ld-row" id="ld-cards"></div>
@@ -51,6 +61,7 @@
     $("#ld-goal", el).addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); });
     $("#ld-goal", el).addEventListener("input", () => el.classList.toggle("typed", $("#ld-goal", el).value.trim().length > 0));
     cards();
+    mcpLinks();
     el.querySelectorAll(".ld-routes button").forEach((b) => (b.onclick = () => route(b.dataset.r)));
   }
 
@@ -100,6 +111,7 @@
   function hideSignin() { if (sp) sp.hidden = true; try { sessionStorage.setItem("peel.signin.seen", "1"); } catch (e) {} }
 
   function open() {
+    endTour();
     if (!el) build();
     el.hidden = false; showHome(); document.body.classList.add("ld-on"); window.scrollTo(0, 0);
     setTimeout(() => $("#ld-goal", el).focus(), 60);
@@ -122,7 +134,7 @@
   function route(r) {
     if (r === "openrouter") { window.PeelHosted?.connectOpenRouter(goal()); return; }
     if (r === "key") { close(); window.PeelHosted?.openRun(goal(), "gemini"); return; }
-    if (r === "mcp") { $("#ld-mcp", el).hidden = !$("#ld-mcp", el).hidden; }
+    if (r === "mcp") { mcpState(); $("#ld-mcp", el).hidden = !$("#ld-mcp", el).hidden; }
   }
 
   // ------------------------------------------------------------ the guided sample
@@ -286,12 +298,14 @@
             <div class="th-bar"><button type="button" class="th-play" id="th-play">Pause</button>
               <div class="th-speed" id="th-speed">${[4, 8, 16, 64].map((x) => `<button type="button" data-s="${x}">${x}×</button>`).join("")}</div>
               <span class="th-where" id="th-where"></span>
+              <button type="button" class="th-next" id="th-next">See the results</button>
               <button type="button" class="th-x" id="th-x">Close</button></div>
             <div class="th-body" id="th-body"></div></div>`;
         document.body.appendChild(th);
         $("#th-play", th).onclick = () => $("#lv-play")?.click();
         th.querySelectorAll("#th-speed button").forEach((b) => (b.onclick = () => { sampleToken++; document.querySelector(`#lv-speed button[data-s="${b.dataset.s}"]`)?.click(); }));
         $("#th-x", th).onclick = () => theater(false);
+        $("#th-next", th).onclick = () => tour(0);
         document.addEventListener("keydown", (e) => { if (e.key === "Escape" && th && !th.hidden) theater(false); });
       }
       if (th.hidden) { thHome = [t.parentNode, t.nextSibling]; $("#th-body", th).appendChild(t); }
@@ -301,21 +315,101 @@
       if (!th || th.hidden) return;
       sampleToken++;
       thHome[0].insertBefore(t, thHome[1]);
-      th.hidden = true; document.body.classList.remove("th-on"); clearInterval(thTimer);
-      document.querySelector(".lv-transport")?.scrollIntoView({ block: "start" });
+      th.hidden = true; document.body.classList.remove("th-on"); clearInterval(thTimer); clearTimeout(thEnded); thEnded = 0;
+      if (!tourOn) document.querySelector(".lv-transport")?.scrollIntoView({ block: "start" });
     }
     requestAnimationFrame(() => t.dispatchEvent(new Event("peel:fit")));
   }
+  let thEnded = 0;
   function syncBar() {
-    $("#th-play", th).textContent = $("#lv-play")?.textContent || "Play";
+    const label = $("#lv-play")?.textContent || "Play";
+    $("#th-play", th).textContent = label;
+    if (label === "Replay") { if (!thEnded) thEnded = setTimeout(() => { if (!th.hidden) tour(0); }, 2200); }   // the night ended: on to the results
+    else if (thEnded) { clearTimeout(thEnded); thEnded = 0; }
     $("#th-where", th).textContent = $("#lv-where")?.textContent || "";
     th.querySelectorAll("#th-speed button").forEach((b) => b.setAttribute("aria-pressed", document.querySelector(`#lv-speed button[data-s="${b.dataset.s}"]`)?.getAttribute("aria-pressed") === "true"));
+  }
+
+  // After the replay: the results, one page at a time.
+  const TOUR = [
+    ["board", "Tournament", (st) => `The final ranking: every hypothesis with its Elo score and its wins and losses over <mark>${st.matches.length} debates</mark>. Click a row to open its premises, the critics' notes and its kill-test.`],
+    ["split", "Disagreement", () => "Where the three critics disagreed most. A split verdict is often the idea most worth a human look."],
+    ["brief", "Morning brief", (st) => `What you'd read with your coffee: <mark>${st.leaderboard.length} ranked ideas</mark>, every claim quoting a real sentence from a paper, and the cheapest experiment that could prove each one wrong.`],
+    ["safety", "Safety", () => "What Peel caught along the way: hidden text and prompt injections stripped from papers, and any quote that didn't match its source."],
+    ["trace", "Trace", () => "Every agent call of the night, in order, with its tokens. Nothing is hidden."],
+  ];
+  let tourEl = null, tourOn = false;
+  async function tour(i) {
+    tourOn = true;
+    theater(false);
+    if (!tourEl) {
+      tourEl = document.createElement("div");
+      tourEl.className = "tour"; tourEl.setAttribute("role", "dialog"); tourEl.setAttribute("aria-live", "polite");
+      tourEl.innerHTML = `<div class="tour-top"><span class="tour-n" id="tour-n"></span><button type="button" class="tour-x" id="tour-x" aria-label="Close">Close</button></div>
+        <h3 id="tour-h"></h3><p id="tour-p"></p>
+        <div class="tour-nav"><button type="button" class="ld-back" id="tour-back">Back</button><button type="button" class="ld-go" id="tour-next">Next</button></div>`;
+      document.body.appendChild(tourEl);
+      $("#tour-x", tourEl).onclick = endTour;
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tourOn) endTour(); });
+    }
+    if (i < 0) { endTour(); theater(true); return; }
+    const [tab, name, text] = TOUR[i];
+    let st = {}; try { st = await loadSample(); } catch (e) {}
+    document.querySelector(`.tabs button[data-tab="${tab}"]`)?.click();
+    document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("tour-on", b.dataset.tab === tab));
+    const tb = document.querySelector(".tabs"), on = document.querySelector(`.tabs button[data-tab="${tab}"]`);
+    if (tb && on) tb.scrollTo({ left: on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });   // phones: the tab row scrolls sideways
+    $("#tour-n", tourEl).textContent = `${i + 1} of ${TOUR.length}`;
+    $("#tour-h", tourEl).textContent = name;
+    $("#tour-p", tourEl).innerHTML = text(st);
+    $("#tour-back", tourEl).textContent = i ? "Back" : "Replay";
+    $("#tour-back", tourEl).onclick = () => tour(i - 1);
+    const last = i === TOUR.length - 1;
+    $("#tour-next", tourEl).textContent = last ? "Run your own idea" : "Next";
+    $("#tour-next", tourEl).onclick = () => (last ? (endTour(), open()) : tour(i + 1));
+    tourEl.hidden = false; document.body.classList.add("tour-active");
+    tourEl.classList.remove("tour-in"); void tourEl.offsetWidth; tourEl.classList.add("tour-in");
+    const tabs = document.querySelector(".tabs"), top = document.querySelector(".top");
+    if (tabs) setTimeout(() => window.scrollTo({ top: tabs.getBoundingClientRect().top + scrollY - (top && getComputedStyle(top).position === "sticky" ? top.offsetHeight : 0) - 8, behavior: i ? "smooth" : "auto" }), 60);
+  }
+  function endTour() {
+    tourOn = false;
+    if (tourEl) tourEl.hidden = true;
+    document.body.classList.remove("tour-active");
+    document.querySelectorAll(".tabs button.tour-on").forEach((b) => b.classList.remove("tour-on"));
+  }
+
+  // ------------------------------------------------------------ MCP on the visitor's computer: one-click setup
+  const MCP_ARGS = ["--from", "git+https://github.com/oniondas/Peel", "onion", "mcp"];
+  const MCP_COPY = {
+    claude: `claude mcp add peel -- uvx ${MCP_ARGS.join(" ")}`,
+    json: JSON.stringify({ mcpServers: { peel: { command: "uvx", args: MCP_ARGS } } }, null, 2),
+  };
+  function mcpLinks() {
+    const cfg = { command: "uvx", args: MCP_ARGS };
+    $("#ld-mcp-cursor", el).href = "cursor://anysphere.cursor-deeplink/mcp/install?name=peel&config=" + encodeURIComponent(btoa(JSON.stringify(cfg)));
+    $("#ld-mcp-vscode", el).href = "vscode:mcp/install?" + encodeURIComponent(JSON.stringify({ name: "peel", ...cfg }));
+    el.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => {
+      const t = MCP_COPY[b.dataset.copy], was = b.textContent;
+      try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; }
+      catch (e) { window.prompt("Copy this:", t); }
+      setTimeout(() => (b.textContent = was), 1600);
+    }));
+  }
+  let webmcpTools = 0;
+  function mcpState() {
+    const p = el && $("#ld-mcp-state", el);
+    if (!p) return;
+    p.classList.toggle("on", webmcpTools > 0);
+    p.innerHTML = webmcpTools
+      ? `<b>WebMCP is on.</b> Your browser's assistant can use ${webmcpTools} Peel tools on this page: list nights, read a brief, start a night.`
+      : `<b>In this browser:</b> this browser doesn't offer <a href="https://github.com/webmachinelearning/webmcp" target="_blank" rel="noopener">WebMCP</a> yet. In a browser or extension that does, Peel's tools appear here by themselves; reload after turning it on.`;
   }
 
   // ------------------------------------------------------------ WebMCP: tools for an assistant in the browser
   function webmcp() {
     const mc = navigator.modelContext;
-    if (!mc) return;
+    if (!mc) return false;
     const text = (t) => ({ content: [{ type: "text", text: t }] });
     const tools = [
       { name: "peel_list_nights", description: "List the research nights on this page (recorded ones and the visitor's own).",
@@ -331,16 +425,21 @@
     try {
       if (typeof mc.provideContext === "function") mc.provideContext({ tools });
       else if (typeof mc.registerTool === "function") tools.forEach((t) => mc.registerTool(t));
-    } catch (e) {}
+      else return false;
+      webmcpTools = tools.length;
+    } catch (e) { return false; }
+    mcpState();
+    return true;
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    webmcp();
+    // an extension may add navigator.modelContext a moment after the page loads
+    if (!webmcp()) { let n = 0; const t = setInterval(() => { if (webmcp() || ++n > 20) clearInterval(t); }, 500); }
     const brand = document.querySelector(".brand");
     if (brand) { brand.classList.add("ld-home-link"); brand.title = "Start page"; brand.onclick = open; }
     const u = new URL(location.href);
     if (u.searchParams.has("code") || location.hash) return;  // back from the OpenRouter sign-in, or a deep link
     open();
   });
-  window.PeelLanding = { open, close, signin, theater };
+  window.PeelLanding = { open, close, signin, theater, tour };
 })();
