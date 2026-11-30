@@ -222,7 +222,7 @@
     note.className = "hosted-note";
     note.innerHTML = `<span id="byok-state">${LEDE}</span>
       <button type="button" class="linkish" id="byok-open2">Run a night with your own key</button>
-      <a href="https://github.com/oniondas/Peel#one-command-demo-replay-zero-keys" target="_blank" rel="noopener">Install the CLI</a>`;
+      <a href="https://github.com/oniondas/Peel#install" target="_blank" rel="noopener">Install the CLI</a>`;
     $(".goal")?.before(note);
     $("#byok-open2").onclick = () => dlg.showModal();
     finishOAuth(dlg);

@@ -122,6 +122,10 @@ def cmd_replay(a, s: Settings) -> int:
 def cmd_demo(a, s: Settings) -> int:
     a.check = True
     a.cassette = None
+    if not s.cassette.exists():  # installed with pipx/uvx: use the bundled night
+        from .resources import find
+
+        a.cassette = str(find("cassettes/demo.jsonl"))
     rc = cmd_replay(a, s)
     if rc == 0:
         print("\nOpen the UI with:  onion serve   (then http://127.0.0.1:8377)")
@@ -182,6 +186,13 @@ def cmd_serve(a, s: Settings) -> int:
     return 0
 
 
+def cmd_mcp(a, s: Settings) -> int:
+    from .mcp import serve_stdio
+
+    serve_stdio(s)
+    return 0
+
+
 def cmd_watch(a, s: Settings) -> int:
     from .watch import watch
 
@@ -210,6 +221,7 @@ def main(argv: list[str] | None = None) -> int:
     rp.set_defaults(fn=cmd_replay)
 
     sub.add_parser("demo", help="replay the bundled night and verify it").set_defaults(fn=cmd_demo)
+    sub.add_parser("mcp", help="run as an MCP server over stdio (for Claude, Cursor, Codex)").set_defaults(fn=cmd_mcp)
 
     w = sub.add_parser("watch", help="poll arXiv; a new paper triggers a night")
     w.add_argument("--goal", required=True)

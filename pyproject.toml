@@ -26,5 +26,12 @@ onion = "peel.cli:main"
 [tool.setuptools.packages.find]
 include = ["peel*"]
 
+# Installed from GitHub (pipx / uvx), the UI and the demo night ship as data
+# files under <prefix>/share/peel; peel/resources.py finds them.
+[tool.setuptools.data-files]
+"share/peel/ui" = ["ui/*.html", "ui/*.js", "ui/*.css", "ui/*.svg"]
+"share/peel/ui/fonts" = ["ui/fonts/*"]
+"share/peel/cassettes" = ["cassettes/demo.jsonl", "cassettes/notes-absorption.pdf"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
