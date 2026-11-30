@@ -7,7 +7,11 @@ brief where every factual claim quotes a real sentence from a real paper.
 
 ![The Live floor in dark mode: hypotheses dealt, stamped by critics, debated and re-ranked](docs/live-floor-dark.gif)
 
-*The Live floor replaying a recorded night (23 s, with table sounds: [docs/live-floor-dark.mp4](docs/live-floor-dark.mp4)). A 2½-minute captioned walkthrough of the whole app is in [docs/walkthrough.mp4](docs/walkthrough.mp4).*
+*The Live floor replaying a recorded night. Watch it with sound on YouTube:*
+
+[![Watch the Live floor replay with sound on YouTube](https://img.youtube.com/vi/0mqA26d9ZGw/maxresdefault.jpg)](https://youtu.be/0mqA26d9ZGw)
+
+*A 2½-minute captioned walkthrough of the whole app is in [docs/walkthrough.mp4](docs/walkthrough.mp4).*
 
 **At a glance**
 
