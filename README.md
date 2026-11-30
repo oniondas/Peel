@@ -5,16 +5,125 @@ reads arXiv, proposes hypotheses, has critics tear them apart, runs an Elo
 tournament of pairwise debates, evolves the winners, and leaves you a morning
 brief where every factual claim quotes a real sentence from a real paper.
 
-The design follows Google's AI co-scientist paper
-([arXiv:2502.18864](https://arxiv.org/abs/2502.18864)), built small and
-cheap: ₹0 of tooling, local or free models where they're good enough, a hard
-₹5 nightly cap on anything metered, and a replay mode that needs no keys at all.
+![The Live floor in dark mode: hypotheses dealt, stamped by critics, debated and re-ranked](docs/live-floor-dark.gif)
 
-![Walkthrough: goal, night, tournament, strike, kill, morning brief](docs/walkthrough.gif)
+*The Live floor replaying a recorded night (23 s, with table sounds: [docs/live-floor-dark.mp4](docs/live-floor-dark.mp4)). A 2½-minute captioned walkthrough of the whole app is in [docs/walkthrough.mp4](docs/walkthrough.mp4).*
 
-A 2½-minute captioned walkthrough is in
-[docs/walkthrough.mp4](docs/walkthrough.mp4) (re-record it with
-`node scripts/walkthrough/record.mjs`).
+**At a glance**
+
+| | |
+|---|---|
+| Beats a single model call | **81%** of blind head-to-heads (95% CI 67–92%), 210 benchmark nights |
+| A default night | **63 calls, ~154k input + 55k output tokens**, 2–4 minutes |
+| Fabricated quotes caught | **100%** of 7,070 adversarial perturbations |
+| Kill switch | stopped a live night mid-tournament in **35.5 ms** |
+| Try it | `pip install -e . && onion demo` replays a real night with zero keys |
+
+## What it is based on
+
+Peel is an independent, from-scratch implementation of the multi-agent loop in
+Google's **AI co-scientist** paper: Gottweis et al., *Towards an AI
+co-scientist*, 2025 ([arXiv:2502.18864](https://arxiv.org/abs/2502.18864)).
+From the paper it keeps the core loop: **generate → reflect → rank by Elo
+tournament → evolve → proximity → meta-review**, repeated over rounds so that
+later rounds learn from earlier ones. The pairwise-judging prompt layout
+follows [Kaimen-Inc/Co-Scientist](https://github.com/Kaimen-Inc/Co-Scientist)
+(Apache-2.0; no code copied). See [NOTICE](NOTICE).
+
+What Peel adds on top of the paper's design:
+
+| Added in Peel | Why |
+|---|---|
+| **Verbatim-quote grounding**, checked in code | A premise must cite an evidence sentence *and* copy 5+ words from it, or it is struck |
+| **Kill-test agent** | Each finalist gets the cheapest experiment that could disprove it, with time in hours |
+| **"Already done?" check** with a quote gate | Killed as published only if the judge's quote is really in the abstract |
+| **Disagreement map** | Three critics score independently; the UI rings where they split |
+| **Human veto that persists** | Strike an idea and later nights avoid anything too close to it |
+| **Safety enforced in code** | Kill switch, dead-man lease, taint tracking, PDF sanitizer, canary secrets |
+| **Deterministic replay** | Every night records a cassette that replays to the identical ranking, offline |
+| **Small and cheap** | Runs on local, free or plan-based models, with a hard nightly cap on metered spend |
+| **A reproducible benchmark of every stage** | 210 nights of ablations, blind judging and probes ([below](#results)) |
+
+## How a night works
+
+```mermaid
+flowchart LR
+    goal([Research goal]) --> lit["Literature<br/>arXiv, Semantic Scholar,<br/>your reading list"]
+    lit --> san["Sanitizer + taint tags<br/>(hidden PDF text removed)"]
+    san --> gen
+
+    subgraph round ["Each round (3 by default)"]
+        direction LR
+        gen["Generator<br/>(round 1)<br/>or Evolver"] --> ground["Grounding check<br/>verbatim quotes"]
+        ground --> prox["Proximity<br/>dedupe judge + vetoes"]
+        prox --> critics["3 critics<br/>methodologist, skeptic,<br/>novelty"]
+        critics --> tour["Elo tournament<br/>pairwise debates"]
+        tour --> meta["Meta-review"]
+    end
+
+    meta -. "lessons for<br/>next round" .-> gen
+    tour --> prior["Prior art<br/>'already done?' judge,<br/>quote-verified"]
+    prior --> kill["Kill-tester<br/>cheapest disproof"]
+    kill --> brief(["Morning brief<br/>+ library"])
+```
+
+Every step goes through one gateway (`peel/llm.py`) that meters tokens,
+records the cassette and checks the kill switch before the call is made.
+
+```mermaid
+flowchart LR
+    ui["Kill button in the UI"] --> ks
+    cli["onion kill"] --> ks
+    file["touch .kill"] --> ks
+    lease["Dead-man lease expired<br/>(onion renew --hours 12)"] --> ks
+    canary["Canary secret seen<br/>in a model output"] --> ks
+    cap["Metered spend<br/>past the nightly cap"] --> ks
+    ks{{"Kill switch<br/>watcher polls every 50 ms"}} --> stop["Cancel the night,<br/>kill CLI subprocesses"]
+    stop --> flush["Flush state, log stop latency<br/>(kill.halt in the trace)"]
+```
+
+[SAFETY.md](SAFETY.md) lists the file and line for each guard, plus the honest limits.
+
+## Results
+
+[docs/benchmarks](docs/benchmarks/README.md) is a paper-style evaluation: 210
+nights on six research goals in six fields (ML interpretability, alignment,
+systems, generative models, protein fitness, batteries), all on Claude Haiku
+5.5, judged blind by Claude Sonnet 5.5 with a second judge as a check.
+
+**1. The pipeline beats a single call, and meta-review and the tournament carry it.**
+Each row removes one stage; the dot is how often that variant's #1 hypothesis
+beat the full pipeline's #1 in a blind head-to-head (50% = no difference).
+
+![Head-to-head against the full pipeline](docs/benchmarks/figures/fig3_head_to_head.png)
+
+| Variant | Wins vs full pipeline | Calls per night |
+|---|---|---|
+| Single model call, same evidence | **19%** [8, 33] | 1 |
+| − meta-review | **28%** [14, 44] | 61 |
+| − Elo tournament | 33% [19, 50] | 31 |
+| − evolution | 42% [25, 58] | 66 |
+| − proximity dedupe | 47% [31, 64] | 63 |
+| − grounding check | 58% [42, 75], but **12% of brief premises are false citations** (1% with it) | 63 |
+| − reflection | 61% [44, 78] | 53 |
+
+**2. More rounds help up to four.** Quality rises with rounds and flattens after
+four, while calls grow linearly (25 → 63 → 82 → 133).
+
+![Quality and cost against rounds](docs/benchmarks/figures/fig11_scaling.png)
+
+**3. The benchmark found real bugs, and they are fixed.** Output caps were cutting
+critic batches off mid-JSON, so 40% of hypotheses silently lost a review. After
+the fix, 100% get all three reviews and no call needs a JSON repair. Reworded
+duplicates slipped past the hash filter (0% caught); a shortlist-then-judge
+check now catches 46 of 48 and flags 0 of 48 genuinely different ideas.
+
+![Before and after the fix](docs/benchmarks/figures/fig12_fix.png)
+
+**Limits, stated plainly:** the judges are models from the same family as the
+generator, the rubric is compressed (most scores 4–6, which is why head-to-heads
+lead), and n = 18 nights per ablation cannot see effects under about 15 points.
+More in the [full report](docs/benchmarks/README.md#limitations).
 
 ## One-command demo (replay, zero keys)
 
@@ -87,7 +196,7 @@ token streaming, so you see whole answers, not partial ones.
 
 The recorded night's [morning brief](traces/full-night/brief.md) is in `traces/`.
 
-## What makes it different
+## The guards in detail
 
 1. **Grounded.** Every premise must cite an evidence sentence by id *and* copy
    a verbatim quote of 5+ words from it. Code checks the quote is really there
@@ -108,17 +217,6 @@ The recorded night's [morning brief](traces/full-night/brief.md) is in `traces/`
    critic scores, grounded premises), what killed each of the others, where
    the critics disagreed, and **"What I didn't do, and why"**. The brief is
    assembled by code from the run's data, so it adds no new model claims.
-
-## Benchmarks
-
-[docs/benchmarks](docs/benchmarks/README.md) is a paper-style evaluation of Peel: 210 nights on six research goals in six fields, ablating one stage at a time, with blind judging, component probes and cost.
-
-- The full pipeline's #1 hypothesis beat a single model call given the same evidence in 81% of blind head-to-heads.
-- Meta-review and the Elo tournament carry most of the quality.
-- A night costs 4.3¢ (₹3.8) on Claude Haiku 5.5.
-- The citation check caught every fabricated quote in 7,070 perturbations.
-
-![Ablations](docs/benchmarks/figures/fig1_ablations.png)
 
 ## Running real nights
 
