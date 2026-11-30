@@ -216,6 +216,8 @@ dialog .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12
 :root { --lv-spd: 1; }
 .lv-transport { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 12px 16px; position: sticky; top: 70px; z-index: 4; }
 .lv-btns { display: flex; gap: 6px; }
+#lv-sound { min-width: 96px; padding: 6px 12px; }
+#lv-sound[aria-pressed="false"] { color: var(--faint); }
 .lv-btns .ghost { min-width: 38px; padding: 6px 12px; }
 #lv-play { background: var(--peel); min-width: 84px; }
 #lv-play[aria-pressed="true"] { background: var(--ink); color: var(--paper); }

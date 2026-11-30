@@ -64,7 +64,9 @@
   const fmtTok = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e5 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n));
 
   function place(el, p, i = 0) {
-    if (el._xy && Math.hypot(p.x - el._xy[0], p.y - el._xy[1]) > 14) el._far = true;
+    const dist = el._xy ? Math.hypot(p.x - el._xy[0], p.y - el._xy[1]) : 0;
+    el._moved = dist > 14 ? dist : 0;                  // read by sound.js: how far, and (below) how many moved together
+    if (dist > 14) el._far = true;
     el._xy = [p.x, p.y];
     el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.r || 0}deg) scale(${p.s || 1})`;
     el.style.zIndex = p.z || 1;
@@ -191,6 +193,9 @@
       else lastSlot.delete(e.hid);
       place(el, pos);
     });
+
+    const together = [...cards.values()].filter((c) => c._moved);
+    together.forEach((c) => (c._group = together.length));
 
     // ---------------- seats, arena label, caption
     stage.querySelectorAll(".tb-seat").forEach((s) => {

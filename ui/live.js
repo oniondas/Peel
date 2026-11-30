@@ -266,6 +266,9 @@
       sp.scrollTop = 0;
     }
 
+    // table sounds play while a finished night replays, never while following a live one
+    window.PeelSound?.replaying(playing && runStatus !== "running");
+
     // the meter follows the playhead
     if ($("#tab-live").classList.contains("on") && events.length) window.PeelMeter?.({ tokens: m.tokens, calls: m.calls, roll: animate ? 420 / Math.sqrt(speed) : 0 });
 
